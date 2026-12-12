@@ -22,10 +22,10 @@ access (for SMTP) and a connection to SQL Server.
 
 ## 1. Domain & DNS
 
-1. Register or use your existing domain (e.g. `vedanshsoftware.com`).
+1. Register or use your existing domain (e.g. `vedanshsoft.com`).
 2. Point the apex/`www` record to your frontend host (CNAME or A record per
    your provider's instructions).
-3. Point an API subdomain (e.g. `api.vedanshsoftware.com`) to your backend host.
+3. Point an API subdomain (e.g. `api.vedanshsoft.com`) to your backend host.
 4. Enable HTTPS — most modern hosts (Azure Static Web Apps, Netlify, Vercel,
    Azure App Service) provision free managed TLS certificates automatically
    once DNS is verified.
@@ -78,7 +78,7 @@ Set these **Application Settings** (environment variables) on the host — see
 - `ConnectionStrings__SqlServer`
 - `Jwt__Secret` (generate a new, long random value — do not reuse the dev one)
 - `Jwt__Issuer`, `Jwt__Audience`
-- `Cors__AllowedOrigins__0=https://www.vedanshsoftware.com`
+- `Cors__AllowedOrigins__0=https://www.vedanshsoft.com`
 - `Email__Enabled=true`, `Email__SmtpUser`, `Email__SmtpPassword` (Gmail App Password)
 - `ASPNETCORE_ENVIRONMENT=Production`
 
@@ -98,7 +98,7 @@ Build and deploy:
 
 ```bash
 cd frontend
-echo "VITE_API_BASE_URL=https://api.vedanshsoftware.com" > .env.production.local
+echo "VITE_API_BASE_URL=https://api.vedanshsoft.com" > .env.production.local
 npm install
 npm run build
 # Upload ./dist to your static host
@@ -158,8 +158,8 @@ the password, then remove the environment variables.
 ## 10. Uptime Monitoring
 
 - Point a free uptime monitor (e.g. UptimeRobot, Better Uptime free tier) at:
-  - `https://api.vedanshsoftware.com/api/health`
-  - `https://www.vedanshsoftware.com/`
+  - `https://api.vedanshsoft.com/api/health`
+  - `https://www.vedanshsoft.com/`
 - Alert via email to `vedanshsoft@gmail.com` on downtime.
 
 ## 11. Deployment Verification Checklist

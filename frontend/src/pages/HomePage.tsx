@@ -81,7 +81,7 @@ export default function HomePage() {
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "Vedansh Software Services",
-          url: "https://www.vedanshsoftware.com/",
+          url: "https://www.vedanshsoft.com/",
           email: "mailto:vedanshsoft@gmail.com",
           telephone: "+91-9172476575",
           description:

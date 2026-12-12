@@ -80,7 +80,7 @@ constants your own code defines, never `formValues.whatever`.
 1. Create an account at [plausible.io](https://plausible.io) and add your domain.
 2. Add the script tag to `frontend/index.html`:
    ```html
-   <script defer data-domain="www.vedanshsoftware.com" src="https://plausible.io/js/script.js"></script>
+   <script defer data-domain="www.vedanshsoft.com" src="https://plausible.io/js/script.js"></script>
    ```
 3. Wire the sink in `frontend/src/main.tsx`:
    ```ts
@@ -101,7 +101,7 @@ constants your own code defines, never `formValues.whatever`.
 
 1. Go to [search.google.com/search-console](https://search.google.com/search-console).
 2. Add your production domain as a property (domain or URL-prefix verification).
-3. Submit the sitemap at `https://www.vedanshsoftware.com/sitemap.xml`
+3. Submit the sitemap at `https://www.vedanshsoft.com/sitemap.xml`
    (already generated — see `frontend/public/sitemap.xml`).
 4. `robots.txt` (`frontend/public/robots.txt`) already allows crawling and
    references the sitemap, so no changes are needed there.

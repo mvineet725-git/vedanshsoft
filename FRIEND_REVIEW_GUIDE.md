@@ -11,9 +11,7 @@ not entering real personal data.**
 
 ## The website
 
-**URL:** https://vedanshsoft-kzuq.vercel.app
-
-(This is a temporary hosting address. The real domain isn't connected yet.)
+**URL:** https://www.vedanshsoft.com
 
 ## What the company does
 

@@ -5,15 +5,11 @@ interface SeoProps {
   ogImage?: string;
 }
 
-// TEMPORARY (friend-review round): points at the live Vercel host so canonical
-// URLs and social link-preview images actually resolve when the link is shared.
-//
-// BEFORE PUBLIC LAUNCH: change this back to "https://www.vedanshsoftware.com"
-// (and update public/sitemap.xml + public/robots.txt, which still reference the
-// real domain) once that domain is connected to the Vercel project. Leaving it
-// on the vercel.app host after launch would make search engines treat the
-// temporary host as canonical.
-const SITE_URL = "https://vedanshsoft-kzuq.vercel.app";
+// The real domain (connected to the Vercel project on 2026-12-12; the bare
+// vedanshsoft.com redirects here). Canonical URLs and link-preview images use it,
+// so search engines treat it, not the old vercel.app host, as the site.
+// Keep in step with the static tags in index.html and public/robots.txt + sitemap.xml.
+const SITE_URL = "https://www.vedanshsoft.com";
 
 export default function Seo({ title, description, canonicalPath, ogImage }: SeoProps) {
   const canonicalUrl = `${SITE_URL}${canonicalPath}`;
