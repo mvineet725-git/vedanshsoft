@@ -3,14 +3,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useSearchParams } from "react-router-dom";
 import { enquiryFormSchema, type EnquiryFormValues } from "../lib/validation";
-import { api, ApiError } from "../lib/api";
 import {
   CONTACT_METHOD_LABELS,
+  ENQUIRY_SOURCE_LABELS,
   EnquirySource,
   PRODUCT_INTEREST_LABELS,
   PreferredContactMethod,
   ProductInterest,
-  type EnquiryConfirmationResponse,
 } from "../types/enquiry";
 import Icon from "./Icon";
 import { COMPANY_EMAIL, COMPANY_PHONE_DISPLAY, COMPANY_PHONE_TEL, whatsappLink } from "../lib/constants";
@@ -23,6 +22,33 @@ function productAnalyticsKey(product: ProductInterest): AnalyticsProperties["pro
   if (product === ProductInterest.EducationManagementSoftware) return "education";
   if (product === ProductInterest.CustomSoftwareDevelopment) return "custom";
   return "other";
+}
+
+// The enquiry reaches us on WhatsApp: the visitor's WhatsApp opens with the enquiry already typed in, and they
+// press Send. (There is no server to post it to: the old API ran on a temporary tunnel that no longer exists.)
+function enquiryMessage(v: EnquiryFormValues, source: EnquirySource): string {
+  const line = (label: string, value?: string) => (value && value.trim() ? `${label}: ${value.trim()}` : null);
+  const contact =
+    v.preferredContactMethod !== undefined && v.preferredContactMethod !== ""
+      ? CONTACT_METHOD_LABELS[Number(v.preferredContactMethod) as PreferredContactMethod]
+      : undefined;
+  return [
+    "Hello Vedansh Software Services, I would like a free demo.",
+    "",
+    line("Solution", PRODUCT_INTEREST_LABELS[Number(v.productInterestedIn) as ProductInterest]),
+    line("Organization", v.organizationName),
+    line("Type", v.organizationType),
+    line("City", v.city),
+    line("Name", v.fullName),
+    line("Mobile", v.mobileNumber),
+    line("Email", v.email),
+    line("Preferred contact", contact),
+    line("Message", v.message),
+    "",
+    `(Sent from the ${ENQUIRY_SOURCE_LABELS[source] ?? "website"} form on www.vedanshsoft.com)`,
+  ]
+    .filter((l) => l !== null)
+    .join("\n");
 }
 
 interface MultiStepEnquiryFormProps {
@@ -78,9 +104,7 @@ export default function MultiStepEnquiryForm({
   const firstStep = lockProduct ? 1 : 0;
 
   const [step, setStep] = useState(firstStep);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [confirmation, setConfirmation] = useState<EnquiryConfirmationResponse | null>(null);
+  const [sent, setSent] = useState<{ name: string; whatsapp: string; mailto: string } | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
 
   const {
@@ -128,58 +152,34 @@ export default function MultiStepEnquiryForm({
 
   const goBack = () => setStep((s) => Math.max(s - 1, firstStep));
 
-  const onSubmit = async (formValues: EnquiryFormValues) => {
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    setSubmitError(null);
-
-    try {
-      const response = await api.post<EnquiryConfirmationResponse>("/api/enquiries", {
-        ...formValues,
-        productInterestedIn: Number(formValues.productInterestedIn),
-        preferredContactMethod:
-          formValues.preferredContactMethod !== undefined && formValues.preferredContactMethod !== ""
-            ? Number(formValues.preferredContactMethod)
-            : undefined,
-        email: formValues.email || undefined,
-        organizationName: formValues.organizationName || undefined,
-        organizationType: formValues.organizationType || undefined,
-        city: formValues.city || undefined,
-        message: formValues.message || undefined,
-        enquirySource: source,
-      });
-      setConfirmation(response);
-      track("enquiry_form_submitted", { product: productAnalyticsKey(Number(formValues.productInterestedIn) as ProductInterest) });
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setSubmitError(err.message);
-      } else {
-        setSubmitError("We could not submit your enquiry right now. Please try again or contact us directly.");
-      }
-      track("enquiry_form_failed", {});
-    } finally {
-      setIsSubmitting(false);
-    }
+  const onSubmit = (formValues: EnquiryFormValues) => {
+    const text = enquiryMessage(formValues, source);
+    const whatsapp = whatsappLink(text);
+    const mailto = `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(`Demo enquiry from ${formValues.fullName.trim()}`)}&body=${encodeURIComponent(text)}`;
+    track("enquiry_form_submitted", { product: productAnalyticsKey(Number(formValues.productInterestedIn) as ProductInterest) });
+    window.open(whatsapp, "_blank", "noopener,noreferrer");  // (if the browser blocks it, the button on the next screen opens it)
+    setSent({ name: formValues.fullName.trim(), whatsapp, mailto });
   };
 
-  if (confirmation) {
+  if (sent) {
     return (
       <div className="enquiry-confirmation" role="status">
         <div className="enquiry-confirmation-icon" aria-hidden="true">&#10003;</div>
-        <h3>Thank you, {confirmation.fullName}!</h3>
-        <p>Your enquiry has been received. Our team will contact you shortly.</p>
-        <div className="enquiry-reference">
-          Reference Number: <strong>{confirmation.enquiryReferenceNumber}</strong>
-        </div>
+        <h3>Almost done, {sent.name}!</h3>
+        <p>
+          WhatsApp has opened with your enquiry already typed in. <strong>Just press Send</strong> and our team will
+          reply to you there.
+        </p>
+        <p className="text-muted">WhatsApp did not open? Use the button below, or send the same enquiry by email.</p>
         <div className="ms-confirmation-contacts">
+          <a href={sent.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+            <Icon name="whatsapp" size={16} /> Send on WhatsApp
+          </a>
+          <a href={sent.mailto} className="btn btn-secondary btn-sm">
+            <Icon name="mail" size={16} /> Send by Email
+          </a>
           <a href={`tel:${COMPANY_PHONE_TEL}`} className="btn btn-secondary btn-sm">
             <Icon name="phone" size={16} /> {COMPANY_PHONE_DISPLAY}
-          </a>
-          <a href={`mailto:${COMPANY_EMAIL}`} className="btn btn-secondary btn-sm">
-            <Icon name="mail" size={16} /> Email Us
-          </a>
-          <a href={whatsappLink("Hi, I just submitted an enquiry and wanted to follow up.")} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-            <Icon name="whatsapp" size={16} /> WhatsApp
           </a>
         </div>
         <button
@@ -187,8 +187,8 @@ export default function MultiStepEnquiryForm({
           className="btn btn-ghost btn-sm"
           style={{ marginTop: "1.25rem" }}
           onClick={() => {
-            setConfirmation(null);
-            setStep(0);
+            setSent(null);
+            setStep(firstStep);
             reset();
           }}
         >
@@ -223,12 +223,6 @@ export default function MultiStepEnquiryForm({
           );
         })}
       </div>
-
-      {submitError && (
-        <div className="alert alert-error" role="alert">
-          {submitError}
-        </div>
-      )}
 
       {/* Honeypot field */}
       <div className="hp-field" aria-hidden="true">
@@ -385,13 +379,16 @@ export default function MultiStepEnquiryForm({
               </div>
               {errors.consentAccepted && <span className="form-error">{errors.consentAccepted.message}</span>}
             </div>
+            <p className="form-hint" style={{ marginBottom: 0 }}>
+              The button opens WhatsApp with your enquiry typed in. Just press Send to reach us.
+            </p>
           </>
         )}
       </div>
 
       <div className="ms-form-actions">
         {step > firstStep && (
-          <button type="button" className="btn btn-secondary" onClick={goBack} disabled={isSubmitting}>
+          <button type="button" className="btn btn-secondary" onClick={goBack}>
             Back
           </button>
         )}
@@ -401,8 +398,8 @@ export default function MultiStepEnquiryForm({
           </button>
         )}
         {step === STEPS.length - 1 && (
-          <button type="submit" className="btn btn-primary btn-block" disabled={isSubmitting}>
-            {isSubmitting ? <span className="spinner" /> : "Submit Enquiry"}
+          <button type="submit" className="btn btn-primary btn-block">
+            <Icon name="whatsapp" size={18} /> Send on WhatsApp
           </button>
         )}
       </div>
