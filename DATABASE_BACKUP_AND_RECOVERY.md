@@ -97,7 +97,7 @@ tested.** Before relying on either option above for production:
    `DatabaseProvider=SqlServer` and a connection string pointed at the
    restored database.
 4. Confirm: the app starts without migration errors, `/api/health` returns
-   200, and a sample of known enquiry records are present and intact.
+   200, and a sample of known inquiry records are present and intact.
 5. Document the date this verification was last performed, here:
 
    **Last restore verification: not yet performed** — no production database

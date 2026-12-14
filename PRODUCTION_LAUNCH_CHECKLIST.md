@@ -13,7 +13,7 @@ not when it seems likely to be fine.
   - [ ] `ConnectionStrings__SqlServer` — the real production database
   - [ ] `Cors__AllowedOrigins__0` — the real production frontend domain only
   - [ ] `ASPNETCORE_ENVIRONMENT=Production`
-- [ ] Gmail App Password obtained and `Email__Enabled=true` + `Email__SmtpPassword` set, **then actually tested** by submitting a real enquiry and confirming both the owner-notification and visitor-confirmation emails arrive
+- [ ] Gmail App Password obtained and `Email__Enabled=true` + `Email__SmtpPassword` set, **then actually tested** by submitting a real inquiry and confirming both the owner-notification and visitor-confirmation emails arrive
 - [ ] Privacy Policy and Terms of Use reviewed and approved by a qualified legal professional
 - [ ] `frontend/vercel.json`'s CSP `connect-src` updated from the placeholder to the real backend domain
 - [ ] `VITE_ENABLE_ADMIN=true` set in Vercel so the `/admin` dashboard is reachable (it is hidden until then)
@@ -45,10 +45,10 @@ Run every one of these for real against the live URLs — not assumed from local
 
 - [ ] `GET https://<api-domain>/api/health` returns `200 { "status": "healthy" }`
 - [ ] Home page loads with no browser console errors
-- [ ] Submit a real test enquiry for Society Management via the Contact page → receive a confirmation screen with a reference number
-- [ ] Submit a real test enquiry for Education Management → receive a confirmation screen with a reference number
-- [ ] Both test enquiries appear in the admin dashboard after logging in
-- [ ] Update one test enquiry's status and add a note → confirm both persist after a page refresh
+- [ ] Submit a real test inquiry for Society Management via the Contact page → receive a confirmation screen with a reference number
+- [ ] Submit a real test inquiry for Education Management → receive a confirmation screen with a reference number
+- [ ] Both test inquiries appear in the admin dashboard after logging in
+- [ ] Update one test inquiry's status and add a note → confirm both persist after a page refresh
 - [ ] Click the phone number link → confirm it opens the device's dialer with `9172476575`
 - [ ] Click the email link → confirm it opens a mail client addressed to `vedanshsoft@gmail.com`
 - [ ] Click the WhatsApp button → confirm it opens a chat with `+919172476575` and a pre-filled, context-correct message
@@ -57,7 +57,7 @@ Run every one of these for real against the live URLs — not assumed from local
 - [ ] Attempt `GET /api/enquiries` with no auth token (e.g. via curl) → confirm `401`
 - [ ] Log in as a non-Admin (`Staff`) user and attempt the CSV export → confirm `403`
 - [ ] Confirm `/swagger` is **not** reachable on the production backend (should only exist when `ASPNETCORE_ENVIRONMENT=Development`)
-- [ ] Delete the two test enquiries created above (or clearly label them as test data) so they don't pollute real business reporting
+- [ ] Delete the two test inquiries created above (or clearly label them as test data) so they don't pollute real business reporting
 
 ## SEO / Discoverability
 
@@ -76,7 +76,7 @@ Run every one of these for real against the live URLs — not assumed from local
 
 - [ ] Confirmed how to roll back the frontend (Vercel: redeploy a previous deployment)
 - [ ] Confirmed how to roll back the backend on the chosen host
-- [ ] Confirmed the most recent pre-launch database backup exists and its restore procedure is documented (`DATABASE_BACKUP_AND_RECOVERY.md`) — used only as a last resort, since restoring loses any enquiries submitted after that backup
+- [ ] Confirmed the most recent pre-launch database backup exists and its restore procedure is documented (`DATABASE_BACKUP_AND_RECOVERY.md`) — used only as a last resort, since restoring loses any inquiries submitted after that backup
 
 ## Final Sign-off
 

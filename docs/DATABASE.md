@@ -143,8 +143,8 @@ procedure periodically against a non-production instance.
 ## Data Retention
 
 Per the draft Privacy Policy ([frontend privacy policy page](../frontend/src/pages/PrivacyPolicyPage.tsx)),
-enquiry data should be retained only as long as reasonably necessary. No
+inquiry data should be retained only as long as reasonably necessary. No
 automated deletion job exists yet; implementing one (e.g. a scheduled task
-that anonymizes or deletes `Closed` enquiries older than N months) is a
+that anonymizes or deletes `Closed` inquiries older than N months) is a
 recommended follow-up once a specific retention period is decided by the
 business owner.

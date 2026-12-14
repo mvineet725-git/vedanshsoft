@@ -18,8 +18,8 @@ Passed!  - Failed: 0, Passed: 23, Skipped: 0, Total: 23
 | Suite | Tests | What it proves |
 |---|---|---|
 | `EnquirySubmissionTests` | 8 | Valid submissions persist and return a real reference number; missing fields, invalid phone numbers, missing consent, and oversized messages are all rejected with 400; the honeypot field silently drops bot submissions without creating a real record; rapid duplicate submissions (same mobile + product within 2 minutes) return the same reference instead of creating two records; confirmation lookup for an unknown reference returns 404. |
-| `AuthAndAuthorizationTests` | 9 | Valid login returns a working JWT with correct roles; wrong password and non-existent email are both rejected with 401 (not 500 — see bug fix below); unauthenticated requests to the admin dashboard, enquiry list, and status-update endpoints are all rejected with 401; a `Staff`-role user is rejected (403) from the Admin-only CSV export but can still view/search enquiries; an `Admin`-role user can access the export. |
-| `AdminEnquiryManagementTests` | 3 | The full lead-management journey works end-to-end: a public enquiry submission is findable by an authenticated admin, its status can be updated, a follow-up note can be added, and the dashboard summary reflects the new enquiry. Updating a non-existent enquiry returns 404. |
+| `AuthAndAuthorizationTests` | 9 | Valid login returns a working JWT with correct roles; wrong password and non-existent email are both rejected with 401 (not 500 — see bug fix below); unauthenticated requests to the admin dashboard, inquiry list, and status-update endpoints are all rejected with 401; a `Staff`-role user is rejected (403) from the Admin-only CSV export but can still view/search inquiries; an `Admin`-role user can access the export. |
+| `AdminEnquiryManagementTests` | 3 | The full lead-management journey works end-to-end: a public inquiry submission is findable by an authenticated admin, its status can be updated, a follow-up note can be added, and the dashboard summary reflects the new inquiry. Updating a non-existent inquiry returns 404. |
 | `RateLimitingTests` | 2 | The enquiry-submission limiter (5/10min/IP) and login limiter (10/15min/IP) both actually reject the request immediately after their configured limit, returning 429. |
 | `HealthCheckTests` | 1 | `/api/health` is reachable without authentication. |
 
@@ -64,7 +64,7 @@ Summarized here; full detail in `docs/TEST_REPORT.md`. These were run
 against a live instance with SQLite, using curl and Playwright-driven
 headless Chromium browser automation:
 
-- Full enquiry submission flow (Society + Education products), admin login,
+- Full inquiry submission flow (Society + Education products), admin login,
   dashboard, search/filter/pagination, status updates, notes, CSV export —
   all PASS.
 - Security review: timing side-channel on login (fixed), CSV formula

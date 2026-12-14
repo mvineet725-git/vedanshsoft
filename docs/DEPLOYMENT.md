@@ -12,7 +12,7 @@ choose — the architecture and steps below apply generally.
 ```
 [ Visitors ] --> [ Frontend: static hosting + CDN ] --> [ Backend API: App Service / container ] --> [ SQL Server ]
                                                                  |
-                                                                 +--> [ Gmail SMTP ] (enquiry notifications)
+                                                                 +--> [ Gmail SMTP ] (inquiry notifications)
 ```
 
 The frontend is a static single-page app (no server-side rendering needed) and
@@ -38,7 +38,7 @@ access (for SMTP) and a connection to SQL Server.
   already on Azure; serverless auto-pauses when idle, reducing cost for a
   low-traffic lead-gen site.
 - **A VPS running SQL Server Express** (free edition, 10GB database limit) —
-  works for a small company's enquiry volume but you manage patching/backups
+  works for a small company's inquiry volume but you manage patching/backups
   yourself.
 - Avoid exposing SQL Server directly to the public internet. Restrict access
   to your backend's IP/VNet only; never open port 1433 to `0.0.0.0/0`.
@@ -61,7 +61,7 @@ Steps:
 |---|---|
 | Azure App Service (Linux, B1 tier) | ~$13-55/month depending on tier; free tier (F1) exists but sleeps and has CPU limits unsuitable for production |
 | A small VPS (e.g. $5-10/month) running the API behind `systemd` + nginx reverse proxy | Cheapest, but you manage OS patching, HTTPS renewal, process supervision |
-| Azure Container Apps / AWS App Runner | Pay-per-use, scales to zero — good fit for low, spiky enquiry traffic |
+| Azure Container Apps / AWS App Runner | Pay-per-use, scales to zero — good fit for low, spiky inquiry traffic |
 
 Deployment steps (Azure App Service example):
 
@@ -180,9 +180,9 @@ After deploying, verify:
 
 - [ ] Home page loads over HTTPS with no mixed-content warnings
 - [ ] `/api/health` returns `200 { "status": "healthy" }`
-- [ ] Submitting a test enquiry via the Contact page returns a confirmation
+- [ ] Submitting a test inquiry via the Contact page returns a confirmation
       with a reference number
-- [ ] The enquiry appears in the admin dashboard (`/admin`) after logging in
+- [ ] The inquiry appears in the admin dashboard (`/admin`) after logging in
 - [ ] CORS is correctly restricted — a request from an unrelated origin is
       rejected
 - [ ] `/swagger` is NOT publicly accessible (only available in Development)
@@ -198,4 +198,4 @@ After deploying, verify:
   (`dotnet ef migrations remove` locally, then regenerate and redeploy) before
   rolling back the app code, to avoid schema/code mismatches.
 - **Database:** restore from the most recent pre-deployment backup only as a
-  last resort, since this loses any enquiries submitted after that backup.
+  last resort, since this loses any inquiries submitted after that backup.

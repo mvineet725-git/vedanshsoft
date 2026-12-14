@@ -13,7 +13,7 @@ All request/response bodies are JSON. Enum fields (`productInterestedIn`,
 
 ### `POST /api/enquiries`
 
-Submit a new enquiry. Rate limited to 5 requests per 10 minutes per IP address.
+Submit a new inquiry. Rate limited to 5 requests per 10 minutes per IP address.
 
 **Body:**
 
@@ -57,7 +57,7 @@ Submit a new enquiry. Rate limited to 5 requests per 10 minutes per IP address.
 **Response `429`:** rate limit exceeded.
 
 Submitting the same mobile number + product within 2 minutes returns the
-existing enquiry's confirmation instead of creating a duplicate record.
+existing inquiry's confirmation instead of creating a duplicate record.
 
 ### `GET /api/enquiries/confirmation/{referenceNumber}`
 
@@ -82,7 +82,7 @@ Returns the current authenticated user's email and roles.
 
 ### `GET /api/enquiries`
 
-Search/paginate enquiries. Query params: `search`, `product`, `status`,
+Search/paginate inquiries. Query params: `search`, `product`, `status`,
 `source`, `city`, `fromDate`, `toDate`, `page` (default 1), `pageSize` (default 20, max 100).
 
 - `status`: 0 = New, 1 = Contacted, 2 = DemoScheduled, 3 = FollowUpRequired,
@@ -91,7 +91,7 @@ Search/paginate enquiries. Query params: `search`, `product`, `status`,
 
 ### `GET /api/enquiries/{id}`
 
-Full enquiry detail including notes and `nextFollowUpDate`.
+Full inquiry detail including notes and `nextFollowUpDate`.
 
 ### `PATCH /api/enquiries/{id}/status`
 
@@ -113,11 +113,11 @@ via this endpoint — pick a new date instead).
 
 Returns total/new counts, follow-up counts (`followUpsDueToday`,
 `overdueFollowUps`), breakdowns by product/status/source, and the 10 most
-recent enquiries.
+recent inquiries.
 
 ### `GET /api/admin/enquiries/export`
 
-CSV export of all enquiries. Requires the `Admin` role specifically (not `Staff`).
+CSV export of all inquiries. Requires the `Admin` role specifically (not `Staff`).
 
 ## Health Check
 

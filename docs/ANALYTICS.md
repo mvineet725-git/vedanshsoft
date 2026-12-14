@@ -20,19 +20,19 @@ for, an actual analytics product.
 | `product_page_view` | A product or industry landing page mounts | `product`, `page` |
 | `demo_cta_click` | A "Request a Demo" button is clicked | `page` |
 | `pricing_cta_click` | A "Request Pricing" link is clicked | `page` |
-| `enquiry_form_start` | A visitor advances past the first step of the enquiry form | `page` |
+| `enquiry_form_start` | A visitor advances past the first step of the inquiry form | `page` |
 | `enquiry_form_validation_error` | A step fails client-side validation | `step` |
-| `enquiry_form_submitted` | An enquiry is successfully saved to the backend | `product` |
-| `enquiry_form_failed` | An enquiry submission fails (network/server error) | — |
+| `enquiry_form_submitted` | An inquiry is successfully saved to the backend | `product` |
+| `enquiry_form_failed` | An inquiry submission fails (network/server error) | — |
 | `whatsapp_click` | A WhatsApp link is clicked | `page` |
 | `phone_click` | A click-to-call link is clicked | `page` |
 | `demo_interaction` | A tab is switched in the fictional product demo | `product`, `step` |
 | `solution_finder_completed` | The homepage Solution Finder tool reaches its recommendation | `product`, `step` |
-| `requirements_checklist_submitted` | The Requirements Checklist is submitted with an enquiry | `product`, `step` (count of selected items, not their labels) |
+| `requirements_checklist_submitted` | The Requirements Checklist is submitted with an inquiry | `product`, `step` (count of selected items, not their labels) |
 
 ## The privacy rule — read before adding any new event
 
-**Never pass names, phone numbers, email addresses, enquiry messages, city
+**Never pass names, phone numbers, email addresses, inquiry messages, city
 names a visitor typed, or any other free-text/personal data as an event
 property.** Every `track()` call site in this codebase is intentionally
 restricted to a small `AnalyticsProperties` interface (`product`, `page`,

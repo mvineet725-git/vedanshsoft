@@ -19,10 +19,10 @@ Runs automatically on every push/PR via `.github/workflows/ci.yml`.
 
 | Area | Tests | Result |
 |---|---|---|
-| Enquiry submission (valid, missing fields, invalid phone, missing consent, oversized message, honeypot, duplicate-absorption, confirmation lookup) | 8 | PASS |
-| Auth & authorization (valid/invalid login, unauthenticated access to admin dashboard/enquiries list/status update, Staff vs Admin role boundary on CSV export) | 9 | PASS |
-| Admin enquiry management (full submit → search → update status → add note → verify journey; not-found handling; dashboard summary reflects new enquiries) | 3 | PASS |
-| Rate limiting (enquiry submission 429 after 5/10min, login 429 after 10/15min) | 2 | PASS |
+| Inquiry submission (valid, missing fields, invalid phone, missing consent, oversized message, honeypot, duplicate-absorption, confirmation lookup) | 8 | PASS |
+| Auth & authorization (valid/invalid login, unauthenticated access to admin dashboard/inquiries list/status update, Staff vs Admin role boundary on CSV export) | 9 | PASS |
+| Admin inquiry management (full submit → search → update status → add note → verify journey; not-found handling; dashboard summary reflects new inquiries) | 3 | PASS |
+| Rate limiting (inquiry submission 429 after 5/10min, login 429 after 10/15min) | 2 | PASS |
 | Health check | 1 | PASS |
 | **Total** | **23** | **PASS** |
 
@@ -120,7 +120,7 @@ publish near-duplicate pages purely for keyword coverage.
 | Category filter narrows the article list correctly | PASS |
 | Individual article pages render multiple content sections, a related-articles block, and Article JSON-LD structured data | PASS (verified directly; an invalid Playwright locator chain in the throwaway test script produced false negatives on the first attempt — confirmed as a test-script bug, not a product defect, and re-verified) |
 | An invalid article slug redirects to `/articles` instead of showing a broken page | PASS |
-| All 3 industry landing pages load, show 4 distinct content points each, and include a working locked-product enquiry form | PASS |
+| All 3 industry landing pages load, show 4 distinct content points each, and include a working locked-product inquiry form | PASS |
 | Footer links to Articles and all 3 industry pages | PASS |
 | Industries page rows for Cooperative Societies, Schools, and Coaching Institutes link to their dedicated pages (not the generic product pages) | PASS |
 | No horizontal overflow on any new page at phone or tablet width | PASS |
@@ -135,7 +135,7 @@ publish near-duplicate pages purely for keyword coverage.
 
 ## Priority 3: Sales Management — Admin Dashboard Enhancements (2026-10-16)
 
-Scope: expanded enquiry statuses (Qualified, Proposal/Quotation), a
+Scope: expanded inquiry statuses (Qualified, Proposal/Quotation), a
 `NextFollowUpDate` field, source-based filtering and reporting. Required one
 backend schema change: a new EF Core migration
 (`AddFollowUpDateAndExpandedStatuses`) adding a single nullable
@@ -154,17 +154,17 @@ unaffected.
 | Setting `nextFollowUpDate` on a status update persists the date | PASS |
 | A later status update without `nextFollowUpDate` leaves the existing date unchanged | PASS |
 | Dashboard summary returns `followUpsDueToday`, `overdueFollowUps`, and `enquiriesBySource` | PASS |
-| Searching enquiries with `source` query param filters correctly | PASS |
+| Searching inquiries with `source` query param filters correctly | PASS |
 
 ### Frontend admin UI — automated browser tests (Playwright, live backend)
 
 | Test | Result |
 |---|---|
 | Dashboard renders Follow-ups Due Today / Overdue Follow-ups stat cards | PASS (verified visually; an overly strict text-matching assertion in the throwaway test script produced a false negative, not a real defect) |
-| Dashboard renders an Enquiries by Source card with per-source counts | PASS |
-| Enquiries list has a Source filter dropdown and a Next Follow-up column | PASS |
-| Filtering the enquiries list by source narrows results correctly | PASS |
-| Enquiry detail page shows an editable Next Follow-up Date field | PASS |
+| Dashboard renders an Inquiries by Source card with per-source counts | PASS |
+| Inquiries list has a Source filter dropdown and a Next Follow-up column | PASS |
+| Filtering the inquiries list by source narrows results correctly | PASS |
+| Inquiry detail page shows an editable Next Follow-up Date field | PASS |
 | Saving a follow-up date updates the detail view immediately | PASS |
 | Changing status to Qualified/Proposal updates the status badge immediately | PASS |
 | No console errors during any of the above | PASS (zero errors reported) |
@@ -181,7 +181,7 @@ genuine need to unschedule a follow-up arises.
 
 Scope: interactive hero demo, India city explorer, Society/Education feature
 explorers, before/after comparison, public fictional product demos, multi-step
-enquiry form, searchable/categorized FAQ. No backend, database, or API changes
+inquiry form, searchable/categorized FAQ. No backend, database, or API changes
 were required for this phase — all new functionality is frontend-only and
 reuses the existing `/api/enquiries` contract unchanged.
 
@@ -193,9 +193,9 @@ reuses the existing `/api/enquiries` contract unchanged.
 | Hero tab switch (Society ↔ Education) changes displayed sample metrics | PASS |
 | Trust section shows honest "no fabricated stats" messaging (no verified metrics configured) | PASS |
 | City explorer search filters the city list | PASS |
-| Selecting a city shows its detail panel with product-specific enquiry CTAs | PASS |
-| Clicking "Enquire for [city]" navigates to /contact with product and city pre-filled | PASS |
-| Multi-step enquiry form: full 4-step flow (Solution → Organization → Contact → Review) submits successfully against the live backend and returns a real reference number | PASS |
+| Selecting a city shows its detail panel with product-specific inquiry CTAs | PASS |
+| Clicking "Inquire for [city]" navigates to /contact with product and city pre-filled | PASS |
+| Multi-step inquiry form: full 4-step flow (Solution → Organization → Contact → Review) submits successfully against the live backend and returns a real reference number | PASS |
 | Confirmation screen shows phone/email/WhatsApp contact buttons alongside the reference number | PASS |
 | Feature explorer (Society page) updates displayed content when a category is selected | PASS |
 | `lockProduct` on a dedicated product page correctly skips the Solution step and starts at Organization | PASS |
@@ -215,19 +215,19 @@ new pages and sections (home, both product pages, contact, both demo pages,
 FAQ): zero horizontal overflow issues, zero console errors.
 
 Verified the floating WhatsApp button does not overlap the multi-step
-enquiry form's submit button on a phone-width viewport (bounding-box check:
+inquiry form's submit button on a phone-width viewport (bounding-box check:
 no overlap).
 
 ### Build verification
 
 - `dotnet build` on the backend: 0 errors, 0 warnings (unchanged — no backend
   files were modified in this phase, confirming no regression to existing
-  enquiry records, auth, or APIs).
+  inquiry records, auth, or APIs).
 - `npm run build` (tsc + vite) on the frontend: clean production build.
 
 ### Data integrity
 
-No database migrations were created or needed. No existing enquiry records,
+No database migrations were created or needed. No existing inquiry records,
 admin accounts, or API contracts were touched. The previously existing
 single-step `EnquiryForm` component was removed only after confirming zero
 remaining references anywhere in the codebase (fully superseded by
@@ -263,15 +263,15 @@ unchanged `/api/enquiries` endpoint).
 | Test | Method | Result |
 |---|---|---|
 | Health check returns 200 | `GET /api/health` | PASS |
-| Valid enquiry submission creates a record and returns a reference number | `POST /api/enquiries` | PASS |
+| Valid inquiry submission creates a record and returns a reference number | `POST /api/enquiries` | PASS |
 | Duplicate submission (same mobile + product within 2 min) returns the same reference instead of creating a second record | `POST /api/enquiries` x2 | PASS |
 | Invalid mobile number is rejected with 400 | `POST /api/enquiries` | PASS |
 | Honeypot field filled returns a fake success without persisting a record | `POST /api/enquiries` with `websiteUrl` set | PASS |
 | Admin endpoints reject unauthenticated requests (401) | `GET /api/enquiries`, `GET /api/admin/enquiries/export` | PASS |
 | Admin login succeeds with valid seeded credentials and returns a JWT | `POST /api/auth/login` | PASS |
 | `/api/auth/me` returns the authenticated user's real email, display name, and roles | `GET /api/auth/me` | PASS (bug found and fixed — see below) |
-| Dashboard summary reflects actual enquiry counts/breakdowns | `GET /api/admin/dashboard-summary` | PASS |
-| Enquiry search/pagination returns matching records | `GET /api/enquiries?page=1&pageSize=10` | PASS |
+| Dashboard summary reflects actual inquiry counts/breakdowns | `GET /api/admin/dashboard-summary` | PASS |
+| Inquiry search/pagination returns matching records | `GET /api/enquiries?page=1&pageSize=10` | PASS |
 | Status update persists and reflects in subsequent detail fetch | `PATCH /api/enquiries/{id}/status` | PASS |
 | Adding a follow-up note records the correct `createdBy` (admin email) | `POST /api/enquiries/{id}/notes` | PASS |
 | CSV export succeeds for an authenticated Admin-role user | `GET /api/admin/enquiries/export` | PASS |
@@ -313,7 +313,7 @@ anywhere in the codebase.
 | Navigation to Society Management solution page renders correctly | PASS |
 | Navigation to Contact page renders correctly | PASS |
 | Contact form: fill name, mobile, select product, accept consent, submit | PASS |
-| Enquiry submission returns a real confirmation screen with reference number from the live backend | PASS |
+| Inquiry submission returns a real confirmation screen with reference number from the live backend | PASS |
 | No browser console errors during the full flow | PASS (zero errors reported) |
 
 Screenshots were reviewed visually to confirm layout, spacing, and responsive
@@ -325,14 +325,14 @@ layouts, hero dashboard mockup).
 | Test | Result |
 |---|---|
 | Admin login with seeded credentials succeeds and redirects to dashboard | PASS |
-| Dashboard renders live stats, product/status breakdowns, and recent enquiries table | PASS |
-| Enquiries list page renders search/filter controls and a populated data table | PASS |
-| Enquiry detail page renders full details, status selector, and notes panel | PASS |
+| Dashboard renders live stats, product/status breakdowns, and recent inquiries table | PASS |
+| Inquiries list page renders search/filter controls and a populated data table | PASS |
+| Inquiry detail page renders full details, status selector, and notes panel | PASS |
 | No browser console errors during the full admin flow | PASS (zero errors reported) |
 
 ### Bug found and fixed during this pass
 
-The dashboard's "Enquiries by Product" and "Enquiries by Status" breakdown
+The dashboard's "Inquiries by Product" and "Inquiries by Status" breakdown
 cards displayed raw C# enum names (e.g. `SocietyManagementSoftware`) instead
 of friendly labels, because the backend's dashboard-summary endpoint
 serializes dictionary keys as enum *names*, while the frontend was looking up
@@ -387,7 +387,7 @@ it with `DatabaseProvider=SqlServer`:
 | All 10 expected tables created with correct key column types, verified directly via `sys.tables`/`sys.columns` | PASS |
 
 This exercised schema creation and app startup, not the full manual
-functional pass (enquiry submission, admin login, etc.) against SQL Server
+functional pass (inquiry submission, admin login, etc.) against SQL Server
 specifically — those flows are covered against SQLite by the automated suite
 above and are not expected to differ by provider (the app's queries are
 provider-agnostic LINQ), but a full manual pass against SQL Server has not

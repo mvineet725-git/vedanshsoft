@@ -30,7 +30,7 @@ this file complements it rather than repeating it.
    with HTTPS enabled.
 5. **Update `frontend/vercel.json`'s Content-Security-Policy `connect-src`**
    to the real backend domain — it is currently just `'self'`, because
-   the live site makes no API calls (enquiries go out via WhatsApp/email). **If this is left wrong, the
+   the live site makes no API calls (inquiries go out via WhatsApp/email). **If this is left wrong, the
    browser will silently block every API call from the deployed frontend**
    with a CSP violation, which looks like a network failure, not a
    configuration error, and can be confusing to debug. Verify this in the
