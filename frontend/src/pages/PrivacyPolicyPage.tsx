@@ -50,8 +50,9 @@ export default function PrivacyPolicyPage() {
             <h2>4. Who May Access It</h2>
             <p>
               Enquiry information is accessible only to authorized personnel of Vedansh Software Services who
-              need it to respond to enquiries and manage customer relationships. Administrative access to our
-              enquiry management system is restricted and protected by authentication.
+              need it to respond to enquiries and manage customer relationships. The enquiry form does not store
+              your details on this website; it prepares a WhatsApp message or email that you send to us yourself,
+              so the privacy terms of WhatsApp or your email provider also apply to that message.
             </p>
 
             <h2>5. How Long We Retain It</h2>

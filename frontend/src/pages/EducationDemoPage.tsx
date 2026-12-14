@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
 import DemoBanner from "../components/DemoBanner";
@@ -11,10 +11,14 @@ import { track } from "../lib/analytics";
 import { useTrackPageView } from "../lib/useTrackPageView";
 import "./DemoPage.css";
 
-type Tab = "students" | "batches" | "results";
+const TABS = ["students", "batches", "results"] as const;
+type Tab = (typeof TABS)[number];
 
 export default function EducationDemoPage() {
-  const [tab, setTab] = useState<Tab>("students");
+  // ?tab=... lets other pages link straight to one view (e.g. the homepage walkthrough cards)
+  const [searchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const [tab, setTab] = useState<Tab>(TABS.find((t) => t === requestedTab) ?? "students");
   useTrackPageView("education", "education_demo");
 
   const feeBreakdown = useMemo(() => {

@@ -37,7 +37,6 @@
     grid-template-columns: 1fr;
   }
   .hero-visual-wrap {
-    order: -1;
     max-width: 480px;
     margin-inline: auto;
   }

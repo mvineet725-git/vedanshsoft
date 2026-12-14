@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <title>Vedansh Software Services | Society &amp; Education Management Software</title>
-    <meta name="description" content="Vedansh Software Services builds practical society management and education management software for Indian housing societies, schools, and coaching institutes. Request a free demo." />
+    <title data-static-head>Vedansh Software Services | Society &amp; Education Management Software</title>
+    <meta data-static-head name="description" content="Vedansh Software Services builds practical society management and education management software for Indian housing societies, schools, and coaching institutes. Request a free demo." />
 
     <!-- Static Open Graph / Twitter fallbacks.
          This is a client-rendered SPA, so the per-page tags injected by
@@ -20,17 +20,21 @@
          description at all. Per-page tags still override these for anything
          that does execute JavaScript.
          NOTE: these URLs use the real domain; keep them in step with
-         SITE_URL in components/Seo.tsx. -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Vedansh Software Services" />
-    <meta property="og:title" content="Vedansh Software Services | Society &amp; Education Management Software" />
-    <meta property="og:description" content="Practical society management and education management software for Indian housing societies, schools, and coaching institutes. Request a free demo." />
-    <meta property="og:url" content="https://www.vedanshsoft.com/" />
-    <meta property="og:image" content="https://www.vedanshsoft.com/og-default.svg" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Vedansh Software Services | Society &amp; Education Management Software" />
-    <meta name="twitter:description" content="Practical society management and education management software for Indian housing societies, schools, and coaching institutes. Request a free demo." />
-    <meta name="twitter:image" content="https://www.vedanshsoft.com/og-default.svg" />
+         SITE_URL in components/Seo.tsx. Every tag marked data-static-head
+         is removed by Seo.tsx once a page renders its own tags, so
+         browsers and Google never see two conflicting sets. -->
+    <meta data-static-head property="og:type" content="website" />
+    <meta data-static-head property="og:site_name" content="Vedansh Software Services" />
+    <meta data-static-head property="og:title" content="Vedansh Software Services | Society &amp; Education Management Software" />
+    <meta data-static-head property="og:description" content="Practical society management and education management software for Indian housing societies, schools, and coaching institutes. Request a free demo." />
+    <meta data-static-head property="og:url" content="https://www.vedanshsoft.com/" />
+    <meta data-static-head property="og:image" content="https://www.vedanshsoft.com/og-default.png" />
+    <meta data-static-head property="og:image:width" content="1200" />
+    <meta data-static-head property="og:image:height" content="630" />
+    <meta data-static-head name="twitter:card" content="summary_large_image" />
+    <meta data-static-head name="twitter:title" content="Vedansh Software Services | Society &amp; Education Management Software" />
+    <meta data-static-head name="twitter:description" content="Practical society management and education management software for Indian housing societies, schools, and coaching institutes. Request a free demo." />
+    <meta data-static-head name="twitter:image" content="https://www.vedanshsoft.com/og-default.png" />
   </head>
   <body>
     <div id="root"></div>

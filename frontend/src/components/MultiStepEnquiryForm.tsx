@@ -345,6 +345,12 @@ export default function MultiStepEnquiryForm({
                   <dt>Organization</dt>
                   <dd>{values.organizationName || "—"}</dd>
                 </div>
+                {values.organizationType && (
+                  <div className="ms-review-row">
+                    <dt>Type</dt>
+                    <dd>{values.organizationType}</dd>
+                  </div>
+                )}
                 <div className="ms-review-row">
                   <dt>City</dt>
                   <dd>{values.city || "—"}</dd>
@@ -357,6 +363,12 @@ export default function MultiStepEnquiryForm({
                   <dt>Mobile</dt>
                   <dd>{values.mobileNumber || "—"}</dd>
                 </div>
+                {values.email && (
+                  <div className="ms-review-row">
+                    <dt>Email</dt>
+                    <dd>{values.email}</dd>
+                  </div>
+                )}
                 <div className="ms-review-row">
                   <dt>Preferred Contact</dt>
                   <dd>

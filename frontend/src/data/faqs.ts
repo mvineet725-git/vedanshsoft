@@ -80,6 +80,6 @@ export const GENERAL_FAQS: FaqEntry[] = [
     category: "Privacy and Security",
     question: "Who can access enquiries I submit?",
     answer:
-      "Enquiry information is accessible only to authorized Vedansh Software Services personnel through a secure, authenticated admin system. See our Privacy Policy for full details on data handling.",
+      "Enquiries from this website reach us as a WhatsApp message or email that you send yourself; the website does not store them. Only authorized Vedansh Software Services personnel read and respond to them. See our Privacy Policy for full details on data handling.",
   },
 ];

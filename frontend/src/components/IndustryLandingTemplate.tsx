@@ -75,7 +75,7 @@ export default function IndustryLandingTemplate({ content }: { content: Industry
             source={content.enquirySource}
             defaultProduct={content.enquiryProduct}
             lockProduct
-            title={`${content.metaTitle.split("|")[0].trim()} Enquiry`}
+            title={`${content.eyebrow} Enquiry`}
             subtitle="A few quick steps and our team will reach out to schedule a demo."
           />
         </div>

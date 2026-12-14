@@ -34,20 +34,20 @@ export const EXPLORE_SCENARIOS: ExploreScenario[] = [
     title: "See how complaints get tracked to resolution",
     description:
       "Walk through a sample complaints log showing how a committee can track status from open to resolved.",
-    demoLink: "/demo/society",
+    demoLink: "/demo/society?tab=complaints",
   },
   {
     icon: "graduation",
     title: "See how a coaching institute manages batches",
     description:
       "Explore fictional batch, attendance, and fee records for a sample coaching institute.",
-    demoLink: "/demo/education",
+    demoLink: "/demo/education?tab=batches",
   },
   {
     icon: "graduation",
     title: "See how exam results get recorded",
     description:
       "Walk through sample student exam records to see how academic tracking could work for your institution.",
-    demoLink: "/demo/education",
+    demoLink: "/demo/education?tab=results",
   },
 ];

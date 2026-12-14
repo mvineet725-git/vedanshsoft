@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
 import DemoBanner from "../components/DemoBanner";
@@ -11,7 +11,8 @@ import { track } from "../lib/analytics";
 import { useTrackPageView } from "../lib/useTrackPageView";
 import "./DemoPage.css";
 
-type Tab = "flats" | "notices" | "complaints";
+const TABS = ["flats", "notices", "complaints"] as const;
+type Tab = (typeof TABS)[number];
 
 const MAINTENANCE_BADGE: Record<string, string> = {
   Paid: "badge-converted",
@@ -20,7 +21,10 @@ const MAINTENANCE_BADGE: Record<string, string> = {
 };
 
 export default function SocietyDemoPage() {
-  const [tab, setTab] = useState<Tab>("flats");
+  // ?tab=... lets other pages link straight to one view (e.g. the homepage walkthrough cards)
+  const [searchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const [tab, setTab] = useState<Tab>(TABS.find((t) => t === requestedTab) ?? "flats");
   useTrackPageView("society", "society_demo");
 
   const maintenanceBreakdown = useMemo(() => {
@@ -118,7 +122,7 @@ export default function SocietyDemoPage() {
                   <div className="demo-list-item" key={notice.title}>
                     <div className="demo-list-item-header">
                       <strong>{notice.title}</strong>
-                      <span className="text-muted">{notice.date}</span>
+                      <span className="text-muted">{new Date(notice.date).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" })}</span>
                     </div>
                     <p className="text-muted">{notice.body}</p>
                   </div>

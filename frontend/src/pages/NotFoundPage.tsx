@@ -9,6 +9,7 @@ export default function NotFoundPage() {
         title="Page Not Found | Vedansh Software Services"
         description="The page you are looking for could not be found."
         canonicalPath="/404"
+        noindex
       />
       <section className="section empty-state" style={{ paddingTop: "var(--space-10)" }}>
         <h1 style={{ fontSize: "var(--fs-4xl)" }}>404</h1>
