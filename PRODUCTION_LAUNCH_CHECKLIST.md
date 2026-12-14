@@ -16,6 +16,7 @@ not when it seems likely to be fine.
 - [ ] Gmail App Password obtained and `Email__Enabled=true` + `Email__SmtpPassword` set, **then actually tested** by submitting a real enquiry and confirming both the owner-notification and visitor-confirmation emails arrive
 - [ ] Privacy Policy and Terms of Use reviewed and approved by a qualified legal professional
 - [ ] `frontend/vercel.json`'s CSP `connect-src` updated from the placeholder to the real backend domain
+- [ ] `VITE_ENABLE_ADMIN=true` set in Vercel so the `/admin` dashboard is reachable (it is hidden until then)
 - [ ] `VITE_API_BASE_URL` set in Vercel's Production environment variables to the real backend domain, and a new frontend build triggered
 - [ ] `dotnet test` passes locally and in CI
 - [ ] `npm run lint` and `npm run build` pass locally and in CI

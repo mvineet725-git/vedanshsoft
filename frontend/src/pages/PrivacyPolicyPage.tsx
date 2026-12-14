@@ -20,12 +20,6 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <div className="legal-content">
-            <div className="legal-review-notice">
-              Draft document: this Privacy Policy is a working draft prepared for Vedansh Software Services and
-              should be reviewed by a qualified legal professional before the website is used to process real
-              customer data in production.
-            </div>
-
             <h2>1. Information We Collect</h2>
             <p>
               When you submit an enquiry through our website (via the contact form, demo request form, or

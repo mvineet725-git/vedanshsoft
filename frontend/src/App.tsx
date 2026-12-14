@@ -36,6 +36,11 @@ const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage")
 const AdminEnquiriesPage = lazy(() => import("./pages/admin/AdminEnquiriesPage"));
 const AdminEnquiryDetailPage = lazy(() => import("./pages/admin/AdminEnquiryDetailPage"));
 
+// The admin area needs the backend API, which is not hosted yet. Its routes are
+// only registered when VITE_ENABLE_ADMIN=true (set it in .env.local for local
+// work, and in Vercel once the API is live); otherwise /admin/* shows the 404 page.
+const ADMIN_ENABLED = import.meta.env.VITE_ENABLE_ADMIN === "true";
+
 function PageFallback() {
   return (
     <div style={{ display: "flex", justifyContent: "center", padding: "4rem" }}>
@@ -71,31 +76,35 @@ export default function App() {
             <Route path="/solutions/school-management-software" element={<SchoolManagementPage />} />
             <Route path="/solutions/coaching-institute-management-software" element={<CoachingInstitutePage />} />
 
-            <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute>
-                  <AdminDashboardPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/enquiries"
-              element={
-                <ProtectedRoute>
-                  <AdminEnquiriesPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/enquiries/:id"
-              element={
-                <ProtectedRoute>
-                  <AdminEnquiryDetailPage />
-                </ProtectedRoute>
-              }
-            />
+            {ADMIN_ENABLED && (
+              <>
+                <Route path="/admin/login" element={<AdminLoginPage />} />
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute>
+                      <AdminDashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/enquiries"
+                  element={
+                    <ProtectedRoute>
+                      <AdminEnquiriesPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/enquiries/:id"
+                  element={
+                    <ProtectedRoute>
+                      <AdminEnquiryDetailPage />
+                    </ProtectedRoute>
+                  }
+                />
+              </>
+            )}
 
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

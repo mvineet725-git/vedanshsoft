@@ -20,11 +20,6 @@ export default function TermsOfUsePage() {
           </div>
 
           <div className="legal-content">
-            <div className="legal-review-notice">
-              Draft document: these Terms of Use are a working draft prepared for Vedansh Software Services and
-              should be reviewed by a qualified legal professional before production launch.
-            </div>
-
             <h2>1. Acceptance of Terms</h2>
             <p>
               By accessing or using this website, you agree to these Terms of Use. If you do not agree, please

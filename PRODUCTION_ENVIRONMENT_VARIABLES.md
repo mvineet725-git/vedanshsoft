@@ -38,6 +38,7 @@ history/process-list exposure.
 | Variable | Purpose | Mandatory? | Where to configure |
 |---|---|---|---|
 | `VITE_API_BASE_URL` | The backend API's base URL. **Baked into the static bundle at build time** — there is no runtime config step for the frontend, so this must be set correctly before running `npm run build` for production. | Yes (defaults to `http://localhost:5280`, which must never ship to production) | Vercel project environment variables (Production environment), or a `.env.production.local` file at build time if building elsewhere |
+| `VITE_ENABLE_ADMIN` | Set to `true` to register the `/admin` enquiry dashboard routes. Off by default, so `/admin/*` shows the 404 page while no backend API is hosted. Baked in at build time. | No — set it only once the API is live | Vercel project environment variables, or `.env.local` for local work |
 
 ## Deployment-platform-specific notes
 

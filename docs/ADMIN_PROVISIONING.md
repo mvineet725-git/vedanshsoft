@@ -1,5 +1,9 @@
 # Admin Account Provisioning
 
+> The website hides the `/admin` pages unless it is built with
+> `VITE_ENABLE_ADMIN=true` (see `frontend/.env.example`). Set that in Vercel once
+> the backend API is hosted, then redeploy.
+
 There is no public admin registration page and no hardcoded default production
 password. The first admin account is created via environment variables read once
 at application startup by `AdminSeeder` ([backend/VedanshSoftware.Api/Data/AdminSeeder.cs](../backend/VedanshSoftware.Api/Data/AdminSeeder.cs)).
