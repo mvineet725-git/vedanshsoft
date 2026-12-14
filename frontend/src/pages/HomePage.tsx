@@ -202,7 +202,7 @@ export default function HomePage() {
             <span className="eyebrow">Example Markets</span>
             <h2>Software Solutions for Communities and Institutions Across India</h2>
             <p className="text-muted" style={{ marginTop: "var(--space-4)" }}>
-              Explore example cities to see how our solutions could support organizations there. These
+              Explore example cities to see how SocietySphere and EducationSphere could support organizations there. These
               are illustrative target markets, not a list of confirmed deployments.
             </p>
           </div>

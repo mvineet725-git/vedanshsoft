@@ -90,7 +90,7 @@ export default function CityExplorer() {
           {!selectedCity && (
             <div className="city-detail-empty">
               <Icon name="building" size={32} />
-              <p>Select a city to see how our solutions could support organizations there.</p>
+              <p>Select a city to see how SocietySphere and EducationSphere could support organizations there.</p>
             </div>
           )}
 

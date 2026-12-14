@@ -62,7 +62,7 @@ export const GENERAL_FAQS: FaqEntry[] = [
     category: "Implementation",
     question: "Can the software be accessed on mobile devices?",
     answer:
-      "Our solutions are designed to be accessible on mobile devices through a responsive interface. Specific mobile app availability can be confirmed with our team based on your plan.",
+      "SocietySphere and EducationSphere are designed to be accessible on mobile devices through a responsive interface. Specific mobile app availability can be confirmed with our team based on your plan.",
   },
   {
     category: "Privacy and Security",
