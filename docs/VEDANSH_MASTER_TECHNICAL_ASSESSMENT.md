@@ -4,7 +4,9 @@
 **Code version assessed:** commit `fdb35eb` on `main` (github.com/mvineet725-git/vedanshsoft)
 **Live site assessed:** https://www.vedanshsoft.com
 **Assessor:** Claude (AI-assisted review), at the owner's request
-**Mode:** assessment only. No application code, database, DNS, hosting or production setting was changed. The 10 documents were created and **not committed**.
+**Mode:** assessment only. No application code, database, DNS, hosting or production setting was changed during the assessment. The owner later approved committing these documents (commit `eb7b2df`).
+
+> **Correction (14 Dec 2026):** the Security Gap Analysis first said the Privacy Policy did not mention Google Fonts, retention or deletion rights. It does; see the correction note in that document.
 
 ## Documents
 

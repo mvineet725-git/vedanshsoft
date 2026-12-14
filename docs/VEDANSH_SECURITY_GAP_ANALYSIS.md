@@ -3,6 +3,8 @@
 **Assessment date:** 14 December 2026 · **Code version assessed:** commit `fdb35eb`
 **Part of:** [Master Technical Assessment](VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) · Covers prompt phase 8.
 
+> **Correction (14 Dec 2026):** the first version of this document said the Privacy Policy did not mention Google Fonts, a retention rule or deletion rights. That was wrong. The policy already names Google Fonts (section 4), keeps inquiry data only as long as needed (section 5), lists the rights to correction and erasure (section 7), names a Grievance Officer (section 9) and cites the DPDP Act, 2023. The original text search was line-based and missed sentences that wrap across lines. S-06 and the privacy table below are corrected.
+
 ## Scope and method
 
 * **Live site:** reviewed HTTP response headers, redirects and third-party requests. **No penetration testing or attack traffic** was sent to production.
@@ -85,8 +87,8 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-06: Low (live): third-party font requests
 
-* **Evidence:** every page loads the Inter font from `fonts.googleapis.com` and `fonts.gstatic.com`, so each visitor's IP address and browser details go to Google. The Privacy Policy says the site uses no cookies or analytics, which is still accurate, but it does not mention this font request.
-* **Remediation:** self-host the Inter font files (this also removes a render-blocking third-party request; see [Performance](VEDANSH_PERFORMANCE_AND_SCALABILITY_REPORT.md)), or mention Google Fonts in the Privacy Policy.
+* **Evidence:** every page loads the Inter font from `fonts.googleapis.com` and `fonts.gstatic.com`, so each visitor's IP address and browser details go to Google. The Privacy Policy already lists Google Fonts among the services the website relies on (section 4), so this is disclosed; the remaining issue is avoidable data sharing and a render-blocking request.
+* **Remediation:** self-host the Inter font files (this also removes a render-blocking third-party request; see [Performance](VEDANSH_PERFORMANCE_AND_SCALABILITY_REPORT.md)), then remove Google Fonts from the policy's list of services.
 
 ### S-07: Low (go-live): admin token stored in `localStorage`, with no revocation
 
@@ -127,7 +129,7 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 | Data collected (live) | None stored by the site; the visitor chooses to send their details to WhatsApp or email | The Privacy Policy correctly says third-party terms (WhatsApp, email provider) apply |
 | Consent | A required consent checkbox, enforced in the browser and in the backend DTO | — |
 | Cookies and analytics | None today, and the policy says so | **Adding analytics will require updating the policy** (and a consent banner if a cookie-based tool such as GA4 is chosen) |
-| Retention and deletion | No retention period or deletion procedure found in the policy text or the code (no delete endpoint) | When inquiries start being stored (backend or any capture option), define a retention period (e.g. 24 months for unconverted leads) and a deletion-on-request procedure. India's Digital Personal Data Protection Act, 2023 applies to personal data of Indian visitors; have the policy reviewed by a qualified person |
+| Retention and deletion | The policy keeps inquiry data only as long as it is needed and deletes it when no longer needed or when consent is withdrawn (section 5); it lists the rights to correction and erasure (section 7) and names a Grievance Officer (section 9). The backend has no delete endpoint | No fixed retention period is stated; consider one (e.g. 24 months for unconverted leads). When the backend stores inquiries, add a way to delete one on request. Have the policy reviewed by a qualified person for the DPDP Act, 2023, which it already cites |
 | Personal data in analytics | Banned by an explicit rule in `analytics.ts` | Keep this rule when wiring a provider |
 
 ## Regression testing for any security change

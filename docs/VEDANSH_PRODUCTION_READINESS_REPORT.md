@@ -52,7 +52,7 @@ The backend is **not ready to host as-is**. This is expected; the steps below ke
 | 6 | Frontend: `VITE_API_BASE_URL`, `VITE_ENABLE_ADMIN=true`, CSP `connect-src` with the API origin | ❌ | S-04 |
 | 7 | Health monitoring of `/api/health`, log retention, email-failure alerts | ❌ | S-03 |
 | 8 | Database backups: automated daily, ≥ 7–35 days retention, **one test restore** before launch | ❌ | `DATABASE_BACKUP_AND_RECOVERY.md` |
-| 9 | Privacy Policy updated for stored inquiries (retention, deletion on request) | ❌ | Security, privacy section |
+| 9 | Privacy Policy section 4 updated to say inquiries are stored in our database (retention and deletion rights are already covered in sections 5 and 7) | ❌ | Security, privacy section |
 | 10 | Domain email (`@vedanshsoft.com`) | Not configured. **Keep Gmail until a mailbox is set up and tested** (owner instruction) | — |
 
 Database migrations run automatically at startup (`db.Database.Migrate()`). That is fine for a single instance. Before production, **take a backup before every deploy that includes a migration**.

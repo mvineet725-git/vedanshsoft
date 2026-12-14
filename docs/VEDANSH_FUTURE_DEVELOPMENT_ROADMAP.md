@@ -207,7 +207,7 @@
 * **Testing:** migration on a copy of the data; old records still read correctly; new tests for each rule.
 
 ### R-20: Privacy Policy update (P2, Privacy)
-* **Recommendation:** when R-02, R-03 or R-15 ship, update the policy to cover the analytics provider and whether it uses cookies, where inquiries are stored and for how long, how to request deletion, and the font change. Have it reviewed by a qualified person for India's DPDP Act, 2023. **Effort:** S.
+* **Recommendation:** the policy already covers retention, the rights to correction and erasure, a Grievance Officer, Google Fonts and the DPDP Act, 2023 (sections 4, 5, 7 and 9). When R-02, R-03 or R-15 ship, update it for the analytics provider (and whether it uses cookies), the new place inquiries are kept, and the font change. Have it reviewed by a qualified person. **Effort:** S.
 * **Testing:** the policy's "Last updated" date changes; the policy matches actual behaviour.
 
 ### R-21: Content and landing pages (P2, SEO)
