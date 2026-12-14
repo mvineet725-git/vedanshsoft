@@ -17,6 +17,10 @@ export default function PrivacyPolicyPage() {
           <div className="section-head" style={{ margin: "0 auto var(--space-6)", textAlign: "center", maxWidth: "720px" }}>
             <span className="eyebrow">Legal</span>
             <h1>Privacy Policy</h1>
+            {/* Update this date whenever the policy text changes. */}
+            <p className="text-muted" style={{ marginTop: "var(--space-3)" }}>
+              Last updated: <time dateTime="2026-12-14">14 December 2026</time>
+            </p>
           </div>
 
           <div className="legal-content">
