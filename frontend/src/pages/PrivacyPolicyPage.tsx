@@ -1,6 +1,13 @@
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
-import { COMPANY_EMAIL } from "../lib/constants";
+import { Link } from "react-router-dom";
+import {
+  COMPANY_ADDRESS_FULL,
+  COMPANY_EMAIL,
+  COMPANY_NAME,
+  COMPANY_PHONE_DISPLAY,
+  COMPANY_PHONE_TEL,
+} from "../lib/constants";
 import "./LegalPage.css";
 
 export default function PrivacyPolicyPage() {
@@ -24,6 +31,14 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <div className="legal-content">
+            <p>
+              This Privacy Policy explains how {COMPANY_NAME} (&ldquo;we&rdquo;, &ldquo;us&rdquo;), of{" "}
+              {COMPANY_ADDRESS_FULL}, handles personal data that you share with us through{" "}
+              <Link to="/">www.vedanshsoft.com</Link>. We handle personal data in accordance with applicable
+              Indian law, including the Digital Personal Data Protection Act, 2023 and the Information
+              Technology Act, 2000 and the rules made under it.
+            </p>
+
             <h2>1. Information We Collect</h2>
             <p>
               When you submit an enquiry through our website (via the contact form, demo request form, or
@@ -31,51 +46,99 @@ export default function PrivacyPolicyPage() {
               number, email address, organization/society/institute name, city, organization type, product of
               interest, preferred contact method, and any message you include.
             </p>
+            <p>
+              When you simply browse the website, we do not ask for any personal information. The website does
+              not use cookies or analytics tracking. Like any website, the services that deliver it receive
+              basic technical information, such as your IP address and browser type, in order to send you the
+              pages and fonts (see section 4).
+            </p>
 
             <h2>2. Why We Collect It</h2>
             <p>
-              We collect this information to respond to your enquiry, schedule demonstrations, provide
+              We collect enquiry information to respond to your enquiry, schedule demonstrations, provide
               information about our products, and follow up regarding your interest in our software solutions.
+              We process it on the basis of the consent you give when you submit the enquiry form, and only for
+              these purposes.
             </p>
 
             <h2>3. How We Use It</h2>
             <p>
-              Your enquiry information is used internally by Vedansh Software Services to manage and respond to
-              your enquiry, including contacting you by phone, email, or WhatsApp based on your preference.
-              We do not sell your personal information to third parties.
+              Your enquiry information is used internally by {COMPANY_NAME} to manage and respond to your
+              enquiry, including contacting you by phone, email, or WhatsApp based on your preference. We do
+              not sell your personal information to third parties, and we do not use it for unrelated marketing.
             </p>
 
             <h2>4. Who May Access It</h2>
             <p>
-              Enquiry information is accessible only to authorized personnel of Vedansh Software Services who
-              need it to respond to enquiries and manage customer relationships. The enquiry form does not store
-              your details on this website; it prepares a WhatsApp message or email that you send to us yourself,
-              so the privacy terms of WhatsApp or your email provider also apply to that message.
+              Enquiry information is accessible only to authorized personnel of {COMPANY_NAME} who need it to
+              respond to enquiries and manage customer relationships. The enquiry form does not store your
+              details on this website; it prepares a WhatsApp message or email that you send to us yourself, so
+              the privacy terms of WhatsApp or your email provider also apply to that message.
             </p>
+            <p>The website and your enquiry rely on these third-party services:</p>
+            <ul>
+              <li>Vercel, which hosts this website;</li>
+              <li>Google Fonts, which supplies the website&rsquo;s typeface;</li>
+              <li>WhatsApp (Meta), if you send your enquiry by WhatsApp;</li>
+              <li>Gmail (Google), which receives enquiries sent to our email address.</li>
+            </ul>
 
             <h2>5. How Long We Retain It</h2>
             <p>
-              We retain enquiry information for as long as reasonably necessary to respond to your enquiry and
-              maintain business records, unless you request earlier deletion. Specific retention periods are
-              under ongoing review as part of our data handling practices.
+              We keep enquiry information only for as long as it is needed to respond to your enquiry and to
+              continue any resulting business discussion. We delete it once it is no longer needed for that
+              purpose, or when you withdraw your consent, unless we are required by law to keep it for longer.
             </p>
 
-            <h2>6. Your Rights</h2>
+            <h2>6. How We Protect It</h2>
             <p>
-              You may request correction or deletion of your enquiry information, or ask what information we
-              hold about you, by contacting us using the details below.
+              We take reasonable security measures to protect the enquiry information we receive, and limit
+              access to the people who need it to respond to you.
             </p>
 
-            <h2>7. Contact Us About Privacy</h2>
+            <h2>7. Your Rights</h2>
+            <p>You have the right to:</p>
+            <ul>
+              <li>ask for a summary of the personal data we hold about you and how we have used it;</li>
+              <li>ask us to correct, complete, update, or erase your personal data;</li>
+              <li>withdraw your consent at any time, as easily as you gave it;</li>
+              <li>nominate another person to exercise these rights on your behalf in case of death or incapacity;</li>
+              <li>raise a grievance with us, as described in section 9.</li>
+            </ul>
             <p>
-              For any questions about this Privacy Policy or to exercise your rights regarding your personal
-              information, please contact us at{" "}
-              <a href={`mailto:${COMPANY_EMAIL}`}>{COMPANY_EMAIL}</a>.
+              To exercise any of these rights, contact us using the details in section 9. Withdrawing consent
+              does not affect anything we did with your data before you withdrew it.
             </p>
 
-            <h2>8. Changes to This Policy</h2>
+            <h2>8. Children</h2>
             <p>
-              We may update this Privacy Policy from time to time. Any changes will be reflected on this page.
+              This website and our enquiry form are intended for adults acting for their society, institution,
+              or business. If you are under 18, please do not submit an enquiry.
+            </p>
+
+            <h2>9. Grievance Officer and Contact</h2>
+            <p>
+              For any question about this Privacy Policy, to exercise your rights, or to raise a grievance
+              about how your personal data is handled, contact our Grievance Officer:
+            </p>
+            <ul>
+              <li>
+                Email: <a href={`mailto:${COMPANY_EMAIL}`}>{COMPANY_EMAIL}</a>
+              </li>
+              <li>
+                Phone: <a href={`tel:${COMPANY_PHONE_TEL}`}>{COMPANY_PHONE_DISPLAY}</a>
+              </li>
+              <li>Post: Grievance Officer, {COMPANY_NAME}, {COMPANY_ADDRESS_FULL}</li>
+            </ul>
+            <p>
+              We will respond to grievances within one month of receiving them. If you are not satisfied with
+              our response, you may complain to the Data Protection Board of India.
+            </p>
+
+            <h2>10. Changes to This Policy</h2>
+            <p>
+              We may update this Privacy Policy from time to time. Any changes will be reflected on this page,
+              and the &ldquo;Last updated&rdquo; date above will change.
             </p>
           </div>
         </div>
