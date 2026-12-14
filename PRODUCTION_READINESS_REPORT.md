@@ -91,7 +91,7 @@ These cannot be completed by an engineering pass alone:
    and their cost/tradeoffs — this needs an actual choice and account
    provisioning before the backend can go live.
 4. **`vercel.json`'s CSP `connect-src`** currently points at a placeholder
-   domain (`https://api.vedanshsoftware.com`). Once the real backend domain
+   domain (`https://api.vedanshsoft.com`). Once the real backend domain
    is chosen, this must be updated to match, or the browser will silently
    block all API calls from the deployed frontend.
 

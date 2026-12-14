@@ -12,7 +12,7 @@ this file complements it rather than repeating it.
 | **Frontend** | **Deployed on Vercel**, auto-deploys from pushes to `main` via GitHub integration. Working today. |
 | **Backend API** | **Not yet deployed anywhere.** No hosting account, domain, or environment has been provisioned. |
 | **Database (production)** | **Not yet deployed.** A SQL Server database (`vsite` on `ACL-402\SQL2022`) exists only as a local verification target used to confirm the SQL Server migration path works — it is not a production database and should not be treated as one (no backups configured, not publicly reachable, intended for development verification only). |
-| **Domain** | Not yet confirmed as registered/pointed anywhere in this audit. `docs/DEPLOYMENT.md` and the frontend's SEO metadata use `vedanshsoftware.com` as the working example domain. |
+| **Domain** | `vedanshsoft.com` is registered and connected to the Vercel project; `https://www.vedanshsoft.com` is the canonical frontend URL (the apex redirects to it). The backend subdomain (e.g. `api.vedanshsoft.com`) is not set up yet. |
 | **CI** | **Live.** `.github/workflows/ci.yml` runs on every push/PR to `main`: backend build + test, frontend lint + typecheck + build. Build-only — does not deploy anything. |
 
 ## What Needs to Happen Before Public Launch
@@ -26,11 +26,11 @@ this file complements it rather than repeating it.
 3. **Set all mandatory environment variables** on that host — see
    `PRODUCTION_ENVIRONMENT_VARIABLES.md` for the complete list with
    mandatory/optional status.
-4. **Point a domain/subdomain at the backend** (e.g. `api.vedanshsoftware.com`)
+4. **Point a domain/subdomain at the backend** (e.g. `api.vedanshsoft.com`)
    with HTTPS enabled.
 5. **Update `frontend/vercel.json`'s Content-Security-Policy `connect-src`**
    to the real backend domain — it currently contains a placeholder
-   (`https://api.vedanshsoftware.com`). **If this is left wrong, the
+   (`https://api.vedanshsoft.com`). **If this is left wrong, the
    browser will silently block every API call from the deployed frontend**
    with a CSP violation, which looks like a network failure, not a
    configuration error, and can be confusing to debug. Verify this in the
