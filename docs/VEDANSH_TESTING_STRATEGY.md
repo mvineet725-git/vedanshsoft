@@ -1,0 +1,83 @@
+# Vedansh Software Services: Testing and Regression Strategy
+
+**Assessment date:** 14 December 2026
+**Part of:** [Master Technical Assessment](VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) · Covers prompt phase 13.
+
+## 1. Current test coverage
+
+| Layer | What exists | Runs where | Result on 14 Dec 2026 |
+|---|---|---|---|
+| Backend integration tests | 28 xUnit tests with `WebApplicationFactory` and SQLite: inquiry submission (valid, invalid, honeypot, duplicates), auth and role checks, admin inquiry management, rate limiting, health, product branding | CI on every push, and locally | **28/28 passed** |
+| Frontend type-check and lint | `tsc -b`, oxlint | CI and locally | Build passes; **7 lint warnings** (known baseline: Footer, MultiStepEnquiryForm, AuthContext ×2, validation, AdminEnquiriesPage ×2) |
+| Frontend unit and component tests | **None** | — | — |
+| End-to-end browser tests | **None in the repository.** Ad-hoc Playwright scripts were used for this assessment (crawl, inquiry flow, negative cases, layout checks) but were not committed | Manual | All passed on the live site |
+| Security and dependency scans | Manual `npm audit` and `dotnet list package --vulnerable` | Manual | See [Security S-01, S-05](VEDANSH_SECURITY_GAP_ANALYSIS.md) |
+| Performance | Manual (this assessment) | Manual | See [Performance](VEDANSH_PERFORMANCE_AND_SCALABILITY_REPORT.md) |
+
+**Biggest gap:** the inquiry form, the website's only conversion path, has no automated test. A broken form would be noticed only when inquiries stop arriving, and with no analytics even that is hard to notice.
+
+## 2. Target strategy (proportionate to a small team)
+
+| Type | What to add | Priority |
+|---|---|---|
+| **End-to-end smoke** (most value) | A committed Playwright suite (`frontend/e2e/`) run in CI against `vite preview`, and against the Vercel preview URL if available. See §3 | **P1** |
+| Component tests | Vitest + React Testing Library for `MultiStepEnquiryForm` (validation rules, message building), `products.ts` helpers (`demoCtaLabel`, `productForInterest`), and `whatsappLink` encoding | P2 |
+| Backend | Keep the existing tests. Add: enum range validation (S-09), forwarded-IP rate limiting (S-02), status history (S-03), and email failure → inquiry still saved | With each backend change |
+| Database | Run migrations against a fresh SQL Server (Docker) in CI before the backend goes live; this checks both migration sets | P2 (before go-live) |
+| API contract | Swagger/OpenAPI snapshot test so frontend–backend field names cannot drift silently | P3 |
+| Security | `npm audit --omit=dev` and `dotnet list package --vulnerable` as CI steps (warn first, then fail on High) | P2 |
+| Accessibility | `@axe-core/playwright` on the 6 core pages inside the E2E suite | P2 |
+| Responsive and browser | E2E smoke at 390 px and 1366 px in Chromium; a manual pass in Safari (iPhone) and Firefox before major releases | P2 |
+| Performance | PageSpeed Insights check on Home and both product pages after any layout or asset change; keep the budget at JS ≤ 150 KB compressed for the first load | P3 |
+| Deployment gate | Make Vercel production deploys wait for CI (e.g. a branch-protection-based deploy check, or deploy only from CI) | P2 |
+
+## 3. Critical customer journeys (test cases)
+
+The same structure applies to both products. Run it for **SocietySphere** (`/societysphere`, `product=society`) and **EducationSphere** (`/educationsphere`, `product=education`).
+
+### Live mode (today)
+
+| # | Step | Expected result |
+|---|---|---|
+| J1 | Open the product page | Correct title and H1; product mark visible; the company endorsement line is visible (today "by Vedansh Software Services"; "A Product of Vedansh Software Services" once R-16 is done); no console errors |
+| J2 | Understand the offering | Feature, audience and FAQ sections render; "Sample data" labels are present on every illustrative number |
+| J3 | Click the primary demo CTA | Goes to `/contact?product=…&demo=true` with the product preselected |
+| J4 | Complete the form with valid data (test data such as `test.person@example.com` only) | Review step shows the entries; Submit opens a WhatsApp URL whose text includes product, category, organization, city, name, mobile, email, requirements and campaign |
+| J5 | Confirmation screen | "Almost done, {name}!" with WhatsApp, email and phone options; the mailto subject is "{Product} demo inquiry from {name}" |
+| J6 | UTM tags | `?utm_source=google&utm_medium=cpc&utm_campaign=x` appear in the message text |
+| J7 | Old URL | `/solutions/society-management?x=1#faq` → 308 → `/societysphere?x=1#faq` |
+
+### Negative cases (live)
+
+| # | Input | Expected result |
+|---|---|---|
+| N1 | Contact step submitted empty | "Please enter your full name.", "Mobile number is required."; no navigation |
+| N2 | Mobile `12345`, email `not-an-email` | Mobile and email error messages shown |
+| N3 | Consent unticked | "You must accept the privacy policy to continue."; WhatsApp **not** opened; focus moves to the checkbox |
+| N4 | WhatsApp pop-up blocked | Confirmation screen still shows a working "Send on WhatsApp" button |
+| N5 | Unknown URL | 404 page with `noindex` |
+
+### Full mode (once the backend is hosted)
+
+| # | Step | Expected result |
+|---|---|---|
+| J8 | Submit valid inquiry | HTTP 200 with a reference number; one row in the database; owner email and visitor email sent (or failure logged; the inquiry is still saved) |
+| J9 | Admin login | JWT issued; dashboard shows the new inquiry under "New" and under the correct product and source |
+| J10 | Admin follow-up | Status change, assignment, follow-up date and note are saved; detail view shows them |
+| J11 | Export | Admin gets a CSV; Staff gets 403 |
+| N6 | Six submissions from one IP in 10 minutes | The 6th gets 429 (test from behind the real proxy, S-02) |
+| N7 | Honeypot filled | Fake success; nothing stored |
+| N8 | Same mobile and product twice within 2 minutes | One stored record; the same reference number is returned |
+| N9 | 11 wrong passwords | 401s, then lockout or 429; no hint about whether the account exists |
+| N10 | Expired or tampered token | 401 on admin endpoints |
+
+## 4. Regression checklist before every release
+
+1. `npm run build` passes; `npm run lint` shows no **new** warnings.
+2. `dotnet test` passes (when backend code changed).
+3. E2E smoke passes (J1–J7, N1–N5), or run it manually until it is automated.
+4. After deploy:
+   * live crawl or spot-check of Home, both product pages, Contact and Pricing;
+   * security headers unchanged (`curl -sI`);
+   * the sitemap lists any new page.
+5. **Never** use real customer data or company email addresses as test data. Use `example.com` addresses and dummy numbers such as `9876543210`.

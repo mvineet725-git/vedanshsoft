@@ -1,0 +1,278 @@
+# Vedansh Software Services: Prioritized Implementation Roadmap
+
+**Assessment date:** 14 December 2026 · **Code version assessed:** commit `fdb35eb`
+**Part of:** [Master Technical Assessment](VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) · Covers prompt phases 15 and 16.
+
+> **Status: proposal only.** Nothing in this roadmap has been implemented. Implementation starts only after the owner reviews and explicitly approves it, item by item or as a batch.
+
+**Priorities:**
+* **P0:** critical; act now.
+* **P1:** high; next 2–6 weeks.
+* **P2:** medium; next quarter.
+* **P3:** low or optional.
+
+**Effort:** S = up to a day · M = a few days · L = 1–2 weeks · XL = more than 2 weeks. Estimates are rough; they include testing but not owner review time.
+
+**Owner** marks actions only the business owner can do, because they need the owner's accounts or decisions.
+
+## 1. Summary
+
+| ID | Pri | Category | Item | Effort | Risk | Depends on |
+|---|---|---|---|---|---|---|
+| R-01 | **P0** | Business/Infra | Confirm the Vercel plan allows commercial use (**Owner**) | S | Low | — |
+| R-02 | P1 | Business/SEO | Connect privacy-friendly analytics to the 13 existing events | S–M | Low | R-20 (policy text) |
+| R-03 | P1 | Business/Technical | Capture every inquiry independently of WhatsApp | M | Medium | Owner decision on option |
+| R-04 | P1 | Security | Upgrade React Router to ≥ 7.18.5 | S | Low | — |
+| R-05 | P1 | SEO | Submit the sitemap and request indexing in Search Console (**Owner**) | S | Low | — |
+| R-06 | P1 | SEO/Performance | Pre-render page-specific HTML heads for every sitemap route | M | Low | — |
+| R-07 | P1 | Business/UI | Real product screenshots and 2 short demo videos | M | Low | R-09; access to the products |
+| R-08 | P1 | SEO/Business | Google Business Profile and consistent directory listings (**Owner**) | S | Low | — |
+| R-09 | P1 | Business | Confirm every advertised feature against the real products (**Owner**) | S | Low | — |
+| R-10 | P1 | Reliability | Free uptime monitoring with alerts | S | Low | — |
+| R-11 | P1* | Security/Technical | Backend: upgrade to .NET 10 LTS and patch vulnerable packages | M | Medium | Backend hosting decision |
+| R-12 | P2 | Technical | Committed end-to-end smoke tests in CI | M | Low | — |
+| R-13 | P2 | Technical | Make production deploys wait for CI | S | Low | R-12 |
+| R-14 | P2 | SEO | Shorten titles and descriptions | S | Low | R-06 (same files) |
+| R-15 | P2 | Performance/Privacy | Self-host the Inter font | S | Low | — |
+| R-16 | P2 | UI/Branding | Product pages: "A Product of Vedansh Software Services" endorsement line | S | Low | Owner confirms wording |
+| R-17 | P2 | Business | Online demo booking link after the form | S | Low | Owner calendar |
+| R-18 | P2* | Security | Backend go-live hardening: forwarded headers, CSP/CORS, monitoring | M | Medium | R-11, hosting |
+| R-19 | P2* | Technical/Business | Lead model improvements: closing reason, UTM, status history, data checks | M | Medium | R-11 |
+| R-20 | P2 | Security/Privacy | Privacy Policy update: analytics, fonts, retention and deletion | S | Low | R-02, R-03, R-15 |
+| R-21 | P2 | SEO | Content plan: 2 articles a month + Apartment and Tuition landing pages | M (ongoing) | Low | R-09 |
+| R-22 | P2 | Business | Indicative pricing on `/pricing` (**Owner decision**) | S | Low | Owner pricing |
+| R-23 | P2 | Security | Dependency vulnerability scans in CI | S | Low | — |
+| R-24 | P2 | Technical | Component tests for the inquiry form and branding helpers | M | Low | — |
+| R-25 | P2 | Business | WhatsApp Business, reply templates, response-time target (**Owner**) | S | Low | — |
+| R-26 | P3 | UI | Home page consolidation (**deferred by the owner on 14 Dec 2026**) | M | Low | R-02 data |
+| R-27 | P3 | Performance | Lazy-load Contact and Pricing pages and lower home sections | S | Low | R-12 |
+| R-28 | P3 | Technical | Archive outdated root-level docs | S | Low | — |
+| R-29 | P3* | Security | Admin "change password"; shorter token lifetime | S–M | Low | R-11 |
+| R-30 | P3* | Technical | Send emails in the background with retry | M | Medium | R-11 |
+| R-31 | P3 | UI | Larger tap targets for small inline links on product pages | S | Low | — |
+
+\* Applies only when the backend is hosted. Becomes **blocking** for backend go-live.
+
+## 2. Item details
+
+### R-01: Confirm the Vercel plan (P0, Business/Infra, Owner)
+* **Current state:** the site is hosted on Vercel. The plan cannot be seen from the repository.
+* **Gap:** Vercel's Hobby (free) plan is meant for personal, non-commercial use. A company selling software on it risks the account being limited.
+* **Evidence:** `frontend/vercel.json`; deployment behaviour; there is no plan information anywhere in the repo.
+* **Recommendation:** check Vercel → Settings → Billing. If it is Hobby, move to a plan that allows commercial use (e.g. Pro), or another static host that allows commercial use.
+* **Business impact:** avoids a sudden outage or suspension. **Technical impact:** none if it is the same platform.
+* **Risk:** Low. **Dependencies:** none. **Effort:** S.
+* **Testing:** after any plan change, check the site, the redirects and the auto-deploy on the next push.
+
+### R-02: Connect analytics (P1, Business/SEO)
+* **Current state:** `track()` does nothing in production. 13 events are already placed in the code.
+* **Gap:** no visibility of visits, product interest, form starts or submissions, or campaign results.
+* **Evidence:** `frontend/src/lib/analytics.ts`, `docs/ANALYTICS.md`.
+* **Recommendation:**
+  * Start with a cookieless provider (Vercel Web Analytics if the plan includes it; otherwise Plausible).
+  * Call `setAnalyticsSink()` once at startup and adjust the CSP only as far as that provider needs.
+  * Keep the rule of no personal data in events.
+  * Choose GA4 (with a consent banner) only if paid Google Ads campaigns start.
+* **Business impact:** every later marketing decision can be measured. **Technical impact:** small; one sink function and a CSP line.
+* **Risk:** Low (a CSP mistake could block the script; tested before release). **Dependencies:** R-20 (policy wording). **Effort:** S–M.
+* **Testing:** events visible in the provider for each of the 13 events; no personal data in the payloads; CSP unchanged except the provider origin; the form flow still works.
+
+### R-03: Capture every inquiry (P1, Business/Technical)
+* **Current state:** the form opens WhatsApp with a pre-filled message. An inquiry exists only if the visitor presses Send.
+* **Gap:** leads are lost with no trace (desktop visitors without WhatsApp Web, pop-up blockers, distraction).
+* **Evidence:** `frontend/src/components/MultiStepEnquiryForm.tsx:170-179`.
+* **Options, for the owner to choose:**
+
+| Option | How | Cost / upkeep | Pros | Cons |
+|---|---|---|---|---|
+| **A. Small Vercel serverless function** (recommended interim) | `POST /api/inquiry` in the same Vercel project emails the inquiry to `vedanshsoft@gmail.com` (Gmail app password stored as a Vercel secret) before WhatsApp opens. The WhatsApp flow stays the same | Within the plan's function allowance; 1 secret | Same domain, so the CSP stays `'self'`; every inquiry lands in Gmail, even if WhatsApp is never sent; small code | Not a database: search and statuses happen in Gmail or a sheet. Needs spam protection (honeypot + basic rate limit) |
+| B. Host the existing backend | Steps in [Production Readiness §3](VEDANSH_PRODUCTION_READINESS_REPORT.md) | Host + managed database, monthly | Full lead management already built (dashboard, statuses, notes, CSV, emails) | Largest step; the owner has **deferred** it; needs R-11 and R-18 first |
+| C. Google Sheet via Apps Script | The form posts to an Apps Script web app | Free | A spreadsheet is the lead list | Third-party endpoint in the CSP; weaker spam control; script maintenance |
+
+* **Recommendation:** Option A now; Option B when hosting resumes. Option A's email format can match the backend's emails so the process stays the same.
+* **Business impact:** recovers leads lost today and creates a lead record. **Technical impact:** introduces the first server-side code on the live site.
+* **Risk:** Medium (a new secret and a new public endpoint). **Dependencies:** owner approval of the option; R-20. **Effort:** M.
+* **Testing:**
+  * Inquiry emails arrive for both products.
+  * The WhatsApp flow is unchanged.
+  * Honeypot and rate-limit behaviour work.
+  * If the function fails, WhatsApp still opens.
+  * No secret appears in the client bundle.
+
+### R-04: React Router patch (P1, Security)
+* **Current state:** `react-router-dom` 7.18.4. **Gap:** 2 advisories (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj), fixed in 7.18.5.
+* **Evidence:** `npm audit`, 14 Dec 2026. These affect server rendering and data loading, which this site does not use, so the real exposure is low.
+* **Recommendation:** upgrade the patch version and commit the lockfile.
+* **Impact:** clean audit; keeps upgrades small. **Risk:** Low. **Effort:** S.
+* **Testing:** build, lint, crawl of all routes, both product redirects, inquiry flow.
+
+### R-05: Search Console (P1, SEO, Owner)
+* **Current state:** verification tag present; the Search Console page was opened for the owner on 14 Dec 2026.
+* **Gap:** sitemap submission and indexing requests not confirmed.
+* **Recommendation:** submit `sitemap.xml`; inspect and request indexing for `/societysphere` and `/educationsphere`; check the Pages report after 1–2 weeks.
+* **Effort:** S. **Testing:** the sitemap status shows "Success" and the URLs are reported as indexed.
+
+### R-06: Pre-render HTML heads for every route (P1, SEO/Performance)
+* **Current state:** static, page-specific heads exist only for `/`, `/societysphere` and `/educationsphere`.
+* **Gap:** 24 sitemap URLs show the home page's metadata to bots that do not run JavaScript (Bing, WhatsApp/LinkedIn link previews); first paint waits for JavaScript.
+* **Evidence:** live HTML (`<div id="root"></div>`); `vite.config.ts` `productPageHtml()`.
+* **Recommendation:**
+  * Generalize the existing build plugin. Read each route's title, description and OG image from one route-metadata list (the same source the `<Seo>` components use), and write `dist/<route>/index.html`.
+  * Optional phase 2: also pre-render the page's main text.
+* **Business impact:** correct previews when links are shared on WhatsApp; better indexing. **Technical impact:** build-time only; no runtime change.
+* **Risk:** Low (the build fails loudly if a pattern is missing, as the current plugin does). **Effort:** M.
+* **Testing:** `curl` each sitemap URL and check its unique `<title>`, canonical and `og:url`; Facebook Sharing Debugger on 3 URLs; no double tags after React hydrates.
+
+### R-07: Real product visuals (P1, Business/UI)
+* **Current state:** only hand-built mockups with sample data.
+* **Gap:** buyers cannot see the actual software.
+* **Recommendation:** 4–6 screenshots per product and one 2–3 minute walkthrough video each, recorded **with demo data only**. Embed with a lightweight "click to play" pattern so performance is unaffected. Label them as demo data.
+* **Business impact:** usually the largest credibility boost for a new vendor. **Technical impact:** image and video assets; the CSP needs the video host only if one is used.
+* **Risk:** Low (must never show real customer data). **Dependencies:** R-09, access to the products. **Effort:** M.
+* **Testing:** page weight before and after (lazy-loaded); alt text present; no personal data visible in any frame.
+
+### R-08: Google Business Profile and listings (P1, Owner)
+* **Recommendation:** check eligibility (likely a service-area business with the address hidden); verify the profile; use the exact name, address and phone everywhere. **Effort:** S. **Testing:** the profile is live; name, address and phone match the site footer.
+
+### R-09: Feature claim review (P1, Owner)
+* **Current state:** feature lists on the product, landing and FAQ pages cannot be verified because the product code is not in this repository.
+* **Recommendation:** the owner reviews each listed feature and marks it **available**, **in progress** or **not planned**. The developer then removes or relabels anything that is not available. **Effort:** S (+ S for the edits).
+* **Business impact:** avoids disappointment in demos and legal exposure from claims the product cannot meet.
+* **Testing:** spot-check the pages against the signed-off list.
+
+### R-10: Uptime monitoring (P1, Reliability)
+* **Recommendation:** a free monitor checking `https://www.vedanshsoft.com/` every 5 minutes (and `/api/health` once the backend is hosted), alerting by email or SMS. **Effort:** S. **Testing:** a deliberate test alert reaches the owner.
+
+### R-11: Backend runtime upgrade (P1*, blocking for backend go-live)
+* **Current state:** `net8.0` (support ended 10 Nov 2026); vulnerable transitive packages ([S-01](VEDANSH_SECURITY_GAP_ANALYSIS.md)).
+* **Recommendation:** move to .NET 10 LTS; update EF Core, Identity, JwtBearer, MailKit, Swashbuckle and the test packages; re-scan until clean; regenerate nothing in the migrations unless the model changes.
+* **Risk:** Medium (framework upgrade). **Effort:** M.
+* **Testing:** the 28 tests; migrations on fresh SQLite and SQL Server; manual login, submit, email and export.
+
+### R-12: End-to-end smoke tests in CI (P2, Technical)
+* **Gap:** the inquiry form, the only conversion path, has no automated test.
+* **Recommendation:** commit a small Playwright suite covering journeys J1–J7 and N1–N5 in the [Testing Strategy](VEDANSH_TESTING_STRATEGY.md); run it in CI against `vite preview`. **Effort:** M. **Risk:** Low.
+* **Testing:** the suite fails on purpose when a field name is broken, proving it catches regressions.
+
+### R-13: Deploy only after CI passes (P2, Technical)
+* **Gap:** Vercel deploys on push regardless of CI.
+* **Recommendation:** use Vercel's deployment checks tied to the GitHub CI status, or deploy from CI. **Effort:** S. **Dependencies:** R-12.
+* **Testing:** a failing CI run does not reach production.
+
+### R-14: Titles and descriptions (P2, SEO)
+* **Gap:** 18 titles over about 60 characters and 17 descriptions over about 160 characters ([SEO-02](VEDANSH_SEO_AND_MARKETING_AUDIT.md)).
+* **Recommendation:** rewrite them to put the key terms first. Product names stay exactly as approved. **Effort:** S.
+* **Testing:** crawl the lengths; no duplicates.
+
+### R-15: Self-host the Inter font (P2, Performance/Privacy)
+* **Gap:** render-blocking third-party CSS; visitor IPs sent to Google ([S-06](VEDANSH_SECURITY_GAP_ANALYSIS.md), [P-02](VEDANSH_PERFORMANCE_AND_SCALABILITY_REPORT.md)).
+* **Recommendation:** serve WOFF2 files from `/fonts`, `preload` the 400 and 700 weights, remove Google Fonts from `index.html` and the CSP. **Effort:** S. **Risk:** Low.
+* **Testing:** visual comparison of 6 pages; no request to Google domains; CLS unchanged or better.
+
+### R-16: Endorsement line wording (P2, UI/Branding)
+* **Current state:** product logos show "by Vedansh Software Services" (`frontend/src/components/ProductLogo.tsx:75`); `PRODUCT_BRANDING_GUIDELINES.md` documents "SocietySphere by Vedansh Software Services".
+* **Gap:** this brief requires "**A Product of Vedansh Software Services**" on both products.
+* **Recommendation:** the owner confirms which wording is final. If it is the new one, change the single string in `ProductLogo.tsx`, update the branding guidelines, and add the line visibly to both product heroes. **Effort:** S.
+* **Testing:** visible on both product pages at 390 px and 1366 px; no layout overflow.
+
+### R-17: Online demo booking (P2, Business)
+* **Recommendation:** a free booking-page link (e.g. a Google Calendar appointment schedule) shown on the confirmation screen and the contact page. **Effort:** S (needs the CSP only if embedded; prefer a plain link).
+* **Testing:** the link opens; bookings reach the owner's calendar.
+
+### R-18: Backend go-live hardening (P2*, blocking for backend go-live)
+* **Scope:**
+  * forwarded headers for rate limiting ([S-02](VEDANSH_SECURITY_GAP_ANALYSIS.md));
+  * CSP `connect-src` and the CORS origin ([S-04](VEDANSH_SECURITY_GAP_ANALYSIS.md));
+  * health monitoring and email-failure alerts ([S-03](VEDANSH_SECURITY_GAP_ANALYSIS.md));
+  * database backups with a restore test.
+* **Dependencies:** R-11, hosting choice. **Effort:** M.
+* **Testing:** J8–J11 and N6–N10 in the Testing Strategy.
+
+### R-19: Lead model improvements (P2*, when the backend is live)
+* **Gap vs the requested workflow:**
+  * no "Demo completed" or "Not interested" status;
+  * UTM fields not stored;
+  * no history of status changes;
+  * mobile number not normalized for duplicate checks;
+  * enum values not range-checked ([S-08](VEDANSH_SECURITY_GAP_ANALYSIS.md), [S-09](VEDANSH_SECURITY_GAP_ANALYSIS.md)).
+* **Recommendation:**
+  * add `DemoCompleted`, plus a `ClosedReason` (Not interested, Price, Timing, Chose competitor, Other) **instead of** many extra statuses;
+  * add UTM columns;
+  * add an `EnquiryStatusHistory` table;
+  * normalize mobile numbers to `+91XXXXXXXXXX`;
+  * add `[EnumDataType]` checks;
+  * stop returning another person's name on the duplicate path.
+  * New migrations only. **Existing enum values stay unchanged** (as required by the branding rules), and no data is deleted.
+* **Risk:** Medium (schema change). **Effort:** M.
+* **Testing:** migration on a copy of the data; old records still read correctly; new tests for each rule.
+
+### R-20: Privacy Policy update (P2, Privacy)
+* **Recommendation:** when R-02, R-03 or R-15 ship, update the policy to cover the analytics provider and whether it uses cookies, where inquiries are stored and for how long, how to request deletion, and the font change. Have it reviewed by a qualified person for India's DPDP Act, 2023. **Effort:** S.
+* **Testing:** the policy's "Last updated" date changes; the policy matches actual behaviour.
+
+### R-21: Content and landing pages (P2, SEO)
+* **Recommendation:** 2 articles a month based on real demo questions. Add "Apartment Management Software" and "Tuition Management Software" landing pages **only for capabilities confirmed in R-09**. A college page only if EducationSphere truly serves colleges. **Effort:** M, ongoing.
+* **Testing:** each new page is in the sitemap and has a unique title, description and canonical, and is linked from a related page.
+
+### R-22: Indicative pricing (P2, Owner decision)
+* **Recommendation:** if the owner decides on real starting prices, show "from ₹…" ranges on `/pricing` and the product pages. **Nothing is invented here.** **Effort:** S after the decision.
+
+### R-23: Dependency scans in CI (P2, Security)
+* **Recommendation:** add `npm audit --omit=dev --audit-level=high` and `dotnet list package --vulnerable` steps. Warn-only for 2 weeks, then fail the build. **Effort:** S.
+
+### R-24: Component tests (P2, Technical)
+* **Recommendation:** Vitest + React Testing Library for the form validation and message builder, `products.ts` helpers and `whatsappLink`. **Effort:** M.
+
+### R-25: WhatsApp operations (P2, Owner)
+* **Recommendation:** WhatsApp Business on the number, with saved reply templates, a greeting and away message, labels per product, and a response-time target that can be kept. **Effort:** S.
+
+### R-26: Home page consolidation (P3, deferred)
+* Merge the 3 overlapping "why us" sections and the repeated demo links. **Revisit when R-02 shows scroll depth.**
+
+### R-27: Lazy-load more routes (P3, Performance)
+* Move Contact and Pricing (and below-the-fold home sections) to lazy chunks. Measure before and after with PageSpeed Insights. **Effort:** S.
+
+### R-28: Archive outdated docs (P3)
+* Move `PRODUCTION_READINESS_REPORT.md` and `PRODUCTION_TEST_REPORT.md` (Oct 2026, backend-first plan) to `docs/archive/` with a pointer to these assessment documents. **Effort:** S.
+
+### R-29: Admin account hygiene (P3*)
+* An authenticated "change password" endpoint and UI; token lifetime 60 minutes ([S-07](VEDANSH_SECURITY_GAP_ANALYSIS.md), [S-10](VEDANSH_SECURITY_GAP_ANALYSIS.md)). **Effort:** S–M.
+
+### R-30: Background email sending (P3*)
+* Save the inquiry, then send emails from a background queue with retries, so SMTP delays never slow the visitor ([A8](VEDANSH_CURRENT_ARCHITECTURE.md#10-technical-debt-and-architectural-weaknesses)). **Effort:** M.
+
+### R-31: Inline link tap targets (P3, UI)
+* Make the small inline links on product pages at least 40 px tall on mobile (U-02 in the [Functional Audit](VEDANSH_FUNCTIONAL_AUDIT.md)). **Effort:** S.
+
+## 3. Quick wins (under a day each, high value)
+
+R-01 · R-04 · R-05 · R-08 · R-09 · R-10 · R-14 · R-15 · R-17 · R-25
+
+## 4. Must-have improvements
+
+R-01, R-02 and R-03 (measure and keep every lead), R-06 (correct pages in search and previews), R-09 (honest claims), and R-11 + R-18 before any backend goes live.
+
+## 5. Do NOT build yet
+
+* **Customer portal.** There are no customers using one yet.
+* **CMS.** Content changes rarely; a CMS adds security and upkeep.
+* **Paid CRM.** The built-in admin covers one salesperson.
+* **Multi-language site.** Test one translated landing page first.
+* **Chatbot or AI assistant.** A fast human WhatsApp reply converts better and cannot give wrong answers.
+* **Email campaigns.** There is no opted-in list yet.
+* **Case studies or testimonials.** Only with real, consenting customers.
+* **SSR framework migration.** Build-time pre-rendering (R-06) gives the benefit without the cost.
+
+## 6. Dependencies and recommended order
+
+```
+Week 1   R-01 ─ R-04 ─ R-05 ─ R-08 ─ R-09 ─ R-10 ─ R-25        (owner actions + tiny code changes)
+Weeks 2-3  R-02 ──► R-20(analytics part)
+           R-03 (owner picks option A/B/C) ──► R-20(storage part)
+Weeks 3-4  R-06 ─► R-14            R-15 ─► R-20(fonts part)       R-16 (after wording confirmed)
+Weeks 4-6  R-07 (after R-09)       R-17       R-12 ─► R-13       R-23
+Quarter    R-21 (after R-09) · R-22 (owner decision) · R-24 · R-27 · R-28 · R-31
+           R-26 when R-02 has ~4-8 weeks of data
+Backend go-live track (whenever hosting resumes):
+           R-11 ─► R-18 ─► R-19 ─► R-29 ─► R-30   (+ Production Readiness §3 checklist)
+```
