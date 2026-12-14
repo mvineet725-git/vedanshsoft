@@ -14,25 +14,16 @@ import {
 import { EnquirySource, ProductInterest } from "../types/enquiry";
 import { track } from "../lib/analytics";
 import "./ContactPage.css";
+import { productFromParam } from "../lib/products";
 
 export default function ContactPage() {
   const [searchParams] = useSearchParams();
   const productParam = searchParams.get("product");
   const cityParam = searchParams.get("city");
 
-  const defaultProduct =
-    productParam === "society"
-      ? ProductInterest.SocietyManagementSoftware
-      : productParam === "education"
-      ? ProductInterest.EducationManagementSoftware
-      : undefined;
-
-  const productLabel =
-    productParam === "society"
-      ? "Society Management Software"
-      : productParam === "education"
-      ? "Education Management Software"
-      : null;
+  const product = productFromParam(productParam);
+  const defaultProduct: ProductInterest | undefined = product?.productInterest;
+  const productLabel = product ? `${product.name} by Vedansh Software Services` : null;
 
   const whatsappMessage = [
     "Hi, I would like to enquire about your software solutions.",
@@ -46,7 +37,7 @@ export default function ContactPage() {
     <Layout>
       <Seo
         title="Contact Us | Vedansh Software Services"
-        description="Contact Vedansh Software Services by phone, email, or WhatsApp, or submit an enquiry to request a demo of our society or education management software."
+        description="Contact Vedansh Software Services by phone, email, or WhatsApp, or request a free demo of SocietySphere, our society management software, or EducationSphere, our education management software."
         canonicalPath="/contact"
       />
 

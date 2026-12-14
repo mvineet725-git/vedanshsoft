@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "./lib/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -41,6 +41,14 @@ const AdminEnquiryDetailPage = lazy(() => import("./pages/admin/AdminEnquiryDeta
 // work, and in Vercel once the API is live); otherwise /admin/* shows the 404 page.
 const ADMIN_ENABLED = import.meta.env.VITE_ENABLE_ADMIN === "true";
 
+// Old product URLs, kept working after the move to /societysphere and
+// /educationsphere. Vercel answers these with a permanent (308) redirect first
+// (frontend/vercel.json); this covers in-app navigation and local dev.
+function RedirectTo({ to }: { to: string }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={`${to}${search}${hash}`} replace />;
+}
+
 function PageFallback() {
   return (
     <div style={{ display: "flex", justifyContent: "center", padding: "4rem" }}>
@@ -58,8 +66,10 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/solutions" element={<SolutionsOverviewPage />} />
-            <Route path="/solutions/society-management" element={<SocietyManagementPage />} />
-            <Route path="/solutions/education-management" element={<EducationManagementPage />} />
+            <Route path="/societysphere" element={<SocietyManagementPage />} />
+            <Route path="/educationsphere" element={<EducationManagementPage />} />
+            <Route path="/solutions/society-management" element={<RedirectTo to="/societysphere" />} />
+            <Route path="/solutions/education-management" element={<RedirectTo to="/educationsphere" />} />
             <Route path="/industries" element={<IndustriesPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/faq" element={<FaqPage />} />

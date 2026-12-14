@@ -6,9 +6,11 @@ export const ProductInterest = {
 } as const;
 export type ProductInterest = (typeof ProductInterest)[keyof typeof ProductInterest];
 
+// Display labels only. The numeric values and enum member names above are what
+// the API and database store, and must not change for branding.
 export const PRODUCT_INTEREST_LABELS: Record<ProductInterest, string> = {
-  0: "Society Management Software",
-  1: "Education Management Software",
+  0: "SocietySphere (Society Management System)",
+  1: "EducationSphere (Education Management System)",
   2: "Custom Software Development",
   3: "Other Enquiry",
 };
@@ -16,8 +18,8 @@ export const PRODUCT_INTEREST_LABELS: Record<ProductInterest, string> = {
 // Dashboard summary endpoints serialize dictionary keys as the C# enum member
 // name (e.g. "SocietyManagementSoftware"), not the numeric value.
 export const PRODUCT_INTEREST_LABELS_BY_NAME: Record<string, string> = {
-  SocietyManagementSoftware: "Society Management Software",
-  EducationManagementSoftware: "Education Management Software",
+  SocietyManagementSoftware: "SocietySphere (Society Management System)",
+  EducationManagementSoftware: "EducationSphere (Education Management System)",
   CustomSoftwareDevelopment: "Custom Software Development",
   OtherEnquiry: "Other Enquiry",
 };
@@ -93,8 +95,8 @@ export type EnquirySource = (typeof EnquirySource)[keyof typeof EnquirySource];
 export const ENQUIRY_SOURCE_LABELS: Record<EnquirySource, string> = {
   0: "Website",
   1: "Contact Page",
-  2: "Society Page",
-  3: "Education Page",
+  2: "SocietySphere Page",
+  3: "EducationSphere Page",
   4: "Home Page",
   5: "Other",
 };
@@ -102,8 +104,8 @@ export const ENQUIRY_SOURCE_LABELS: Record<EnquirySource, string> = {
 export const ENQUIRY_SOURCE_LABELS_BY_NAME: Record<string, string> = {
   Website: "Website",
   ContactPage: "Contact Page",
-  SocietyPage: "Society Page",
-  EducationPage: "Education Page",
+  SocietyPage: "SocietySphere Page",
+  EducationPage: "EducationSphere Page",
   HomePage: "Home Page",
   Other: "Other",
 };

@@ -3,10 +3,11 @@ import { FESTIVE_CAMPAIGN, isFestiveCampaignActive } from "../data/festiveCampai
 import { track } from "../lib/analytics";
 import Icon from "./Icon";
 import "./FestiveCampaignBanner.css";
+import { EDUCATION, SOCIETY } from "../lib/products";
 
 function festiveEnquiryLink(product: "society" | "education") {
   const note = `Enquiry via ${FESTIVE_CAMPAIGN.name} festive campaign.`;
-  return `/contact?product=${product}&note=${encodeURIComponent(note)}`;
+  return `/contact?product=${product}&note=${encodeURIComponent(note)}&campaign=${encodeURIComponent(FESTIVE_CAMPAIGN.name)}`;
 }
 
 export default function FestiveCampaignBanner() {
@@ -48,7 +49,7 @@ export default function FestiveCampaignBanner() {
             <div className="festive-offer-card-icon">
               <Icon name="building" size={22} />
             </div>
-            <h3>Society Management Software</h3>
+            <h3>{SOCIETY.name}</h3>
             <p>{FESTIVE_CAMPAIGN.societyMessage}</p>
             <Link
               to={festiveEnquiryLink("society")}
@@ -63,7 +64,7 @@ export default function FestiveCampaignBanner() {
             <div className="festive-offer-card-icon">
               <Icon name="graduation" size={22} />
             </div>
-            <h3>Education Management Software</h3>
+            <h3>{EDUCATION.name}</h3>
             <p>{FESTIVE_CAMPAIGN.educationMessage}</p>
             <Link
               to={festiveEnquiryLink("education")}

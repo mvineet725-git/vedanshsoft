@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
-import SolutionCard from "../components/SolutionCard";
+import ProductCard from "../components/ProductCard";
 import FeatureCard from "../components/FeatureCard";
 import InteractiveHeroDemo from "../components/InteractiveHeroDemo";
 import TrustSection from "../components/TrustSection";
@@ -72,8 +72,8 @@ export default function HomePage() {
   return (
     <Layout>
       <Seo
-        title="Vedansh Software Services | Society & Education Management Software"
-        description="Smart software for smarter communities and educational institutions. Explore an interactive demo of our society and education management software and request a free demo today."
+        title="Vedansh Software Services | SocietySphere & EducationSphere Management Software"
+        description="Vedansh Software Services makes SocietySphere, society management software for housing societies, and EducationSphere, education management software for schools and coaching classes. Request a free demo."
         canonicalPath="/"
       />
       <script type="application/ld+json">
@@ -85,7 +85,11 @@ export default function HomePage() {
           email: "mailto:vedanshsoft@gmail.com",
           telephone: "+91-9172476575",
           description:
-            "Vedansh Software Services builds society management software and education management software for Indian housing societies and educational institutions.",
+            "Vedansh Software Services builds SocietySphere, a society management system for Indian housing societies, and EducationSphere, an education management system for educational institutions.",
+          brand: [
+            { "@type": "Brand", name: "SocietySphere", url: "https://www.vedanshsoft.com/societysphere" },
+            { "@type": "Brand", name: "EducationSphere", url: "https://www.vedanshsoft.com/educationsphere" },
+          ],
           address: {
             "@type": "PostalAddress",
             streetAddress: `${COMPANY_ADDRESS_LINE1}, ${COMPANY_ADDRESS_LINE2}`,
@@ -103,8 +107,9 @@ export default function HomePage() {
             <span className="eyebrow">Software for Communities & Institutions</span>
             <h1>Smart Software for Smarter Communities and Educational Institutions</h1>
             <p className="hero-sub">
-              Manage your society or educational institution with modern software designed to simplify
-              daily operations, improve visibility, and save administrative time.
+              <strong>SocietySphere</strong> for housing societies and <strong>EducationSphere</strong> for
+              educational institutions: modern software designed to simplify daily operations, improve
+              visibility, and save administrative time.
             </p>
             <div className="hero-ctas">
               <Link to="/contact?demo=true" className="btn btn-primary" onClick={() => track("demo_cta_click", { page: "home_hero" })}>
@@ -115,7 +120,7 @@ export default function HomePage() {
                 className="btn btn-secondary"
                 onClick={() => track("contact_cta_click", { page: "home_hero_explore" })}
               >
-                Explore Our Solutions
+                Explore Our Products
               </Link>
             </div>
           </div>
@@ -136,35 +141,29 @@ export default function HomePage() {
       <section className="section">
         <div className="container">
           <div className="section-head" style={{ margin: "0 auto var(--space-7)", textAlign: "center" }}>
-            <span className="eyebrow">Our Solutions</span>
+            <span className="eyebrow">Our Products</span>
             <h2>Two Focused Products, Built for Real Operations</h2>
           </div>
           <div className="grid grid-2">
-            <SolutionCard
-              tone="navy"
-              icon="building"
-              title="Society Management Software"
-              description="Simplify residential society operations end to end."
+            <ProductCard
+              product="society"
+              audience="Housing societies, co-operative housing societies, apartment associations, and residential communities."
               bullets={[
                 "Manage residents, flats, and owner records",
                 "Maintenance billing and payment tracking",
                 "Complaints, notices, and society administration",
               ]}
-              ctaLabel="Explore Society Management"
-              ctaTo="/solutions/society-management"
+              page="home_products"
             />
-            <SolutionCard
-              tone="teal"
-              icon="graduation"
-              title="Education Management Software"
-              description="Simplify day-to-day operations of educational institutions."
+            <ProductCard
+              product="education"
+              audience="Coaching centres, tuition classes, schools, colleges, and training institutes."
               bullets={[
                 "Manage students, admissions, and fees",
                 "Attendance, batches, and academic administration",
                 "Staff management and reporting",
               ]}
-              ctaLabel="Explore Education Management"
-              ctaTo="/solutions/education-management"
+              page="home_products"
             />
           </div>
         </div>
@@ -231,9 +230,9 @@ export default function HomePage() {
             <span className="eyebrow">Why Choose Vedansh Software Services</span>
             <h2>Practical Software, Built Around How You Actually Work</h2>
             <p className="text-muted" style={{ marginTop: "var(--space-4)", maxWidth: "560px" }}>
-              We focus on two specific problem areas instead of trying to do everything. That means our
-              Society Management and Education Management products are built around real operational
-              workflows, not generic templates.
+              We focus on two specific problem areas instead of trying to do everything. That means
+              SocietySphere and EducationSphere are built around real operational workflows, not generic
+              templates.
             </p>
             <ul className="why-choose-list">
               <li><Icon name="check" size={20} /><span>Focused products for societies and educational institutions</span></li>

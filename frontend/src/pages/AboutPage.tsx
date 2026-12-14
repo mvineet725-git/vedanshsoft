@@ -43,8 +43,9 @@ export default function AboutPage() {
             </div>
             <h3>Our Mission</h3>
             <p className="text-muted">
-              To build focused, usable software products - starting with society management and education
-              management - that solve real operational problems without unnecessary complexity.
+              To build focused, usable software products, starting with SocietySphere for society management and
+              EducationSphere for education management, that solve real operational problems without unnecessary
+              complexity.
             </p>
           </div>
           <div className="about-block">

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using MimeKit;
+using VedanshSoftware.Api.Common;
 using VedanshSoftware.Api.Models;
 
 namespace VedanshSoftware.Api.Services.Email;
@@ -22,7 +23,7 @@ public class SmtpEmailService : IEmailService
 
     public Task SendEnquiryNotificationToOwnerAsync(ContactEnquiry enquiry, CancellationToken ct = default)
     {
-        var subject = $"New Enquiry [{enquiry.EnquiryReferenceNumber}] - {enquiry.ProductInterestedIn}";
+        var subject = $"New Enquiry [{enquiry.EnquiryReferenceNumber}] - {enquiry.ProductInterestedIn.BrandName()}";
         var body = $"""
             A new enquiry has been submitted on the Vedansh Software Services website.
 
@@ -32,7 +33,7 @@ public class SmtpEmailService : IEmailService
             Email: {enquiry.Email ?? "Not provided"}
             Organization: {enquiry.OrganizationName ?? "Not provided"}
             City: {enquiry.City ?? "Not provided"}
-            Product Interested In: {enquiry.ProductInterestedIn}
+            Product: {enquiry.ProductInterestedIn.DisplayName()}
             Preferred Contact Method: {enquiry.PreferredContactMethod?.ToString() ?? "Not specified"}
             Message: {enquiry.Message ?? "(none)"}
             Submitted At (UTC): {enquiry.CreatedAt:u}
@@ -50,12 +51,18 @@ public class SmtpEmailService : IEmailService
             return Task.CompletedTask;
         }
 
-        var subject = $"We received your enquiry - Reference {enquiry.EnquiryReferenceNumber}";
+        var product = enquiry.ProductInterestedIn;
+        var subject = product.IsProduct()
+            ? $"We received your {product.BrandName()} enquiry - Reference {enquiry.EnquiryReferenceNumber}"
+            : $"We received your enquiry - Reference {enquiry.EnquiryReferenceNumber}";
+        var thanks = product.IsProduct()
+            ? $"Thank you for your interest in {product.BrandName()} by {ProductBranding.CompanyName}."
+            : $"Thank you for your interest in {ProductBranding.CompanyName}.";
         var body = $"""
             Dear {enquiry.FullName},
 
-            Thank you for your interest in Vedansh Software Services. We have received your enquiry
-            regarding {enquiry.ProductInterestedIn} and our team will contact you shortly.
+            {thanks} We have received your enquiry
+            regarding {product.DisplayName()} and our team will contact you shortly.
 
             Your enquiry reference number is: {enquiry.EnquiryReferenceNumber}
 

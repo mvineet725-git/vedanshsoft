@@ -5,10 +5,10 @@ const content: IndustryLandingContent = {
   pageKey: "school_management",
   analyticsProduct: "education",
   path: "/solutions/school-management-software",
-  metaTitle: "School Management Software | Vedansh Software Services",
+  metaTitle: "School Management Software | EducationSphere by Vedansh Software Services",
   metaDescription:
-    "Education management software built around how schools actually operate: multi-grade structures, parent communication, and academic administration across classes and sections.",
-  eyebrow: "School Management Software",
+    "EducationSphere is school management software built around how schools actually operate: multi-grade structures, parent communication, and academic administration across classes and sections.",
+  eyebrow: "EducationSphere for Schools",
   headline: "Administration Built Around How Schools Actually Run",
   intro:
     "Schools manage a fundamentally different operational structure than a coaching institute — multiple grades and sections, a fixed academic calendar, ongoing parent communication, and academic administration spanning an entire year. Our software supports that structure directly.",
@@ -34,8 +34,6 @@ const content: IndustryLandingContent = {
         "School admissions typically follow an annual cycle with specific eligibility and grade-level considerations, different from the rolling enrollment common at coaching institutes.",
     },
   ],
-  productPath: "/solutions/education-management",
-  productLabel: "Education Management Software",
   enquiryProduct: ProductInterest.EducationManagementSoftware,
   enquirySource: EnquirySource.EducationPage,
 };

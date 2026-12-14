@@ -47,15 +47,15 @@ export default function SocietyDemoPage() {
   return (
     <Layout>
       <Seo
-        title="Society Management Software Demo (Fictional Data) | Vedansh Software Services"
-        description="Explore a read-only, fictional demo of our Society Management Software — resident records, maintenance tracking, notices, and complaints — before requesting a live demo."
+        title="SocietySphere Interactive Demo (Fictional Data) | Vedansh Software Services"
+        description="Explore a read-only, fictional demo of SocietySphere, our society management system: resident records, maintenance tracking, notices, and complaints. Then request a live demo."
         canonicalPath="/demo/society"
       />
 
       <section className="section demo-page" style={{ paddingTop: "var(--space-9)" }}>
         <div className="container">
           <div className="section-head" style={{ margin: "0 auto var(--space-5)", textAlign: "center", maxWidth: "720px" }}>
-            <span className="eyebrow">Interactive Product Demo</span>
+            <span className="eyebrow">SocietySphere Interactive Demo</span>
             <h1>Explore {DEMO_SOCIETY.name}</h1>
             <p className="text-muted" style={{ marginTop: "var(--space-3)" }}>{DEMO_SOCIETY.location}</p>
           </div>
@@ -157,7 +157,7 @@ export default function SocietyDemoPage() {
               <p className="text-muted">Request a live, guided demo tailored to your society.</p>
             </div>
             <Link to="/contact?product=society&demo=true" className="btn btn-primary">
-              Request a Society Software Demo
+              Request a SocietySphere Demo
             </Link>
           </div>
         </div>

@@ -1,0 +1,36 @@
+.product-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.product-logo svg {
+  flex-shrink: 0;
+}
+
+.product-logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.product-logo-name {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.product-logo-company {
+  font-size: 0.72rem;
+  font-weight: 500;
+  margin-top: 0.15rem;
+}
+
+.product-logo-dark .product-logo-name { color: var(--color-navy-900); }
+.product-logo-dark .product-logo-company { color: var(--color-text-muted); }
+.product-logo-light .product-logo-name { color: #ffffff; }
+.product-logo-light .product-logo-company { color: #cbd8ea; }
+
+.product-logo-society.product-logo-dark .product-logo-accent { color: var(--ss-500); }
+.product-logo-society.product-logo-light .product-logo-accent { color: var(--ss-accent); }
+.product-logo-education.product-logo-dark .product-logo-accent { color: var(--es-500); }
+.product-logo-education.product-logo-light .product-logo-accent { color: var(--es-accent-light); }

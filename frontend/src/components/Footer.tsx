@@ -8,6 +8,7 @@ import {
   COMPANY_PHONE_TEL,
 } from "../lib/constants";
 import "./Footer.css";
+import { EDUCATION, SOCIETY } from "../lib/products";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -18,16 +19,17 @@ export default function Footer() {
         <div className="footer-brand">
           <Logo variant="light" />
           <p className="footer-tagline">
-            Practical society management and education management software for Indian communities and institutions.
+            Makers of SocietySphere and EducationSphere: practical society management and education management software for Indian communities and institutions.
           </p>
         </div>
 
         <div className="footer-col">
-          <h4 className="footer-heading">Solutions</h4>
+          <h4 className="footer-heading">Products</h4>
           <ul>
-            <li><Link to="/solutions/society-management">Society Management Software</Link></li>
-            <li><Link to="/solutions/education-management">Education Management Software</Link></li>
-            <li><Link to="/solutions/cooperative-housing-society-software">Cooperative Society Software</Link></li>
+            <li><Link to={SOCIETY.path}>{SOCIETY.name} — Society Management</Link></li>
+            <li><Link to={EDUCATION.path}>{EDUCATION.name} — Education Management</Link></li>
+            <li><Link to="/solutions">Compare Both Products</Link></li>
+            <li><Link to="/solutions/cooperative-housing-society-software">Co-operative Society Software</Link></li>
             <li><Link to="/solutions/school-management-software">School Management Software</Link></li>
             <li><Link to="/solutions/coaching-institute-management-software">Coaching Institute Software</Link></li>
           </ul>

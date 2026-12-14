@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="SocietySphere by Vedansh Software Services">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0f4c8a"/><stop offset="100%" stop-color="#0a2e57"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1060" cy="120" r="280" fill="#22c3d6" opacity="0.08"/>
+  <ellipse cx="1040" cy="150" rx="300" ry="96" transform="rotate(-24 1040 150)" fill="none" stroke="#22c3d6" stroke-opacity="0.22" stroke-width="3"/>
+  <g transform="translate(96,110) scale(2.0625)">
+    <defs><linearGradient id="msociety" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0f4c8a"/><stop offset="100%" stop-color="#0a2e57"/></linearGradient></defs>
+    <rect width="64" height="64" rx="16" fill="url(#msociety)" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1"/>
+    <ellipse cx="32" cy="32" rx="25" ry="9" transform="rotate(-24 32 32)" fill="none" stroke="#7fdcea" stroke-opacity="0.6" stroke-width="2"/>
+    <circle cx="32" cy="32" r="16.5" fill="none" stroke="#22c3d6" stroke-width="3"/>
+    <path d="M23 33.5 L32 25.5 L41 33.5 V42 H23 Z" fill="#ffffff"/><rect x="29.5" y="35.5" width="5" height="6.5" rx="1" fill="#0a2e57"/>
+    <circle cx="54.2" cy="22" r="3.2" fill="#22c3d6"/>
+  </g>
+  <text x="260" y="178" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="800" fill="#ffffff">Society<tspan fill="#22c3d6">Sphere</tspan></text>
+  <text x="262" y="226" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#d6e4f0" letter-spacing="1">SOCIETY MANAGEMENT SYSTEM</text>
+  <text x="96" y="380" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="54" font-weight="800" fill="#ffffff">Smarter Society Management,</text>
+  <text x="96" y="448" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="54" font-weight="800" fill="#22c3d6">Simpler Community Living.</text>
+  <rect x="96" y="500" width="120" height="5" rx="2.5" fill="#22c3d6"/>
+  <text x="96" y="560" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#ffffff">by Vedansh Software Services</text>
+  <text x="1104" y="560" text-anchor="end" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="500" fill="#c9d6e6">www.vedanshsoft.com</text>
+</svg>

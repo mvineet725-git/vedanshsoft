@@ -38,15 +38,15 @@ export default function EducationDemoPage() {
   return (
     <Layout>
       <Seo
-        title="Education Management Software Demo (Fictional Data) | Vedansh Software Services"
-        description="Explore a read-only, fictional demo of our Education Management Software — student records, batches, fees, and examination results — before requesting a live demo."
+        title="EducationSphere Interactive Demo (Fictional Data) | Vedansh Software Services"
+        description="Explore a read-only, fictional demo of EducationSphere, our education management system: student records, batches, fees, and examination results. Then request a live demo."
         canonicalPath="/demo/education"
       />
 
       <section className="section demo-page" style={{ paddingTop: "var(--space-9)" }}>
         <div className="container">
           <div className="section-head" style={{ margin: "0 auto var(--space-5)", textAlign: "center", maxWidth: "720px" }}>
-            <span className="eyebrow">Interactive Product Demo</span>
+            <span className="eyebrow">EducationSphere Interactive Demo</span>
             <h1>Explore {DEMO_INSTITUTE.name}</h1>
             <p className="text-muted" style={{ marginTop: "var(--space-3)" }}>{DEMO_INSTITUTE.location}</p>
           </div>
@@ -148,7 +148,7 @@ export default function EducationDemoPage() {
               <p className="text-muted">Request a live, guided demo tailored to your institution.</p>
             </div>
             <Link to="/contact?product=education&demo=true" className="btn btn-primary">
-              Request an Education Software Demo
+              Request an EducationSphere Demo
             </Link>
           </div>
         </div>

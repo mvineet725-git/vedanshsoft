@@ -65,13 +65,13 @@ export default function AdminDashboardPage() {
             <StatCard
               icon="building"
               tone="royal"
-              label="Society Management Enquiries"
+              label="SocietySphere Enquiries"
               value={summary.enquiriesByProduct["SocietyManagementSoftware"] ?? 0}
             />
             <StatCard
               icon="graduation"
               tone="teal"
-              label="Education Management Enquiries"
+              label="EducationSphere Enquiries"
               value={summary.enquiriesByProduct["EducationManagementSoftware"] ?? 0}
             />
           </div>

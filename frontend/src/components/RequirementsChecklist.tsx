@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { EDUCATION_CAPABILITIES, SOCIETY_CAPABILITIES } from "../data/requirementsCapabilities";
 import { track } from "../lib/analytics";
 import "./RequirementsChecklist.css";
+import { EDUCATION, SOCIETY } from "../lib/products";
 
 type Product = "society" | "education";
 
@@ -41,7 +42,7 @@ export default function RequirementsChecklist() {
           className={`req-checklist-toggle-btn ${product === "society" ? "is-active" : ""}`}
           onClick={() => switchProduct("society")}
         >
-          Society Management
+          {SOCIETY.name}
         </button>
         <button
           role="tab"
@@ -49,7 +50,7 @@ export default function RequirementsChecklist() {
           className={`req-checklist-toggle-btn ${product === "education" ? "is-active" : ""}`}
           onClick={() => switchProduct("education")}
         >
-          Education Management
+          {EDUCATION.name}
         </button>
       </div>
 

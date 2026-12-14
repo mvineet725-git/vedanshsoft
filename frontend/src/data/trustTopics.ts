@@ -9,7 +9,7 @@ export const TRUST_TOPICS: TrustTopic[] = [
     icon: "message",
     question: "What does the software actually do?",
     answer:
-      "Society Management Software helps housing societies manage residents, flats, maintenance billing, complaints, and notices. Education Management Software helps schools, colleges, coaching institutes, and tuition classes manage students, admissions, fees, attendance, and academic administration. You can explore both with our interactive, fictional-data demos before discussing a purchase.",
+      "SocietySphere, our society management system, helps housing societies manage residents, flats, maintenance billing, complaints, and notices. EducationSphere, our education management system, helps schools, colleges, coaching institutes, and tuition classes manage students, admissions, fees, attendance, and academic administration. You can explore both with our interactive, fictional-data demos before discussing a purchase.",
   },
   {
     icon: "calendar",
@@ -21,7 +21,7 @@ export const TRUST_TOPICS: TrustTopic[] = [
     icon: "layers",
     question: "How are customization requests evaluated?",
     answer:
-      "If your organization needs functionality beyond our standard Society or Education Management products, share your requirements through the enquiry form and select \"Custom Software Development.\" Our team will review feasibility, scope, and timeline with you directly before any commitment is made.",
+      "If your organization needs functionality beyond SocietySphere or EducationSphere, share your requirements through the enquiry form and select \"Custom Software Development.\" Our team will review feasibility, scope, and timeline with you directly before any commitment is made.",
   },
   {
     icon: "wallet",

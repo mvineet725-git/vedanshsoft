@@ -5,13 +5,13 @@ const content: IndustryLandingContent = {
   pageKey: "cooperative_housing_society",
   analyticsProduct: "society",
   path: "/solutions/cooperative-housing-society-software",
-  metaTitle: "Cooperative Housing Society Software in India | Vedansh Software Services",
+  metaTitle: "Co-operative Housing Society Software in India | SocietySphere by Vedansh Software Services",
   metaDescription:
-    "Society management software built around how cooperative housing societies actually operate: committee elections, AGMs, audits, and transparent financial reporting.",
-  eyebrow: "Cooperative Housing Society Software",
+    "SocietySphere is society management software built around how co-operative housing societies actually operate: committee elections, AGMs, audits, and transparent financial reporting.",
+  eyebrow: "SocietySphere for Co-operative Housing Societies",
   headline: "Built for How Cooperative Societies Actually Operate",
   intro:
-    "Cooperative housing societies in India operate under a different governance model than a typical apartment complex — elected committees, defined terms, AGMs, and statutory audits. Our software is built to support that structure, not a generic \"residential building\" model.",
+    "Cooperative housing societies in India operate under a different governance model than a typical apartment complex — elected committees, defined terms, AGMs, and statutory audits. SocietySphere is built to support that structure, not a generic \"residential building\" model.",
   distinctPoints: [
     {
       title: "Committee Terms and Elections",
@@ -34,8 +34,6 @@ const content: IndustryLandingContent = {
         "Members of a cooperative society have a right to transparency in society finances. Structured, consistent income and expense records make it easier for committees to present clear summaries to the general body.",
     },
   ],
-  productPath: "/solutions/society-management",
-  productLabel: "Society Management Software",
   enquiryProduct: ProductInterest.SocietyManagementSoftware,
   enquirySource: EnquirySource.SocietyPage,
 };

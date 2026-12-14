@@ -1,8 +1,9 @@
 # Vedansh Software Services — Official Website
 
 Marketing website and lead-management system for Vedansh Software Services,
-covering two products: **Society Management Software** and **Education
-Management Software**.
+covering two products: **SocietySphere** (Society Management System) and
+**EducationSphere** (Education Management System). Product names, positioning,
+colours and naming rules are in [PRODUCT_BRANDING_GUIDELINES.md](PRODUCT_BRANDING_GUIDELINES.md).
 
 ## Stack
 

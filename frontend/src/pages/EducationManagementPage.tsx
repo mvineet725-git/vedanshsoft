@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
 import DashboardMockup from "../components/DashboardMockup";
@@ -6,63 +5,49 @@ import { EDUCATION_SAMPLE_METRICS } from "../data/siteContent";
 import FeatureExplorer from "../components/FeatureExplorer";
 import InstitutionTypeSelector from "../components/InstitutionTypeSelector";
 import PersonaMessaging from "../components/PersonaMessaging";
-import MultiStepEnquiryForm from "../components/MultiStepEnquiryForm";
+import {
+  ProductAudience,
+  ProductBenefits,
+  ProductEnquiry,
+  ProductFaq,
+  ProductHero,
+  ProductJsonLd,
+} from "../components/ProductPageSections";
 import { EDUCATION_EXPLORER_FEATURES } from "../data/educationFeatures";
 import { EDUCATION_PERSONAS } from "../data/personas";
-import { EnquirySource, ProductInterest } from "../types/enquiry";
+import { EnquirySource } from "../types/enquiry";
+import { EDUCATION } from "../lib/products";
 import { useTrackPageView } from "../lib/useTrackPageView";
 import "./SolutionPage.css";
 
-const AUDIENCE = ["Schools", "Colleges", "Coaching Centers", "Tuition Classes", "Home Tuition Businesses", "Training Institutes"];
-
+// EducationSphere product page, served at /educationsphere (the old
+// /solutions/education-management URL redirects here).
 export default function EducationManagementPage() {
   useTrackPageView("education", "education_management");
 
   return (
     <Layout>
       <Seo
-        title="Education Management Software | Coaching & School Management | Vedansh Software"
-        description="Education management software for schools, colleges, coaching institutes, and tuition classes in India. Manage students, admissions, fees, attendance, and more."
-        canonicalPath="/solutions/education-management"
+        title={EDUCATION.seoTitle}
+        description={EDUCATION.seoDescription}
+        canonicalPath={EDUCATION.path}
+        ogImage={`https://www.vedanshsoft.com${EDUCATION.ogImage}`}
+      />
+      <ProductJsonLd product="education" />
+
+      <ProductHero
+        product="education"
+        intro={
+          <>
+            EducationSphere is education management software for coaching centres, tuition classes, schools,
+            colleges, and training institutes: students, admissions, fees, attendance, classes and batches,
+            teachers, examinations, and academic administration in one place.
+          </>
+        }
+        visual={<DashboardMockup tab="education" metrics={EDUCATION_SAMPLE_METRICS} title="EducationSphere" />}
       />
 
-      <section className="solution-hero tone-teal">
-        <div className="container solution-hero-grid">
-          <div>
-            <span className="eyebrow">Education Management Software</span>
-            <h1>Simplify Administration for Your Educational Institution</h1>
-            <p>
-              Manage students, admissions, fees, attendance, batches, staff, and academic administration with a
-              system built for schools, colleges, coaching institutes, and tuition classes.
-            </p>
-            <div className="solution-hero-ctas">
-              <Link to="/contact?product=education&demo=true" className="btn btn-primary">
-                Request an Education Software Demo
-              </Link>
-              <a href="#enquiry" className="btn btn-secondary" style={{ borderColor: "#fff", color: "#fff" }}>
-                Enquire Now
-              </a>
-            </div>
-          </div>
-          <div className="solution-hero-visual">
-            <DashboardMockup tab="education" metrics={EDUCATION_SAMPLE_METRICS} title="Education Management" />
-          </div>
-        </div>
-      </section>
-
-      <section className="section audience-section">
-        <div className="container">
-          <div className="section-head" style={{ margin: "0 auto var(--space-6)", textAlign: "center" }}>
-            <span className="eyebrow">Who It's For</span>
-            <h2>Built for Educational Institutions of Every Size</h2>
-          </div>
-          <div className="audience-list">
-            {AUDIENCE.map((item) => (
-              <span className="audience-chip" key={item}>{item}</span>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ProductAudience product="education" heading="Built for Educational Institutions of Every Size" />
 
       <section className="section">
         <div className="container">
@@ -80,15 +65,15 @@ export default function EducationManagementPage() {
       <section className="section">
         <div className="container">
           <div className="section-head" style={{ margin: "0 auto var(--space-7)", textAlign: "center" }}>
-            <span className="eyebrow">Features & Benefits</span>
-            <h2>Everything Your Institution Needs to Operate Smoothly</h2>
+            <span className="eyebrow">Features</span>
+            <h2>Everything EducationSphere Helps Your Institution Manage</h2>
             <p className="text-muted" style={{ marginTop: "var(--space-4)" }}>
               Select a category below to explore how each feature works.
             </p>
           </div>
           <FeatureExplorer
             features={EDUCATION_EXPLORER_FEATURES}
-            demoLink="/demo/education"
+            demoLink={EDUCATION.demoPath}
             demoLabel="Try This in the Interactive Demo"
           />
           <div className="feature-note">
@@ -100,6 +85,8 @@ export default function EducationManagementPage() {
           </div>
         </div>
       </section>
+
+      <ProductBenefits product="education" />
 
       <section className="section">
         <div className="container">
@@ -114,23 +101,13 @@ export default function EducationManagementPage() {
         </div>
       </section>
 
-      <section className="section solution-cta-section" id="enquiry">
-        <div className="container solution-cta-grid">
-          <div>
-            <h2>Request an Education Software Demo</h2>
-            <p className="text-muted" style={{ marginTop: "var(--space-3)", maxWidth: "480px" }}>
-              Tell us about your institution and we'll show you how our software can simplify your administration.
-            </p>
-          </div>
-          <MultiStepEnquiryForm
-            source={EnquirySource.EducationPage}
-            defaultProduct={ProductInterest.EducationManagementSoftware}
-            lockProduct
-            title="Education Management Software Enquiry"
-            subtitle="A few quick steps and our team will reach out to schedule a demo."
-          />
-        </div>
-      </section>
+      <ProductFaq product="education" />
+
+      <ProductEnquiry
+        product="education"
+        source={EnquirySource.EducationPage}
+        intro="Tell us about your institution and we'll show you how EducationSphere can simplify your administration."
+      />
     </Layout>
   );
 }

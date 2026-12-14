@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Icon from "./Icon";
 import { track } from "../lib/analytics";
 import "./SolutionFinder.css";
+import { EDUCATION, SOCIETY } from "../lib/products";
 
 type OrgType = "society" | "school" | "coaching" | "other";
 type Challenge = "records" | "payments" | "communication" | "reports";
@@ -45,15 +46,15 @@ export default function SolutionFinder() {
     const product = resolveProduct(orgType);
     const productPath =
       product === "society"
-        ? "/solutions/society-management"
+        ? SOCIETY.path
         : product === "education"
-        ? "/solutions/education-management"
+        ? EDUCATION.path
         : "/solutions";
     const productLabel =
       product === "society"
-        ? "Society Management Software"
+        ? `${SOCIETY.name} (${SOCIETY.category})`
         : product === "education"
-        ? "Education Management Software"
+        ? `${EDUCATION.name} (${EDUCATION.category})`
         : "Custom Software Development";
     const challengeNoteParam = challenge
       ? `&note=${encodeURIComponent(`Main challenge: ${CHALLENGE_OPTIONS.find((c) => c.value === challenge)?.label ?? ""}`)}`
@@ -74,7 +75,7 @@ export default function SolutionFinder() {
           {challenge && <p className="text-muted">{CHALLENGE_NOTE[challenge]}</p>}
           <div className="solution-finder-result-actions">
             <Link to={productPath} className="btn btn-secondary">
-              Explore {productLabel}
+              Explore {product === "society" ? SOCIETY.name : product === "education" ? EDUCATION.name : "Our Products"}
             </Link>
             <Link to={`/contact${contactQuery}`} className="btn btn-primary">
               Request a Demo

@@ -28,7 +28,7 @@ export default function PricingPage() {
     <Layout>
       <Seo
         title="Request Pricing | Vedansh Software Services"
-        description="Get a pricing quote for our Society Management Software or Education Management Software, tailored to your organization's specific requirements."
+        description="Request a pricing quote for SocietySphere (society management system) or EducationSphere (education management system), tailored to your organization's size, modules and requirements."
         canonicalPath="/pricing"
       />
 

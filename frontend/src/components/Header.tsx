@@ -2,14 +2,18 @@ import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import Logo from "./Logo";
 import { track } from "../lib/analytics";
+import { EDUCATION, SOCIETY } from "../lib/products";
 import "./Header.css";
 
+// The two products lead the navigation. /solutions (both products side by
+// side) stays reachable from the footer and from the homepage.
 const NAV_LINKS = [
   { to: "/", label: "Home" },
-  { to: "/about", label: "About Us" },
-  { to: "/solutions", label: "Our Solutions" },
+  { to: SOCIETY.path, label: SOCIETY.name },
+  { to: EDUCATION.path, label: EDUCATION.name },
   { to: "/industries", label: "Industries" },
   { to: "/pricing", label: "Pricing" },
+  { to: "/about", label: "About Us" },
   { to: "/contact", label: "Contact Us" },
 ];
 

@@ -8,7 +8,7 @@ export default function FaqPage() {
     <Layout>
       <Seo
         title="Frequently Asked Questions | Vedansh Software Services"
-        description="Answers to common questions about our society management software and education management software, including demos, customization, pricing, and security."
+        description="Answers to common questions about SocietySphere, our society management software, and EducationSphere, our education management software: demos, customization, pricing, and security."
         canonicalPath="/faq"
       />
 

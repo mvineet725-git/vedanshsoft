@@ -17,10 +17,10 @@ not entering real personal data.**
 
 **Vedansh Software Services** builds two software products for Indian organizations:
 
-1. **Society Management Software** — for housing societies, apartment complexes,
+1. **SocietySphere** (Society Management System) — for housing societies, apartment complexes,
    and cooperative housing societies. Handles resident/flat records, maintenance
    billing and collection, complaints, notices, and committee administration.
-2. **Education Management Software** — for schools, colleges, coaching institutes,
+2. **EducationSphere** (Education Management System) — for schools, colleges, coaching institutes,
    tuition classes, and training institutes. Handles students, admissions, fees,
    attendance, batches, and academic administration.
 
@@ -51,8 +51,8 @@ spend most of your time where you'd naturally spend it as a real visitor.
 | Page | What to look at |
 |---|---|
 | Home (`/`) | Does the top of the page explain what this company does? |
-| Society Management (`/solutions/society-management`) | Is it clear what this product does and who it's for? |
-| Education Management (`/solutions/education-management`) | Same question for the education product. |
+| SocietySphere (`/societysphere`) | Is it clear what this product does and who it's for? |
+| EducationSphere (`/educationsphere`) | Same question for the education product. |
 | Solutions overview (`/solutions`) | Does it help you pick between the two? |
 | Industries (`/industries`) | Does your organization type appear here? |
 | Pricing (`/pricing`) | Is the "contact us for a quote" approach clear, or frustrating? |

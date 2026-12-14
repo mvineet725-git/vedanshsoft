@@ -1,0 +1,111 @@
+/* Product identities on product pages: SocietySphere blue/teal, EducationSphere green/blue. */
+.solution-hero.tone-society {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(34, 195, 214, 0.22), transparent 45%),
+    linear-gradient(135deg, var(--ss-900) 0%, var(--ss-700) 100%);
+  color: #fff;
+}
+
+.solution-hero.tone-education {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(79, 157, 255, 0.22), transparent 45%),
+    linear-gradient(135deg, var(--es-900) 0%, var(--es-700) 100%);
+  color: #fff;
+}
+
+.product-hero-logo {
+  display: flex;
+  margin-bottom: var(--space-5);
+}
+
+.btn.btn-on-dark {
+  background: transparent;
+  border-color: #fff;
+  color: #fff;
+}
+
+.btn.btn-on-dark:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.product-hero-demo-link {
+  display: inline-block;
+  margin-top: var(--space-4);
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.product-hero-demo-link:hover {
+  color: #fff;
+}
+
+.audience-chip-society {
+  border-color: var(--ss-500);
+  color: var(--ss-700);
+  background: var(--ss-50);
+}
+
+.audience-chip-education {
+  border-color: var(--es-500);
+  color: var(--es-700);
+  background: var(--es-50);
+}
+
+.audience-chip-person {
+  background: #fff;
+}
+
+.product-benefits-society .card-icon {
+  background: var(--ss-50);
+  color: var(--ss-700);
+}
+
+.product-benefits-education .card-icon {
+  background: var(--es-50);
+  color: var(--es-700);
+}
+
+.product-contact-card {
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  max-width: 420px;
+}
+
+.product-contact-card h3 {
+  font-size: var(--fs-lg);
+  margin-bottom: var(--space-3);
+}
+
+.product-contact-card ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.product-contact-card li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.product-contact-card a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* On phones, lead with the product name and positioning, then the preview
+   (the shared solution-hero layout puts the visual first). */
+@media (max-width: 900px) {
+  .solution-hero.tone-society .solution-hero-visual,
+  .solution-hero.tone-education .solution-hero-visual {
+    order: 0;
+  }
+}

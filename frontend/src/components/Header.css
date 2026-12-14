@@ -24,10 +24,13 @@
 .site-nav ul {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  /* Seven links plus the demo button share the 1180px container, so keep the
+     spacing tight; below 1080px the mobile menu takes over. */
+  gap: var(--space-4);
 }
 
 .nav-link {
+  white-space: nowrap;
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--color-text-muted);
@@ -83,7 +86,7 @@
   transition: transform var(--transition-base), opacity var(--transition-base);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .menu-toggle {
     display: flex;
   }

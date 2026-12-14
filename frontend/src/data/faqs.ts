@@ -20,19 +20,19 @@ export const GENERAL_FAQS: FaqEntry[] = [
     category: "Society Management",
     question: "What is society management software?",
     answer:
-      "Society management software is a digital system that helps residential and cooperative housing societies manage day-to-day administration - resident and flat records, maintenance billing, income and expenses, complaints, notices, and committee operations - in one place instead of spreadsheets and registers.",
+      "Society management software is a digital system that helps residential and cooperative housing societies manage day-to-day administration - resident and flat records, maintenance billing, income and expenses, complaints, notices, and committee operations - in one place instead of spreadsheets and registers. SocietySphere is our society management system.",
   },
   {
     category: "Education Management",
     question: "What is education management software?",
     answer:
-      "Education management software helps schools, colleges, coaching institutes, and tuition classes manage students, admissions, fees, attendance, batches, staff, and academic administration digitally, reducing manual paperwork and improving visibility for administrators.",
+      "Education management software helps schools, colleges, coaching institutes, and tuition classes manage students, admissions, fees, attendance, batches, staff, and academic administration digitally, reducing manual paperwork and improving visibility for administrators. EducationSphere is our education management system.",
   },
   {
     category: "Implementation",
     question: "Which types of organizations can use your software?",
     answer:
-      "Our Society Management Software is built for residential housing societies, cooperative housing societies, and apartment complexes. Our Education Management Software is built for schools, colleges, coaching institutes, tuition classes, and training institutes.",
+      "SocietySphere, our society management system, is built for residential housing societies, cooperative housing societies, and apartment complexes. EducationSphere, our education management system, is built for schools, colleges, coaching institutes, tuition classes, and training institutes.",
   },
   {
     category: "Demo Requests",

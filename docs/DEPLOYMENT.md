@@ -105,8 +105,20 @@ npm run build
 ```
 
 Configure the host to redirect all paths to `index.html` (standard SPA
-fallback) so client-side routing (`/solutions/society-management`, `/admin`,
+fallback) so client-side routing (`/societysphere`, `/admin`,
 etc.) works on direct URL access and refresh.
+
+Two more things the host must do (both already set up for Vercel in
+`frontend/vercel.json` and `frontend/vite.config.ts`):
+
+- **Permanent redirects** from the old product URLs:
+  `/solutions/society-management` → `/societysphere` and
+  `/solutions/education-management` → `/educationsphere` (308). The React app
+  also redirects them, for hosts that skip this step.
+- **Serve `societysphere/index.html` and `educationsphere/index.html`** for
+  `/societysphere` and `/educationsphere`. The build writes these copies of
+  `index.html` with each product's title, description and preview image, so
+  links shared on WhatsApp and social media show the right product.
 
 ## 5. Production Environment Variables Checklist
 

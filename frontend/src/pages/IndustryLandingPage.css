@@ -43,3 +43,16 @@
   margin-bottom: var(--space-2);
   font-size: var(--fs-base);
 }
+
+.industry-landing-logo {
+  display: flex;
+  margin-bottom: var(--space-5);
+}
+
+.industry-landing-hero.tone-society {
+  background: linear-gradient(135deg, var(--ss-900) 0%, var(--ss-700) 100%);
+}
+
+.industry-landing-hero.tone-education {
+  background: linear-gradient(135deg, var(--es-900) 0%, var(--es-700) 100%);
+}

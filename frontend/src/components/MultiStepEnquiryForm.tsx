@@ -12,8 +12,9 @@ import {
   ProductInterest,
 } from "../types/enquiry";
 import Icon from "./Icon";
-import { COMPANY_EMAIL, COMPANY_PHONE_DISPLAY, COMPANY_PHONE_TEL, whatsappLink } from "../lib/constants";
+import { COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE_DISPLAY, COMPANY_PHONE_TEL, whatsappLink } from "../lib/constants";
 import { track, type AnalyticsProperties } from "../lib/analytics";
+import { EDUCATION, SOCIETY, productForInterest, productFromParam } from "../lib/products";
 import "./MultiStepEnquiryForm.css";
 import "./EnquiryForm.css";
 
@@ -26,16 +27,24 @@ function productAnalyticsKey(product: ProductInterest): AnalyticsProperties["pro
 
 // The enquiry reaches us on WhatsApp: the visitor's WhatsApp opens with the enquiry already typed in, and they
 // press Send. (There is no server to post it to: the old API ran on a temporary tunnel that no longer exists.)
-function enquiryMessage(v: EnquiryFormValues, source: EnquirySource): string {
+function enquiryMessage(v: EnquiryFormValues, source: EnquirySource, campaign?: string): string {
   const line = (label: string, value?: string) => (value && value.trim() ? `${label}: ${value.trim()}` : null);
   const contact =
     v.preferredContactMethod !== undefined && v.preferredContactMethod !== ""
       ? CONTACT_METHOD_LABELS[Number(v.preferredContactMethod) as PreferredContactMethod]
       : undefined;
+  const interest = Number(v.productInterestedIn) as ProductInterest;
+  const product = productForInterest(interest);
+  const opening = product
+    ? `Hello ${COMPANY_NAME}, I would like a free demo of ${product.name}.`
+    : interest === ProductInterest.CustomSoftwareDevelopment
+    ? `Hello ${COMPANY_NAME}, I would like to discuss custom software development.`
+    : `Hello ${COMPANY_NAME}, I have an enquiry.`;
   return [
-    "Hello Vedansh Software Services, I would like a free demo.",
+    opening,
     "",
-    line("Solution", PRODUCT_INTEREST_LABELS[Number(v.productInterestedIn) as ProductInterest]),
+    line("Product", product ? product.name : PRODUCT_INTEREST_LABELS[interest]),
+    line("Category", product?.category),
     line("Organization", v.organizationName),
     line("Type", v.organizationType),
     line("City", v.city),
@@ -43,7 +52,8 @@ function enquiryMessage(v: EnquiryFormValues, source: EnquirySource): string {
     line("Mobile", v.mobileNumber),
     line("Email", v.email),
     line("Preferred contact", contact),
-    line("Message", v.message),
+    line("Requirements", v.message),
+    line("Campaign", campaign),
     "",
     `(Sent from the ${ENQUIRY_SOURCE_LABELS[source] ?? "website"} form on www.vedanshsoft.com)`,
   ]
@@ -72,10 +82,10 @@ const ORGANIZATION_TYPE_OPTIONS = [
 ];
 
 const PRODUCT_OPTIONS = [
-  { value: ProductInterest.SocietyManagementSoftware, label: "Society Management Software", icon: "building" as const },
-  { value: ProductInterest.EducationManagementSoftware, label: "Education Management Software", icon: "graduation" as const },
-  { value: ProductInterest.CustomSoftwareDevelopment, label: "Custom Software Development", icon: "layers" as const },
-  { value: ProductInterest.OtherEnquiry, label: "Other Enquiry", icon: "message" as const },
+  { value: ProductInterest.SocietyManagementSoftware, label: SOCIETY.name, sub: SOCIETY.category, icon: "building" as const },
+  { value: ProductInterest.EducationManagementSoftware, label: EDUCATION.name, sub: EDUCATION.category, icon: "graduation" as const },
+  { value: ProductInterest.CustomSoftwareDevelopment, label: "Custom Software Development", sub: undefined, icon: "layers" as const },
+  { value: ProductInterest.OtherEnquiry, label: "Other Enquiry", sub: undefined, icon: "message" as const },
 ];
 
 const STEPS = ["Solution", "Organization", "Contact", "Review"];
@@ -92,19 +102,24 @@ export default function MultiStepEnquiryForm({
   const productParam = searchParams.get("product");
   const resolvedDefaultProduct =
     defaultProduct ??
-    (productParam === "society"
-      ? ProductInterest.SocietyManagementSoftware
-      : productParam === "education"
-      ? ProductInterest.EducationManagementSoftware
-      : productParam === "custom"
-      ? ProductInterest.CustomSoftwareDevelopment
-      : ProductInterest.SocietyManagementSoftware);
+    productFromParam(productParam)?.productInterest ??
+    (productParam === "custom" ? ProductInterest.CustomSoftwareDevelopment : ProductInterest.SocietyManagementSoftware);
+  // Campaign information travels with the enquiry: ?campaign= from our own
+  // campaign links, or standard utm_* parameters from ads and shared links.
+  const campaign =
+    [
+      searchParams.get("campaign") ?? searchParams.get("utm_campaign"),
+      searchParams.get("utm_source") && `source: ${searchParams.get("utm_source")}`,
+      searchParams.get("utm_medium") && `medium: ${searchParams.get("utm_medium")}`,
+    ]
+      .filter(Boolean)
+      .join(", ") || undefined;
 
   const steps = lockProduct ? STEPS.slice(1) : STEPS;
   const firstStep = lockProduct ? 1 : 0;
 
   const [step, setStep] = useState(firstStep);
-  const [sent, setSent] = useState<{ name: string; whatsapp: string; mailto: string } | null>(null);
+  const [sent, setSent] = useState<{ name: string; productName?: string; whatsapp: string; mailto: string } | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
 
   const {
@@ -153,12 +168,14 @@ export default function MultiStepEnquiryForm({
   const goBack = () => setStep((s) => Math.max(s - 1, firstStep));
 
   const onSubmit = (formValues: EnquiryFormValues) => {
-    const text = enquiryMessage(formValues, source);
+    const text = enquiryMessage(formValues, source, campaign);
     const whatsapp = whatsappLink(text);
-    const mailto = `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(`Demo enquiry from ${formValues.fullName.trim()}`)}&body=${encodeURIComponent(text)}`;
+    const product = productForInterest(Number(formValues.productInterestedIn) as ProductInterest);
+    const subject = `${product ? `${product.name} demo enquiry` : "Enquiry"} from ${formValues.fullName.trim()}`;
+    const mailto = `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
     track("enquiry_form_submitted", { product: productAnalyticsKey(Number(formValues.productInterestedIn) as ProductInterest) });
     window.open(whatsapp, "_blank", "noopener,noreferrer");  // (if the browser blocks it, the button on the next screen opens it)
-    setSent({ name: formValues.fullName.trim(), whatsapp, mailto });
+    setSent({ name: formValues.fullName.trim(), productName: product?.name, whatsapp, mailto });
   };
 
   if (sent) {
@@ -166,6 +183,9 @@ export default function MultiStepEnquiryForm({
       <div className="enquiry-confirmation" role="status">
         <div className="enquiry-confirmation-icon" aria-hidden="true">&#10003;</div>
         <h3>Almost done, {sent.name}!</h3>
+        <p className="enquiry-confirmation-thanks">
+          Thank you for your interest in {sent.productName ? `${sent.productName} by ${COMPANY_NAME}` : COMPANY_NAME}.
+        </p>
         <p>
           WhatsApp has opened with your enquiry already typed in. <strong>Just press Send</strong> and our team will
           reply to you there.
@@ -245,7 +265,10 @@ export default function MultiStepEnquiryForm({
                   onClick={() => setValue("productInterestedIn", String(option.value), { shouldValidate: true })}
                 >
                   <Icon name={option.icon} size={22} />
-                  {option.label}
+                  <span className="ms-option-card-text">
+                    {option.label}
+                    {option.sub && <small>{option.sub}</small>}
+                  </span>
                 </button>
               ))}
             </div>
@@ -330,7 +353,7 @@ export default function MultiStepEnquiryForm({
         {step === 3 && (
           <>
             <div className="form-field">
-              <label className="form-label" htmlFor="message">Message</label>
+              <label className="form-label" htmlFor="message">Your Requirements</label>
               <textarea id="message" className="form-textarea" {...register("message")} />
             </div>
 
@@ -338,7 +361,7 @@ export default function MultiStepEnquiryForm({
               <h4>Review Your Enquiry</h4>
               <dl>
                 <div className="ms-review-row">
-                  <dt>Solution</dt>
+                  <dt>Product</dt>
                   <dd>{PRODUCT_INTEREST_LABELS[Number(values.productInterestedIn) as ProductInterest]}</dd>
                 </div>
                 <div className="ms-review-row">

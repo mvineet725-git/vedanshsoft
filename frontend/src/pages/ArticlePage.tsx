@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
 import { ARTICLES } from "../data/articles/content";
+import { EDUCATION, SOCIETY, demoCtaLabel } from "../lib/products";
 import "./ArticlePage.css";
 
 export default function ArticlePage() {
@@ -13,6 +14,9 @@ export default function ArticlePage() {
   }
 
   const related = ARTICLES.filter((a) => article.relatedSlugs.includes(a.slug));
+  // Point readers to the product the article is about; implementation guides get both.
+  const product =
+    article.category === "Society Management" ? SOCIETY : article.category === "Education Management" ? EDUCATION : undefined;
 
   return (
     <Layout>
@@ -69,11 +73,17 @@ export default function ArticlePage() {
             <div className="article-cta-box">
               <h3>Have a specific question about your organization?</h3>
               <p className="text-muted" style={{ marginTop: "var(--space-2)", marginBottom: "var(--space-5)" }}>
-                Explore our solutions or reach out directly — we're happy to discuss your specific situation.
+                {product
+                  ? `See how ${product.name} handles this, or reach out directly — we're happy to discuss your specific situation.`
+                  : "Explore our products or reach out directly — we're happy to discuss your specific situation."}
               </p>
               <div style={{ display: "flex", justifyContent: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
-                <Link to="/solutions" className="btn btn-secondary">Explore Solutions</Link>
-                <Link to="/contact" className="btn btn-primary">Contact Us</Link>
+                <Link to={product ? product.path : "/solutions"} className="btn btn-secondary">
+                  {product ? `Explore ${product.name}` : "Explore Our Products"}
+                </Link>
+                <Link to={product ? product.demoEnquiryPath : "/contact"} className="btn btn-primary">
+                  {product ? demoCtaLabel(product) : "Contact Us"}
+                </Link>
               </div>
             </div>
 

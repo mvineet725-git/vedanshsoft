@@ -10,6 +10,20 @@
   --color-teal-500: #12a58d;
   --color-teal-400: #2cc3a9;
 
+  /* Product identities (see PRODUCT_BRANDING_GUIDELINES.md).
+     SocietySphere: blue / teal. EducationSphere: green / blue. */
+  --ss-900: #0a2e57;
+  --ss-700: #0f4c8a;
+  --ss-500: #0b7fae;
+  --ss-accent: #22c3d6;
+  --ss-50: #e6f4fa;
+  --es-900: #0b3a2a;
+  --es-700: #13704a;
+  --es-500: #18874f;
+  --es-blue: #2563c7;
+  --es-accent-light: #67d9a0;
+  --es-50: #e8f6ee;
+
   /* Neutrals */
   --color-bg: #ffffff;
   --color-bg-alt: #f4f7fb;

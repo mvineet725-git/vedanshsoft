@@ -4,6 +4,7 @@ import { INDIA_CITIES, INDIA_STATES, type IndiaCity } from "../data/siteContent"
 import { ProductInterest } from "../types/enquiry";
 import Icon from "./Icon";
 import "./CityExplorer.css";
+import { EDUCATION, SOCIETY } from "../lib/products";
 
 type ProductFilter = "all" | "society" | "education";
 
@@ -61,8 +62,8 @@ export default function CityExplorer() {
           aria-label="Filter by product"
         >
           <option value="all">Both Products</option>
-          <option value="society">Society Management</option>
-          <option value="education">Education Management</option>
+          <option value="society">{SOCIETY.name}</option>
+          <option value="education">{EDUCATION.name}</option>
         </select>
       </div>
 
@@ -97,7 +98,7 @@ export default function CityExplorer() {
             <div className="city-detail-content">
               <h3>{selectedCity.name}, {selectedCity.state}</h3>
               <p className="text-muted">
-                Example market for our society and education management solutions. This is an
+                Example market for SocietySphere and EducationSphere. This is an
                 illustrative example of where our software could be implemented — not a
                 confirmed deployment or active customer location.
               </p>
@@ -105,10 +106,10 @@ export default function CityExplorer() {
               <div className="city-detail-products">
                 {(productFilter === "all" || productFilter === "society") && (
                   <div className="city-detail-product-card">
-                    <h4>Society Management Software</h4>
+                    <h4>{SOCIETY.name} <span className="text-muted">· {SOCIETY.category}</span></h4>
                     <p className="text-muted">
                       Housing societies and cooperative communities in {selectedCity.name} can use
-                      our software to manage residents, maintenance billing, complaints, and notices
+                      SocietySphere to manage residents, maintenance billing, complaints, and notices
                       in one place.
                     </p>
                     <button
@@ -122,10 +123,10 @@ export default function CityExplorer() {
 
                 {(productFilter === "all" || productFilter === "education") && (
                   <div className="city-detail-product-card">
-                    <h4>Education Management Software</h4>
+                    <h4>{EDUCATION.name} <span className="text-muted">· {EDUCATION.category}</span></h4>
                     <p className="text-muted">
-                      Schools, colleges, and coaching institutes in {selectedCity.name} can use our
-                      software to manage students, fees, attendance, and academic administration.
+                      Schools, colleges, and coaching institutes in {selectedCity.name} can use
+                      EducationSphere to manage students, fees, attendance, and academic administration.
                     </p>
                     <button
                       className="btn btn-primary btn-sm"

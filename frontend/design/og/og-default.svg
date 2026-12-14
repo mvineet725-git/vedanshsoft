@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Vedansh Software Services, makers of SocietySphere and EducationSphere">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#163a6b"/>
+      <stop offset="100%" stop-color="#0b1f3a"/>
+    </linearGradient>
+    <linearGradient id="markBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e4fa3"/>
+      <stop offset="100%" stop-color="#0b1f3a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1080" cy="100" r="260" fill="#2cc3a9" opacity="0.06"/>
+  <circle cx="120" cy="560" r="200" fill="#2563c7" opacity="0.08"/>
+  <g transform="translate(96, 90)">
+    <rect width="120" height="120" rx="30" fill="url(#markBg)"/>
+    <path d="M34 41 L60 75 L86 41" stroke="#1a4f8f" stroke-opacity="0.55" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M34 37 L60 75 L86 37" stroke="#2cc3a9" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="34" cy="37" r="10" fill="#0b1f3a"/>
+    <circle cx="34" cy="37" r="7.5" fill="#ffffff"/>
+    <circle cx="86" cy="37" r="10" fill="#0b1f3a"/>
+    <circle cx="86" cy="37" r="7.5" fill="#ffffff"/>
+    <circle cx="60" cy="75" r="12" fill="#0b1f3a"/>
+    <circle cx="60" cy="75" r="9" fill="#2cc3a9"/>
+  </g>
+  <text x="248" y="140" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Vedansh Software Services</text>
+  <text x="248" y="188" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="500" fill="#9fb0cc">Makers of SocietySphere and EducationSphere</text>
+  <g transform="translate(96,290) scale(1.5)">
+    <defs><linearGradient id="msociety" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0f4c8a"/><stop offset="100%" stop-color="#0a2e57"/></linearGradient></defs>
+    <rect width="64" height="64" rx="16" fill="url(#msociety)" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1"/>
+    <ellipse cx="32" cy="32" rx="25" ry="9" transform="rotate(-24 32 32)" fill="none" stroke="#7fdcea" stroke-opacity="0.6" stroke-width="2"/>
+    <circle cx="32" cy="32" r="16.5" fill="none" stroke="#22c3d6" stroke-width="3"/>
+    <path d="M23 33.5 L32 25.5 L41 33.5 V42 H23 Z" fill="#ffffff"/><rect x="29.5" y="35.5" width="5" height="6.5" rx="1" fill="#0a2e57"/>
+    <circle cx="54.2" cy="22" r="3.2" fill="#22c3d6"/>
+  </g>
+  <text x="222" y="340" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="46" font-weight="800" fill="#ffffff">Society<tspan fill="#22c3d6">Sphere</tspan></text>
+  <text x="224" y="378" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="500" fill="#9fb0cc">Society Management System &#183; Housing societies and apartments</text>
+  <g transform="translate(96,420) scale(1.5)">
+    <defs><linearGradient id="meducation" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#13704a"/><stop offset="100%" stop-color="#0b3a2a"/></linearGradient></defs>
+    <rect width="64" height="64" rx="16" fill="url(#meducation)" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1"/>
+    <ellipse cx="32" cy="32" rx="25" ry="9" transform="rotate(-24 32 32)" fill="none" stroke="#8fd9b0" stroke-opacity="0.6" stroke-width="2"/>
+    <circle cx="32" cy="32" r="16.5" fill="none" stroke="#4f9dff" stroke-width="3"/>
+    <path d="M19.5 30 L32 24 L44.5 30 L32 36 Z" fill="#ffffff"/><path d="M25 33 V38.5 C25 41.5 39 41.5 39 38.5 V33 L32 36.4 Z" fill="#ffffff" fill-opacity="0.88"/><path d="M44.5 30 V37" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="54.2" cy="22" r="3.2" fill="#4f9dff"/>
+  </g>
+  <text x="222" y="470" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="46" font-weight="800" fill="#ffffff">Education<tspan fill="#67d9a0">Sphere</tspan></text>
+  <text x="224" y="508" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="500" fill="#9fb0cc">Education Management System &#183; Schools, colleges and coaching</text>
+  <text x="1104" y="586" text-anchor="end" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="500" fill="#9fb0cc">www.vedanshsoft.com</text>
+</svg>

@@ -81,8 +81,8 @@ export default function AdminEnquiriesPage() {
             <label className="form-label" htmlFor="product">Product</label>
             <select id="product" className="form-select" value={product} onChange={(e) => { setProduct(e.target.value); setPage(1); }}>
               <option value="">All Products</option>
-              <option value={ProductInterest.SocietyManagementSoftware}>Society Management</option>
-              <option value={ProductInterest.EducationManagementSoftware}>Education Management</option>
+              <option value={ProductInterest.SocietyManagementSoftware}>SocietySphere</option>
+              <option value={ProductInterest.EducationManagementSoftware}>EducationSphere</option>
               <option value={ProductInterest.CustomSoftwareDevelopment}>Custom Development</option>
               <option value={ProductInterest.OtherEnquiry}>Other</option>
             </select>

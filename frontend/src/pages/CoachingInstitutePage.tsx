@@ -5,10 +5,10 @@ const content: IndustryLandingContent = {
   pageKey: "coaching_institute",
   analyticsProduct: "education",
   path: "/solutions/coaching-institute-management-software",
-  metaTitle: "Coaching Institute Management Software | Vedansh Software Services",
+  metaTitle: "Coaching Class Management Software | EducationSphere by Vedansh Software Services",
   metaDescription:
-    "Education management software built around how coaching institutes actually operate: multiple concurrent batches, exam-focused tracking, and fast-moving enrollment.",
-  eyebrow: "Coaching Institute Management Software",
+    "EducationSphere is coaching class management software built around how coaching institutes actually operate: multiple concurrent batches, exam-focused tracking, and fast-moving enrollment.",
+  eyebrow: "EducationSphere for Coaching Institutes",
   headline: "Built for the Pace Coaching Institutes Actually Run At",
   intro:
     "Coaching institutes operate differently from schools — multiple concurrent batches by exam target or subject, rolling enrollment throughout the year, and attendance and performance tracking tied closely to exam preparation timelines. Our software reflects that operating model.",
@@ -34,8 +34,6 @@ const content: IndustryLandingContent = {
         "Coaching institutes commonly price by course or batch rather than a single annual fee, including installment plans. Fee management reflects this batch-specific structure.",
     },
   ],
-  productPath: "/solutions/education-management",
-  productLabel: "Education Management Software",
   enquiryProduct: ProductInterest.EducationManagementSoftware,
   enquirySource: EnquirySource.EducationPage,
 };

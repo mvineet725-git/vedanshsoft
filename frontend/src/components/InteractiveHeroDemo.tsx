@@ -4,6 +4,7 @@ import DashboardMockup from "./DashboardMockup";
 import IllustrativeBadge from "./IllustrativeBadge";
 import { SOCIETY_SAMPLE_METRICS, EDUCATION_SAMPLE_METRICS } from "../data/siteContent";
 import "./InteractiveHeroDemo.css";
+import { EDUCATION, SOCIETY } from "../lib/products";
 
 type Tab = "society" | "education";
 
@@ -20,7 +21,7 @@ export default function InteractiveHeroDemo() {
           className={`hero-demo-tab ${tab === "society" ? "is-active" : ""}`}
           onClick={() => setTab("society")}
         >
-          Society Management
+          {SOCIETY.name}
         </button>
         <button
           role="tab"
@@ -28,7 +29,7 @@ export default function InteractiveHeroDemo() {
           className={`hero-demo-tab ${tab === "education" ? "is-active" : ""}`}
           onClick={() => setTab("education")}
         >
-          Education Management
+          {EDUCATION.name}
         </button>
       </div>
 
@@ -37,7 +38,7 @@ export default function InteractiveHeroDemo() {
           <DashboardMockup
             tab={tab}
             metrics={metrics}
-            title={tab === "society" ? "Society Management" : "Education Management"}
+            title={tab === "society" ? SOCIETY.name : EDUCATION.name}
           />
         </div>
 
