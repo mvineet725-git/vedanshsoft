@@ -57,7 +57,7 @@ export default function ResourcesPage() {
                 <h2>Requirements Checklist</h2>
                 <p className="text-muted" style={{ marginTop: "var(--space-3)" }}>
                   Select the capabilities relevant to your organization, and submit the summary with your
-                  enquiry so our team can prepare for a more focused conversation.
+                  inquiry so our team can prepare for a more focused conversation.
                 </p>
               </div>
               <RequirementsChecklist />

@@ -39,7 +39,7 @@ function enquiryMessage(v: EnquiryFormValues, source: EnquirySource, campaign?: 
     ? `Hello ${COMPANY_NAME}, I would like a free demo of ${product.name}.`
     : interest === ProductInterest.CustomSoftwareDevelopment
     ? `Hello ${COMPANY_NAME}, I would like to discuss custom software development.`
-    : `Hello ${COMPANY_NAME}, I have an enquiry.`;
+    : `Hello ${COMPANY_NAME}, I have an inquiry.`;
   return [
     opening,
     "",
@@ -85,7 +85,7 @@ const PRODUCT_OPTIONS = [
   { value: ProductInterest.SocietyManagementSoftware, label: SOCIETY.name, sub: SOCIETY.category, icon: "building" as const },
   { value: ProductInterest.EducationManagementSoftware, label: EDUCATION.name, sub: EDUCATION.category, icon: "graduation" as const },
   { value: ProductInterest.CustomSoftwareDevelopment, label: "Custom Software Development", sub: undefined, icon: "layers" as const },
-  { value: ProductInterest.OtherEnquiry, label: "Other Enquiry", sub: undefined, icon: "message" as const },
+  { value: ProductInterest.OtherEnquiry, label: "Other Inquiry", sub: undefined, icon: "message" as const },
 ];
 
 const STEPS = ["Solution", "Organization", "Contact", "Review"];
@@ -171,7 +171,7 @@ export default function MultiStepEnquiryForm({
     const text = enquiryMessage(formValues, source, campaign);
     const whatsapp = whatsappLink(text);
     const product = productForInterest(Number(formValues.productInterestedIn) as ProductInterest);
-    const subject = `${product ? `${product.name} demo enquiry` : "Enquiry"} from ${formValues.fullName.trim()}`;
+    const subject = `${product ? `${product.name} demo inquiry` : "Inquiry"} from ${formValues.fullName.trim()}`;
     const mailto = `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
     track("enquiry_form_submitted", { product: productAnalyticsKey(Number(formValues.productInterestedIn) as ProductInterest) });
     window.open(whatsapp, "_blank", "noopener,noreferrer");  // (if the browser blocks it, the button on the next screen opens it)
@@ -187,10 +187,10 @@ export default function MultiStepEnquiryForm({
           Thank you for your interest in {sent.productName ? `${sent.productName} by ${COMPANY_NAME}` : COMPANY_NAME}.
         </p>
         <p>
-          WhatsApp has opened with your enquiry already typed in. <strong>Just press Send</strong> and our team will
+          WhatsApp has opened with your inquiry already typed in. <strong>Just press Send</strong> and our team will
           reply to you there.
         </p>
-        <p className="text-muted">WhatsApp did not open? Use the button below, or send the same enquiry by email.</p>
+        <p className="text-muted">WhatsApp did not open? Use the button below, or send the same inquiry by email.</p>
         <div className="ms-confirmation-contacts">
           <a href={sent.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
             <Icon name="whatsapp" size={16} /> Send on WhatsApp
@@ -212,7 +212,7 @@ export default function MultiStepEnquiryForm({
             reset();
           }}
         >
-          Submit another enquiry
+          Submit another inquiry
         </button>
       </div>
     );
@@ -358,7 +358,7 @@ export default function MultiStepEnquiryForm({
             </div>
 
             <div className="ms-review-section">
-              <h4>Review Your Enquiry</h4>
+              <h4>Review Your Inquiry</h4>
               <dl>
                 <div className="ms-review-row">
                   <dt>Product</dt>
@@ -409,13 +409,13 @@ export default function MultiStepEnquiryForm({
                 <label htmlFor="consentAccepted" className="form-hint">
                   I agree to the{" "}
                   <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>{" "}
-                  and consent to being contacted regarding my enquiry.<span className="required">*</span>
+                  and consent to being contacted regarding my inquiry.<span className="required">*</span>
                 </label>
               </div>
               {errors.consentAccepted && <span className="form-error">{errors.consentAccepted.message}</span>}
             </div>
             <p className="form-hint" style={{ marginBottom: 0 }}>
-              The button opens WhatsApp with your enquiry typed in. Just press Send to reach us.
+              The button opens WhatsApp with your inquiry typed in. Just press Send to reach us.
             </p>
           </>
         )}

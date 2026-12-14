@@ -23,9 +23,9 @@ public class SmtpEmailService : IEmailService
 
     public Task SendEnquiryNotificationToOwnerAsync(ContactEnquiry enquiry, CancellationToken ct = default)
     {
-        var subject = $"New Enquiry [{enquiry.EnquiryReferenceNumber}] - {enquiry.ProductInterestedIn.BrandName()}";
+        var subject = $"New Inquiry [{enquiry.EnquiryReferenceNumber}] - {enquiry.ProductInterestedIn.BrandName()}";
         var body = $"""
-            A new enquiry has been submitted on the Vedansh Software Services website.
+            A new inquiry has been submitted on the Vedansh Software Services website.
 
             Reference Number: {enquiry.EnquiryReferenceNumber}
             Name: {enquiry.FullName}
@@ -53,18 +53,18 @@ public class SmtpEmailService : IEmailService
 
         var product = enquiry.ProductInterestedIn;
         var subject = product.IsProduct()
-            ? $"We received your {product.BrandName()} enquiry - Reference {enquiry.EnquiryReferenceNumber}"
-            : $"We received your enquiry - Reference {enquiry.EnquiryReferenceNumber}";
+            ? $"We received your {product.BrandName()} inquiry - Reference {enquiry.EnquiryReferenceNumber}"
+            : $"We received your inquiry - Reference {enquiry.EnquiryReferenceNumber}";
         var thanks = product.IsProduct()
             ? $"Thank you for your interest in {product.BrandName()} by {ProductBranding.CompanyName}."
             : $"Thank you for your interest in {ProductBranding.CompanyName}.";
         var body = $"""
             Dear {enquiry.FullName},
 
-            {thanks} We have received your enquiry
+            {thanks} We have received your inquiry
             regarding {product.DisplayName()} and our team will contact you shortly.
 
-            Your enquiry reference number is: {enquiry.EnquiryReferenceNumber}
+            Your inquiry reference number is: {enquiry.EnquiryReferenceNumber}
 
             If you have any urgent questions, you can reach us at:
             Phone: 9172476575

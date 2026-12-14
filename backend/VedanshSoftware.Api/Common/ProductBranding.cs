@@ -18,7 +18,7 @@ public static class ProductBranding
         ProductInterest.SocietyManagementSoftware => "SocietySphere",
         ProductInterest.EducationManagementSoftware => "EducationSphere",
         ProductInterest.CustomSoftwareDevelopment => "Custom Software Development",
-        ProductInterest.OtherEnquiry => "General Enquiry",
+        ProductInterest.OtherEnquiry => "General Inquiry",
         _ => product.ToString(),
     };
 

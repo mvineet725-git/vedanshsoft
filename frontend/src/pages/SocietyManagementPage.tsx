@@ -38,7 +38,7 @@ export default function SocietyManagementPage() {
         product="society"
         intro={
           <>
-            SocietySphere is society management software for Indian housing societies, co-operative housing
+            SocietySphere is society management software for Indian housing societies, cooperative housing
             societies, and apartment associations: residents, flats, maintenance collection, payments, expenses,
             complaints, notices, and day-to-day administration in one place.
           </>

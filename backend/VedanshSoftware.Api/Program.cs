@@ -164,7 +164,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Vedansh Software Services API",
         Version = "v1",
-        Description = "Public enquiry submission and admin enquiry-management API."
+        Description = "Public inquiry submission and admin inquiry-management API."
     });
 
     options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme

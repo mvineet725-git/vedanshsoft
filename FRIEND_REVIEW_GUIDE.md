@@ -32,7 +32,7 @@ organization to request a demo or ask about pricing.
 ## Before you start
 
 - **Do not enter real personal information.** Use obviously fake details when
-  testing the enquiry form (see the suggested test data below). Real enquiries go
+  testing the inquiry form (see the suggested test data below). Real inquiries go
   into a live database and trigger real notification emails.
 - **Do not enter anyone else's phone number or email.** Especially not a real
   customer's, a friend's, or a work address.
@@ -68,7 +68,7 @@ whether it feels appropriate and trustworthy, or overdone.
 
 ---
 
-## Testing the enquiry form
+## Testing the inquiry form
 
 This is the most important thing on the site, so please try it at least once.
 
@@ -118,8 +118,8 @@ Even one-line answers are genuinely useful:
 2. Does the website look **professional and trustworthy**?
 3. Are the **two software products easy to tell apart** and understand?
 4. Are the **numbers, graphs, and dashboard previews** attractive and readable?
-5. Could you **easily find** the demo and enquiry buttons?
-6. Was the **enquiry form easy** to complete?
+5. Could you **easily find** the demo and inquiry buttons?
+6. Was the **inquiry form easy** to complete?
 7. Does the website **work well on your mobile phone**?
 8. Did you notice any **spelling mistakes, broken links, or confusing content**?
 9. What is the **single most important improvement** you'd recommend?
@@ -150,11 +150,11 @@ These are already known and being worked on, so please don't spend time on them:
 3. **Link previews may show no image on WhatsApp.** The preview image is
    currently an SVG, which WhatsApp doesn't render (Slack, LinkedIn and X do).
    A PNG version is a known to-do.
-4. **The site may occasionally fail to submit enquiries.** The backend currently
-   runs through a temporary tunnel that can drop without warning. If the enquiry
+4. **The site may occasionally fail to submit inquiries.** The backend currently
+   runs through a temporary tunnel that can drop without warning. If the inquiry
    form shows an error, please tell me roughly when — that's useful signal, but
    it's a known infrastructure limitation, not a website bug.
-5. **Statistics and dashboard data are sample/illustrative**, and are labelled as
+5. **Statistics and dashboard data are sample/illustrative**, and are labeled as
    such on the page. They aren't claims about real customers.
 
 ---

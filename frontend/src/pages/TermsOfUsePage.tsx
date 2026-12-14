@@ -9,7 +9,7 @@ export default function TermsOfUsePage() {
     <Layout>
       <Seo
         title="Terms of Use | Vedansh Software Services"
-        description="Terms of Use for the Vedansh Software Services website, covering acceptable use, enquiry submissions, and intellectual property."
+        description="Terms of Use for the Vedansh Software Services website, covering acceptable use, inquiry submissions, and intellectual property."
         canonicalPath="/terms-of-use"
       />
 
@@ -39,14 +39,14 @@ export default function TermsOfUsePage() {
             <h2>2. Use of the Website</h2>
             <p>
               This website is provided to share information about Vedansh Software Services' products and to
-              allow visitors to submit enquiries. You agree to use this website only for lawful purposes and not
+              allow visitors to submit inquiries. You agree to use this website only for lawful purposes and not
               to submit false, misleading, or abusive information through our forms.
             </p>
 
-            <h2>3. Enquiry Submissions</h2>
+            <h2>3. Inquiry Submissions</h2>
             <p>
-              When you submit an enquiry, you confirm that the information provided is accurate to the best of
-              your knowledge. Submission of an enquiry does not create any binding agreement between you and
+              When you submit an inquiry, you confirm that the information provided is accurate to the best of
+              your knowledge. Submission of an inquiry does not create any binding agreement between you and
               Vedansh Software Services.
             </p>
 

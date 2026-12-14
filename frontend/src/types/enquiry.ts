@@ -12,7 +12,7 @@ export const PRODUCT_INTEREST_LABELS: Record<ProductInterest, string> = {
   0: "SocietySphere (Society Management System)",
   1: "EducationSphere (Education Management System)",
   2: "Custom Software Development",
-  3: "Other Enquiry",
+  3: "Other Inquiry",
 };
 
 // Dashboard summary endpoints serialize dictionary keys as the C# enum member
@@ -21,7 +21,7 @@ export const PRODUCT_INTEREST_LABELS_BY_NAME: Record<string, string> = {
   SocietyManagementSoftware: "SocietySphere (Society Management System)",
   EducationManagementSoftware: "EducationSphere (Education Management System)",
   CustomSoftwareDevelopment: "Custom Software Development",
-  OtherEnquiry: "Other Enquiry",
+  OtherEnquiry: "Other Inquiry",
 };
 
 export const PreferredContactMethod = {

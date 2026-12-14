@@ -92,7 +92,7 @@ export default function RequirementsChecklist() {
         }}
         style={selectedLabels.length === 0 ? { opacity: 0.6, pointerEvents: "none" } : undefined}
       >
-        Submit This Summary With an Enquiry
+        Submit This Summary With an Inquiry
       </Link>
     </div>
   );

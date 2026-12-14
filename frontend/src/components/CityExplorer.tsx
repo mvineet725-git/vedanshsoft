@@ -116,7 +116,7 @@ export default function CityExplorer() {
                       className="btn btn-primary btn-sm"
                       onClick={() => handleEnquire(selectedCity, ProductInterest.SocietyManagementSoftware)}
                     >
-                      Enquire for {selectedCity.name}
+                      Inquire for {selectedCity.name}
                     </button>
                   </div>
                 )}
@@ -132,7 +132,7 @@ export default function CityExplorer() {
                       className="btn btn-primary btn-sm"
                       onClick={() => handleEnquire(selectedCity, ProductInterest.EducationManagementSoftware)}
                     >
-                      Enquire for {selectedCity.name}
+                      Inquire for {selectedCity.name}
                     </button>
                   </div>
                 )}

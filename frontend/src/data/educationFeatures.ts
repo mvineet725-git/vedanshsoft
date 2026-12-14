@@ -13,9 +13,9 @@ export const EDUCATION_EXPLORER_FEATURES: ExplorerFeature[] = [
     id: "admissions",
     icon: "clipboard",
     title: "Admissions",
-    problem: "Tracking enquiries through to enrollment manually often leads to lost follow-ups.",
-    solution: "Track enquiries and admissions through a structured enrollment process.",
-    bullets: ["Structured admission pipeline", "Enquiry-to-enrollment tracking", "Reduced follow-up gaps"],
+    problem: "Tracking inquiries through to enrollment manually often leads to lost follow-ups.",
+    solution: "Track inquiries and admissions through a structured enrollment process.",
+    bullets: ["Structured admission pipeline", "Inquiry-to-enrollment tracking", "Reduced follow-up gaps"],
   },
   {
     id: "fees",

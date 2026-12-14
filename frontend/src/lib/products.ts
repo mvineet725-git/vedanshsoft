@@ -3,7 +3,7 @@ import { ProductInterest } from "../types/enquiry.ts";
 
 /**
  * Single source of truth for the two product brands. Every customer-facing
- * product name, tagline, colour and URL should come from here, so a future
+ * product name, tagline, color and URL should come from here, so a future
  * change happens in one place. See PRODUCT_BRANDING_GUIDELINES.md.
  *
  * The internal identifiers stay generic on purpose and must NOT be renamed
@@ -60,7 +60,7 @@ export const PRODUCTS: Record<ProductKey, ProductBrand> = {
     ogImage: "/og-societysphere.png",
     seoTitle: "SocietySphere | Housing Society Management Software | Vedansh Software Services",
     seoDescription:
-      "SocietySphere is society management software for housing societies, co-operative housing societies and apartment associations in India: residents, flats, maintenance collection, complaints and notices.",
+      "SocietySphere is society management software for housing societies, cooperative housing societies and apartment associations in India: residents, flats, maintenance collection, complaints and notices.",
     productInterest: ProductInterest.SocietyManagementSoftware,
   },
   education: {
@@ -70,7 +70,7 @@ export const PRODUCTS: Record<ProductKey, ProductBrand> = {
     tagline: "Smarter Education Management, Better Learning Administration.",
     positioning: "EducationSphere — Smarter Education Management, Better Learning Administration.",
     summary:
-      "Education management software for coaching centres, tuition classes, schools, colleges and training institutes.",
+      "Education management software for coaching centers, tuition classes, schools, colleges and training institutes.",
     path: "/educationsphere",
     demoPath: "/demo/education",
     demoEnquiryPath: "/contact?product=education&demo=true",

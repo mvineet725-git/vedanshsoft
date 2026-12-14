@@ -3,7 +3,7 @@
 Marketing website and lead-management system for Vedansh Software Services,
 covering two products: **SocietySphere** (Society Management System) and
 **EducationSphere** (Education Management System). Product names, positioning,
-colours and naming rules are in [PRODUCT_BRANDING_GUIDELINES.md](PRODUCT_BRANDING_GUIDELINES.md).
+colors and naming rules are in [PRODUCT_BRANDING_GUIDELINES.md](PRODUCT_BRANDING_GUIDELINES.md).
 
 ## Stack
 
@@ -133,11 +133,11 @@ been chosen.
 
 Once logged in at `/admin/login`, authorized staff can:
 
-- View dashboard KPIs (total/new enquiries, breakdown by product/status)
-- Search, filter, and paginate all enquiries
-- View full enquiry detail and update status
+- View dashboard KPIs (total/new inquiries, breakdown by product/status)
+- Search, filter, and paginate all inquiries
+- View full inquiry detail and update status
 - Add follow-up notes
-- Export all enquiries to CSV (Admin role only)
+- Export all inquiries to CSV (Admin role only)
 
 ## Interactive Site Features
 
@@ -152,7 +152,7 @@ Once logged in at `/admin/login`, authorized staff can:
 - **Public fictional demos** (`/demo/society`, `/demo/education`) — read-only,
   clearly banner-labeled exploration of entirely fictional sample records
   (`data/demoData.ts`). Not connected to the real database or admin system.
-- **Multi-step enquiry form** (`components/MultiStepEnquiryForm.tsx`) — a
+- **Multi-step inquiry form** (`components/MultiStepEnquiryForm.tsx`) — a
   4-step flow (Solution → Organization → Contact → Review) with a review
   screen and contact-method buttons on the confirmation screen. Posts to the
   same unchanged `/api/enquiries` endpoint as before.

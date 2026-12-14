@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
     <Layout>
       <Seo
         title="Privacy Policy | Vedansh Software Services"
-        description="Privacy Policy for Vedansh Software Services describing what enquiry information we collect, why, how it is used, and how you can request correction or deletion."
+        description="Privacy Policy for Vedansh Software Services describing what inquiry information we collect, why, how it is used, and how you can request correction or deletion."
         canonicalPath="/privacy-policy"
       />
 
@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
 
             <h2>1. Information We Collect</h2>
             <p>
-              When you submit an enquiry through our website (via the contact form, demo request form, or
+              When you submit an inquiry through our website (via the contact form, demo request form, or
               similar), we collect the information you provide, which may include your full name, mobile
               number, email address, organization/society/institute name, city, organization type, product of
               interest, preferred contact method, and any message you include.
@@ -55,44 +55,44 @@ export default function PrivacyPolicyPage() {
 
             <h2>2. Why We Collect It</h2>
             <p>
-              We collect enquiry information to respond to your enquiry, schedule demonstrations, provide
+              We collect inquiry information to respond to your inquiry, schedule demonstrations, provide
               information about our products, and follow up regarding your interest in our software solutions.
-              We process it on the basis of the consent you give when you submit the enquiry form, and only for
+              We process it on the basis of the consent you give when you submit the inquiry form, and only for
               these purposes.
             </p>
 
             <h2>3. How We Use It</h2>
             <p>
-              Your enquiry information is used internally by {COMPANY_NAME} to manage and respond to your
-              enquiry, including contacting you by phone, email, or WhatsApp based on your preference. We do
+              Your inquiry information is used internally by {COMPANY_NAME} to manage and respond to your
+              inquiry, including contacting you by phone, email, or WhatsApp based on your preference. We do
               not sell your personal information to third parties, and we do not use it for unrelated marketing.
             </p>
 
             <h2>4. Who May Access It</h2>
             <p>
-              Enquiry information is accessible only to authorized personnel of {COMPANY_NAME} who need it to
-              respond to enquiries and manage customer relationships. The enquiry form does not store your
+              Inquiry information is accessible only to authorized personnel of {COMPANY_NAME} who need it to
+              respond to inquiries and manage customer relationships. The inquiry form does not store your
               details on this website; it prepares a WhatsApp message or email that you send to us yourself, so
               the privacy terms of WhatsApp or your email provider also apply to that message.
             </p>
-            <p>The website and your enquiry rely on these third-party services:</p>
+            <p>The website and your inquiry rely on these third-party services:</p>
             <ul>
               <li>Vercel, which hosts this website;</li>
               <li>Google Fonts, which supplies the website&rsquo;s typeface;</li>
-              <li>WhatsApp (Meta), if you send your enquiry by WhatsApp;</li>
-              <li>Gmail (Google), which receives enquiries sent to our email address.</li>
+              <li>WhatsApp (Meta), if you send your inquiry by WhatsApp;</li>
+              <li>Gmail (Google), which receives inquiries sent to our email address.</li>
             </ul>
 
             <h2>5. How Long We Retain It</h2>
             <p>
-              We keep enquiry information only for as long as it is needed to respond to your enquiry and to
+              We keep inquiry information only for as long as it is needed to respond to your inquiry and to
               continue any resulting business discussion. We delete it once it is no longer needed for that
               purpose, or when you withdraw your consent, unless we are required by law to keep it for longer.
             </p>
 
             <h2>6. How We Protect It</h2>
             <p>
-              We take reasonable security measures to protect the enquiry information we receive, and limit
+              We take reasonable security measures to protect the inquiry information we receive, and limit
               access to the people who need it to respond to you.
             </p>
 
@@ -112,8 +112,8 @@ export default function PrivacyPolicyPage() {
 
             <h2>8. Children</h2>
             <p>
-              This website and our enquiry form are intended for adults acting for their society, institution,
-              or business. If you are under 18, please do not submit an enquiry.
+              This website and our inquiry form are intended for adults acting for their society, institution,
+              or business. If you are under 18, please do not submit an inquiry.
             </p>
 
             <h2>9. Grievance Officer and Contact</h2>

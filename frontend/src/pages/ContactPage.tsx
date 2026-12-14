@@ -26,7 +26,7 @@ export default function ContactPage() {
   const productLabel = product ? `${product.name} by Vedansh Software Services` : null;
 
   const whatsappMessage = [
-    "Hi, I would like to enquire about your software solutions.",
+    "Hi, I would like to inquire about your software solutions.",
     productLabel ? `I'm interested in ${productLabel}.` : null,
     cityParam ? `I'm based in ${cityParam}.` : null,
   ]
@@ -47,7 +47,7 @@ export default function ContactPage() {
             <span className="eyebrow">Contact Us</span>
             <h1>Let's Talk About Your Requirements</h1>
             <p className="text-muted" style={{ marginTop: "var(--space-4)" }}>
-              Reach out directly or fill in the enquiry form and our team will get back to you.
+              Reach out directly or fill in the inquiry form and our team will get back to you.
             </p>
 
             <div className="contact-channels">

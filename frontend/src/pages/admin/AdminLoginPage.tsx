@@ -42,7 +42,7 @@ export default function AdminLoginPage() {
         </div>
         <h1 style={{ fontSize: "var(--fs-2xl)" }}>Admin Sign In</h1>
         <p className="text-muted" style={{ marginTop: "var(--space-2)", marginBottom: "var(--space-6)" }}>
-          Sign in to manage enquiries and view the dashboard.
+          Sign in to manage inquiries and view the dashboard.
         </p>
 
         {error && (

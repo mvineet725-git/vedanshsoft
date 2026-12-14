@@ -30,7 +30,7 @@ export default function AdminEnquiryDetailPage() {
         setEnquiry(data);
         setFollowUpDraft(data.nextFollowUpDate ? data.nextFollowUpDate.slice(0, 10) : "");
       })
-      .catch(() => setError("Unable to load enquiry details."))
+      .catch(() => setError("Unable to load inquiry details."))
       .finally(() => setIsLoading(false));
   };
 
@@ -104,7 +104,7 @@ export default function AdminEnquiryDetailPage() {
   if (!enquiry) {
     return (
       <AdminLayout>
-        <div className="empty-state">Enquiry not found.</div>
+        <div className="empty-state">Inquiry not found.</div>
       </AdminLayout>
     );
   }
@@ -112,7 +112,7 @@ export default function AdminEnquiryDetailPage() {
   return (
     <AdminLayout>
       <Link to="/admin/enquiries" className="btn btn-ghost btn-sm" style={{ marginBottom: "var(--space-4)", paddingInline: 0 }}>
-        &larr; Back to Enquiries
+        &larr; Back to Inquiries
       </Link>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "var(--space-6)" }}>
@@ -129,7 +129,7 @@ export default function AdminEnquiryDetailPage() {
 
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <div className="card">
-          <h3 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Enquiry Details</h3>
+          <h3 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Inquiry Details</h3>
           <dl className="detail-list">
             <div><dt>Mobile</dt><dd>{enquiry.mobileNumber}</dd></div>
             <div><dt>Email</dt><dd>{enquiry.email ?? "-"}</dd></div>

@@ -81,7 +81,7 @@ export default function DashboardMockup({ tab, metrics, title }: DashboardMockup
           <ul className="dashboard-mockup-list">
             <li>
               <span className="dashboard-mockup-list-dot" />
-              <span>New enquiry received</span>
+              <span>New inquiry received</span>
             </li>
             <li>
               <span className="dashboard-mockup-list-dot" />

@@ -5,7 +5,7 @@ import "./ProductLogo.css";
 /**
  * Product marks for SocietySphere and EducationSphere. They share the company
  * logo's rounded-square shape so they read as one family, and each carries
- * its own colours and symbol: a sphere with an orbit (the "Sphere" in both
+ * its own colors and symbol: a sphere with an orbit (the "Sphere" in both
  * names) around a house (SocietySphere) or a graduation cap (EducationSphere).
  * Static copies for documents and favicons live in public/brand/.
  */

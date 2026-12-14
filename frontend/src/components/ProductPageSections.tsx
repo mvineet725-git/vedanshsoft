@@ -145,7 +145,7 @@ export function ProductEnquiry({ product, source, intro }: { product: ProductKey
               </li>
               <li>
                 <Icon name="mail" size={18} />
-                <a href={`mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(`${brand.name} enquiry`)}`}>{COMPANY_EMAIL}</a>
+                <a href={`mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(`${brand.name} inquiry`)}`}>{COMPANY_EMAIL}</a>
               </li>
             </ul>
             <Link to={brand.pricingEnquiryPath} className="btn btn-secondary btn-sm">

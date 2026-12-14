@@ -10,7 +10,7 @@ public class ProductBrandingTests
     [InlineData(ProductInterest.SocietyManagementSoftware, "SocietySphere", "SocietySphere (Society Management System)", true)]
     [InlineData(ProductInterest.EducationManagementSoftware, "EducationSphere", "EducationSphere (Education Management System)", true)]
     [InlineData(ProductInterest.CustomSoftwareDevelopment, "Custom Software Development", "Custom Software Development", false)]
-    [InlineData(ProductInterest.OtherEnquiry, "General Enquiry", "General Enquiry", false)]
+    [InlineData(ProductInterest.OtherEnquiry, "General Inquiry", "General Inquiry", false)]
     public void Maps_each_product_interest_to_its_customer_facing_name(
         ProductInterest product, string brandName, string displayName, bool isProduct)
     {

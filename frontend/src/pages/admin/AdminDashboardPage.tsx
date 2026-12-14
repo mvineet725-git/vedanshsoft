@@ -60,18 +60,18 @@ export default function AdminDashboardPage() {
       {summary && (
         <>
           <div className="grid grid-4" style={{ marginBottom: "var(--space-7)" }}>
-            <StatCard icon="inbox" tone="royal" label="Total Enquiries" value={summary.totalEnquiries} />
-            <StatCard icon="sparkles" tone="teal" label="New Enquiries" value={summary.newEnquiries} />
+            <StatCard icon="inbox" tone="royal" label="Total Inquiries" value={summary.totalEnquiries} />
+            <StatCard icon="sparkles" tone="teal" label="New Inquiries" value={summary.newEnquiries} />
             <StatCard
               icon="building"
               tone="royal"
-              label="SocietySphere Enquiries"
+              label="SocietySphere Inquiries"
               value={summary.enquiriesByProduct["SocietyManagementSoftware"] ?? 0}
             />
             <StatCard
               icon="graduation"
               tone="teal"
-              label="EducationSphere Enquiries"
+              label="EducationSphere Inquiries"
               value={summary.enquiriesByProduct["EducationManagementSoftware"] ?? 0}
             />
           </div>
@@ -94,14 +94,14 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="grid grid-3" style={{ marginBottom: "var(--space-7)", alignItems: "start" }}>
-            <DonutBreakdownChart title="Enquiries by Product" data={productChartData} />
-            <DonutBreakdownChart title="Enquiries by Status" data={statusChartData} />
-            <BarBreakdownChart title="Enquiries by Source" data={sourceChartData} />
+            <DonutBreakdownChart title="Inquiries by Product" data={productChartData} />
+            <DonutBreakdownChart title="Inquiries by Status" data={statusChartData} />
+            <BarBreakdownChart title="Inquiries by Source" data={sourceChartData} />
           </div>
 
           <div className="card">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-4)" }}>
-              <h3 style={{ fontSize: "var(--fs-lg)" }}>Recent Enquiries</h3>
+              <h3 style={{ fontSize: "var(--fs-lg)" }}>Recent Inquiries</h3>
               <Link to="/admin/enquiries" className="btn btn-ghost btn-sm">View All</Link>
             </div>
             <div className="data-table-wrap">
@@ -119,7 +119,7 @@ export default function AdminDashboardPage() {
                 <tbody>
                   {summary.recentEnquiries.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="empty-state">No enquiries yet.</td>
+                      <td colSpan={6} className="empty-state">No inquiries yet.</td>
                     </tr>
                   )}
                   {summary.recentEnquiries.map((enquiry) => (

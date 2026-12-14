@@ -50,7 +50,7 @@ export const GENERAL_FAQS: FaqEntry[] = [
     category: "Pricing and Customization",
     question: "Can the software be customized?",
     answer:
-      "We offer custom software development services in addition to our core products. Please share your requirements through the enquiry form and our team will discuss feasibility and scope with you.",
+      "We offer custom software development services in addition to our core products. Please share your requirements through the inquiry form and our team will discuss feasibility and scope with you.",
   },
   {
     category: "Pricing and Customization",
@@ -78,8 +78,8 @@ export const GENERAL_FAQS: FaqEntry[] = [
   },
   {
     category: "Privacy and Security",
-    question: "Who can access enquiries I submit?",
+    question: "Who can access inquiries I submit?",
     answer:
-      "Enquiries from this website reach us as a WhatsApp message or email that you send yourself; the website does not store them. Only authorized Vedansh Software Services personnel read and respond to them. See our Privacy Policy for full details on data handling.",
+      "Inquiries from this website reach us as a WhatsApp message or email that you send yourself; the website does not store them. Only authorized Vedansh Software Services personnel read and respond to them. See our Privacy Policy for full details on data handling.",
   },
 ];

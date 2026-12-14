@@ -6,7 +6,7 @@ import "./AdminLayout.css";
 
 const NAV_ITEMS = [
   { to: "/admin", label: "Dashboard", end: true },
-  { to: "/admin/enquiries", label: "Enquiries", end: false },
+  { to: "/admin/enquiries", label: "Inquiries", end: false },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

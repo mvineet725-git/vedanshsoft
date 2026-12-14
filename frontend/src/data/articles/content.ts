@@ -200,7 +200,7 @@ export const ARTICLES: Article[] = [
       {
         heading: "Decide what happens to a student's record after they leave",
         paragraphs: [
-          "Whether a student completes a course, discontinues, or moves to a different batch, having a clear, consistent way to mark that status (rather than just deleting the row) preserves useful history — for your own records and for any future enquiries from the student or their parents.",
+          "Whether a student completes a course, discontinues, or moves to a different batch, having a clear, consistent way to mark that status (rather than just deleting the row) preserves useful history — for your own records and for any future inquiries from the student or their parents.",
         ],
       },
     ],

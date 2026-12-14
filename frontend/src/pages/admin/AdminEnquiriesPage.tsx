@@ -38,7 +38,7 @@ export default function AdminEnquiriesPage() {
     api
       .get<PagedResult<EnquiryListItem>>(`/api/enquiries?${params.toString()}`, true)
       .then(setResult)
-      .catch(() => setError("Unable to load enquiries."))
+      .catch(() => setError("Unable to load inquiries."))
       .finally(() => setIsLoading(false));
   }, [search, product, status, source, city, page]);
 
@@ -61,7 +61,7 @@ export default function AdminEnquiriesPage() {
   return (
     <AdminLayout>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-6)" }}>
-        <h1 style={{ fontSize: "var(--fs-2xl)" }}>Enquiries</h1>
+        <h1 style={{ fontSize: "var(--fs-2xl)" }}>Inquiries</h1>
         <button className="btn btn-secondary btn-sm" onClick={onExport}>Export CSV</button>
       </div>
 
@@ -145,7 +145,7 @@ export default function AdminEnquiriesPage() {
                 <tr><td colSpan={9} className="empty-state"><span className="spinner spinner-dark" /></td></tr>
               )}
               {!isLoading && result?.items.length === 0 && (
-                <tr><td colSpan={9} className="empty-state">No enquiries match your filters.</td></tr>
+                <tr><td colSpan={9} className="empty-state">No inquiries match your filters.</td></tr>
               )}
               {!isLoading && result?.items.map((enquiry) => {
                 const isOverdue =

@@ -147,7 +147,7 @@ export default function HomePage() {
           <div className="grid grid-2">
             <ProductCard
               product="society"
-              audience="Housing societies, co-operative housing societies, apartment associations, and residential communities."
+              audience="Housing societies, cooperative housing societies, apartment associations, and residential communities."
               bullets={[
                 "Manage residents, flats, and owner records",
                 "Maintenance billing and payment tracking",
@@ -157,7 +157,7 @@ export default function HomePage() {
             />
             <ProductCard
               product="education"
-              audience="Coaching centres, tuition classes, schools, colleges, and training institutes."
+              audience="Coaching centers, tuition classes, schools, colleges, and training institutes."
               bullets={[
                 "Manage students, admissions, and fees",
                 "Attendance, batches, and academic administration",

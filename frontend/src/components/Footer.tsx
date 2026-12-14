@@ -29,7 +29,7 @@ export default function Footer() {
             <li><Link to={SOCIETY.path}>{SOCIETY.name} — Society Management</Link></li>
             <li><Link to={EDUCATION.path}>{EDUCATION.name} — Education Management</Link></li>
             <li><Link to="/solutions">Compare Both Products</Link></li>
-            <li><Link to="/solutions/cooperative-housing-society-software">Co-operative Society Software</Link></li>
+            <li><Link to="/solutions/cooperative-housing-society-software">Cooperative Society Software</Link></li>
             <li><Link to="/solutions/school-management-software">School Management Software</Link></li>
             <li><Link to="/solutions/coaching-institute-management-software">Coaching Institute Software</Link></li>
           </ul>

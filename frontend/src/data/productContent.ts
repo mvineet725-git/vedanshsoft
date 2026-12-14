@@ -21,7 +21,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
   society: {
     organizations: [
       "Housing Societies",
-      "Co-operative Housing Societies",
+      "Cooperative Housing Societies",
       "Apartment Associations",
       "Residential Communities",
     ],
@@ -63,7 +63,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       {
         question: "Who is SocietySphere for?",
         answer:
-          "Housing societies, co-operative housing societies, apartment associations, and residential communities — and the people who run them: secretaries, presidents, treasurers and cashiers, society administrators, and residents and flat owners.",
+          "Housing societies, cooperative housing societies, apartment associations, and residential communities — and the people who run them: secretaries, presidents, treasurers and cashiers, society administrators, and residents and flat owners.",
       },
       {
         question: "Can we try SocietySphere before requesting a demo?",
@@ -89,12 +89,12 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
   },
   education: {
     organizations: [
-      "Coaching Centres",
+      "Coaching Centers",
       "Tuition Classes",
       "Schools",
       "Colleges",
       "Training Institutes",
-      "Educational Organisations",
+      "Educational Organizations",
     ],
     people: ["Teachers", "Administrators", "Students", "Parents"],
     benefits: [
@@ -128,7 +128,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       {
         question: "Who is EducationSphere for?",
         answer:
-          "Coaching centres, tuition classes, schools, colleges, training institutes, and other educational organisations — and the teachers, administrators, students, and parents they work with.",
+          "Coaching centers, tuition classes, schools, colleges, training institutes, and other educational organizations — and the teachers, administrators, students, and parents they work with.",
       },
       {
         question: "Can we try EducationSphere before requesting a demo?",

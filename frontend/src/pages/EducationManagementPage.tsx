@@ -39,7 +39,7 @@ export default function EducationManagementPage() {
         product="education"
         intro={
           <>
-            EducationSphere is education management software for coaching centres, tuition classes, schools,
+            EducationSphere is education management software for coaching centers, tuition classes, schools,
             colleges, and training institutes: students, admissions, fees, attendance, classes and batches,
             teachers, examinations, and academic administration in one place.
           </>

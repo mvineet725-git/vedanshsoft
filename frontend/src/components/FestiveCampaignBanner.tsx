@@ -6,7 +6,7 @@ import "./FestiveCampaignBanner.css";
 import { EDUCATION, SOCIETY } from "../lib/products";
 
 function festiveEnquiryLink(product: "society" | "education") {
-  const note = `Enquiry via ${FESTIVE_CAMPAIGN.name} festive campaign.`;
+  const note = `Inquiry via ${FESTIVE_CAMPAIGN.name} festive campaign.`;
   return `/contact?product=${product}&note=${encodeURIComponent(note)}&campaign=${encodeURIComponent(FESTIVE_CAMPAIGN.name)}`;
 }
 

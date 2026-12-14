@@ -21,7 +21,7 @@ export const TRUST_TOPICS: TrustTopic[] = [
     icon: "layers",
     question: "How are customization requests evaluated?",
     answer:
-      "If your organization needs functionality beyond SocietySphere or EducationSphere, share your requirements through the enquiry form and select \"Custom Software Development.\" Our team will review feasibility, scope, and timeline with you directly before any commitment is made.",
+      "If your organization needs functionality beyond SocietySphere or EducationSphere, share your requirements through the inquiry form and select \"Custom Software Development.\" Our team will review feasibility, scope, and timeline with you directly before any commitment is made.",
   },
   {
     icon: "wallet",
@@ -33,7 +33,7 @@ export const TRUST_TOPICS: TrustTopic[] = [
     icon: "shield",
     question: "How is my organization's data handled?",
     answer:
-      "The enquiry form does not store your details on our website: it prepares a WhatsApp message (or email) that you send to us yourself, and only authorized Vedansh Software Services personnel read it. See our Privacy Policy for full details on what is collected, why, and how you can request correction or deletion. Specific data-handling arrangements for implemented customer deployments are discussed and agreed during onboarding.",
+      "The inquiry form does not store your details on our website: it prepares a WhatsApp message (or email) that you send to us yourself, and only authorized Vedansh Software Services personnel read it. See our Privacy Policy for full details on what is collected, why, and how you can request correction or deletion. Specific data-handling arrangements for implemented customer deployments are discussed and agreed during onboarding.",
   },
   {
     icon: "phone",
