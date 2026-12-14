@@ -35,9 +35,6 @@ export default function ProblemsWeSolve() {
               <Icon name="clock" size={18} />
               <span>{p.problem}</span>
             </div>
-            <div className="problem-card-arrow">
-              <Icon name="arrow-right" size={16} />
-            </div>
             <div className="problem-card-solution">
               <Icon name="check" size={18} />
               <span>{p.howWeHelp}</span>

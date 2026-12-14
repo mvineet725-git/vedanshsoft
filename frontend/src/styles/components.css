@@ -20,13 +20,13 @@
 }
 
 .btn-primary {
-  background: var(--color-teal-500);
+  background: var(--color-teal-700);
   color: #fff;
   box-shadow: var(--shadow-sm);
 }
 
 .btn-primary:hover {
-  background: var(--color-teal-600);
+  background: var(--color-teal-800);
   box-shadow: var(--shadow-md);
 }
 

@@ -44,19 +44,6 @@ export default function InteractiveHeroDemo() {
 
         <div className="hero-demo-metrics">
           <IllustrativeBadge text="Interactive Demo — Sample Data" />
-          <div className="hero-demo-metric-grid">
-            {metrics.map((m) => (
-              <div className="hero-demo-metric" key={m.label}>
-                <span className="hero-demo-metric-value">{m.value}</span>
-                <span className="hero-demo-metric-label">{m.label}</span>
-                {m.progress !== undefined && (
-                  <div className="hero-demo-progress">
-                    <div className="hero-demo-progress-fill" style={{ width: `${m.progress}%` }} />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
           <Link
             to={tab === "society" ? "/demo/society" : "/demo/education"}
             className="btn btn-ghost btn-sm hero-demo-cta"

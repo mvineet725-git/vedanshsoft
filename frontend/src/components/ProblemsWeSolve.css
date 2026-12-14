@@ -72,13 +72,10 @@
   margin-top: 2px;
 }
 
-.problem-card-arrow {
-  color: var(--color-text-subtle);
-  padding-left: var(--space-1);
-}
-
 .problem-card-solution {
   color: var(--color-text);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-border);
 }
 
 .problem-card-solution svg {

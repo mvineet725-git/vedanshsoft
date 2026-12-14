@@ -6,6 +6,8 @@
   --color-royal-600: #1e4fa3;
   --color-royal-500: #2563c7;
   --color-royal-400: #3f7fe0;
+  --color-teal-800: #0b6e5e;
+  --color-teal-700: #0d8471; /* solid fill behind white text (4.6:1) */
   --color-teal-600: #0e8a76;
   --color-teal-500: #12a58d;
   --color-teal-400: #2cc3a9;
@@ -31,13 +33,13 @@
   --color-border: #dde5f0;
   --color-text: #1b2430;
   --color-text-muted: #51607a;
-  --color-text-subtle: #7a879c;
+  --color-text-subtle: #627086;
   --color-white: #ffffff;
 
   /* Semantic */
-  --color-success: #178a4c;
+  --color-success: #13763f;
   --color-success-bg: #e6f6ec;
-  --color-warning: #b5790a;
+  --color-warning: #94600a;
   --color-warning-bg: #fdf1dc;
   --color-danger: #c62c3a;
   --color-danger-bg: #fbe9eb;
