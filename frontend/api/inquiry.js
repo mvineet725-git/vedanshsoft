@@ -1,0 +1,246 @@
+// @ts-check
+/**
+ * POST /api/inquiry (Vercel Function)
+ *
+ * Emails a copy of every website inquiry to the business inbox, so an inquiry reaches us
+ * even when the visitor fills in the form but never presses Send in WhatsApp. The browser
+ * still opens WhatsApp exactly as before; this runs alongside it and never blocks it.
+ *
+ * Settings (Vercel > Project > Settings > Environment Variables, then redeploy):
+ *   GMAIL_APP_PASSWORD  Required. A Google "App password" for GMAIL_USER, never the account password.
+ *   GMAIL_USER          Optional. The Gmail account that sends the copy. Default: vedanshsoft@gmail.com
+ *   INQUIRY_NOTIFY_TO   Optional. Where the copies go. Default: GMAIL_USER
+ *   SMTP_HOST/SMTP_PORT Optional. Default smtp.gmail.com:465. Only for testing against another server.
+ * Without GMAIL_APP_PASSWORD the function answers 503 and sends nothing.
+ *
+ * Only the business inbox is ever emailed, never an address the visitor typed in, so this
+ * endpoint cannot be used to send email to anyone else. Visitor details are never logged.
+ */
+import { createTransport } from "nodemailer";
+import { z } from "zod";
+
+// Display names, matching src/lib/products.ts and src/types/enquiry.ts. The product names
+// are final (see PRODUCT_BRANDING_GUIDELINES.md); the numbers are the stored enum values.
+const PRODUCTS = [
+  { name: "SocietySphere", category: "Society Management System", demo: true },
+  { name: "EducationSphere", category: "Education Management System", demo: true },
+  { name: "Custom Software Development", category: "", demo: false },
+  { name: "Other Inquiry", category: "", demo: false },
+];
+const CONTACT_METHODS = ["Phone Call", "Email", "WhatsApp"];
+const SOURCES = ["Website", "Contact Page", "SocietySphere Page", "EducationSphere Page", "Home Page", "Other"];
+
+const MAX_BODY_CHARS = 16_000;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX = 5;
+
+// Same rules as the form (src/lib/validation.ts).
+const INDIAN_MOBILE = /^(\+?91[-\s]?)?[6-9]\d{9}$/;
+const INTERNATIONAL_MOBILE = /^\+[1-9]\d{7,14}$/;
+const EMAIL = /^[^\s@<>()[\]",;:\\]+@[^\s@<>()[\]",;:\\]+\.[^\s@<>()[\]",;:\\]+$/;
+
+/** One line of visitor text: control characters and line breaks become single spaces. */
+function oneLine(/** @type {string | undefined} */ value) {
+  // oxlint-disable-next-line no-control-regex -- removing control characters is the point
+  return (value ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** Free text: keeps line breaks, drops other control characters and runs of blank lines. */
+function multiLine(/** @type {string | undefined} */ value) {
+  return (value ?? "")
+    .replace(/\r\n?/g, "\n")
+    // oxlint-disable-next-line no-control-regex -- removing control characters is the point
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+const optionalLine = (/** @type {number} */ max) => z.string().max(max).optional().transform(oneLine);
+
+const inquirySchema = z.object({
+  productInterestedIn: z.number().int().min(0).max(PRODUCTS.length - 1),
+  organizationName: optionalLine(150),
+  organizationType: optionalLine(80),
+  city: optionalLine(100),
+  fullName: z.string().max(120).transform(oneLine).refine((v) => v.length >= 2, "fullName"),
+  mobileNumber: z
+    .string()
+    .max(20)
+    .transform(oneLine)
+    .refine((v) => INDIAN_MOBILE.test(v) || INTERNATIONAL_MOBILE.test(v), "mobileNumber"),
+  email: optionalLine(254).refine((v) => v === "" || EMAIL.test(v), "email"),
+  preferredContactMethod: z.number().int().min(0).max(CONTACT_METHODS.length - 1).nullable().optional(),
+  message: z.string().max(2000).optional().transform(multiLine),
+  consentAccepted: z.literal(true),
+  source: z.number().int().min(0).max(SOURCES.length - 1).optional(),
+  campaign: optionalLine(200),
+});
+
+/** @typedef {z.infer<typeof inquirySchema>} Inquiry */
+
+/** @type {Map<string, number[]>} */
+const recentByIp = new Map();
+
+/**
+ * Best-effort limit of RATE_MAX inquiries per IP per window. It only counts within one
+ * function instance, so it slows down floods without being a hard guarantee.
+ */
+function isRateLimited(/** @type {string} */ ip, /** @type {number} */ now) {
+  const recent = (recentByIp.get(ip) ?? []).filter((time) => now - time < RATE_WINDOW_MS);
+  const limited = recent.length >= RATE_MAX;
+  if (!limited) recent.push(now);
+  if (recentByIp.size > 5_000) recentByIp.clear();
+  recentByIp.set(ip, recent);
+  return limited;
+}
+
+function json(/** @type {number} */ status, /** @type {Record<string, unknown>} */ body, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extraHeaders },
+  });
+}
+
+/** Browsers send Origin on every POST; it must be this same site. */
+function isSameOrigin(/** @type {Request} */ request) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+function clientIp(/** @type {Request} */ request) {
+  return (
+    request.headers.get("x-real-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "unknown"
+  );
+}
+
+/** Digits for wa.me and tel: links; a bare 10-digit Indian number gets the 91 country code. */
+function internationalDigits(/** @type {string} */ mobile) {
+  const digits = mobile.replace(/\D/g, "");
+  return /^[6-9]\d{9}$/.test(digits) ? `91${digits}` : digits;
+}
+
+/** @param {Inquiry} inquiry */
+function composeEmail(inquiry, receivedAt = new Date()) {
+  const product = PRODUCTS[inquiry.productInterestedIn];
+  const subject = `[Website] ${product.demo ? `${product.name} demo inquiry` : "Inquiry"} from ${inquiry.fullName}`;
+  const field = (/** @type {string} */ label, /** @type {string | undefined} */ value) =>
+    value ? `${label}: ${value}` : null;
+  const contact =
+    inquiry.preferredContactMethod === null || inquiry.preferredContactMethod === undefined
+      ? ""
+      : CONTACT_METHODS[inquiry.preferredContactMethod];
+  const digits = internationalDigits(inquiry.mobileNumber);
+  const when = new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  }).format(receivedAt);
+  const sourceLabel = SOURCES[inquiry.source ?? 0];
+
+  const text = [
+    `New inquiry from www.vedanshsoft.com (${product.demo ? `${product.name} demo request` : product.name})`,
+    "",
+    field("Product", product.name),
+    field("Category", product.category),
+    field("Organization", inquiry.organizationName),
+    field("Type", inquiry.organizationType),
+    field("City", inquiry.city),
+    field("Name", inquiry.fullName),
+    field("Mobile", inquiry.mobileNumber),
+    field("Email", inquiry.email),
+    field("Preferred contact", contact),
+    inquiry.message ? `Requirements:\n${inquiry.message}` : null,
+    field("Campaign", inquiry.campaign),
+    "",
+    "Reply quickly:",
+    `  WhatsApp: https://wa.me/${digits}`,
+    `  Call: tel:+${digits}`,
+    inquiry.email ? `  Email: reply to this email (it goes to ${inquiry.email})` : null,
+    "",
+    `Received ${when} IST from the ${sourceLabel} form. The visitor was also shown a pre-filled WhatsApp`,
+    "message; if they pressed Send, the same inquiry is in WhatsApp too.",
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
+
+  return { subject, text };
+}
+
+/** @param {Request} request */
+export async function POST(request) {
+  if (!isSameOrigin(request)) return json(403, { ok: false, error: "forbidden" });
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+    return json(415, { ok: false, error: "unsupported_media_type" });
+  }
+
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_CHARS) {
+    return json(413, { ok: false, error: "too_large" });
+  }
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_CHARS) return json(413, { ok: false, error: "too_large" });
+  if (isRateLimited(clientIp(request), Date.now())) {
+    return json(429, { ok: false, error: "too_many_requests" }, { "Retry-After": "600" });
+  }
+
+  /** @type {unknown} */
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json(400, { ok: false, error: "invalid_json" });
+  }
+
+  // Honeypot: people never see this field; bots that fill it get a quiet "ok" and nothing is sent.
+  if (body && typeof body === "object" && "websiteUrl" in body && body.websiteUrl) {
+    return json(200, { ok: true });
+  }
+
+  const parsed = inquirySchema.safeParse(body);
+  if (!parsed.success) {
+    const fields = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0] ?? "body")))];
+    return json(400, { ok: false, error: "invalid", fields });
+  }
+
+  const password = (process.env.GMAIL_APP_PASSWORD ?? "").replace(/\s+/g, "");
+  if (!password) return json(503, { ok: false, error: "not_configured" });
+  const user = process.env.GMAIL_USER || "vedanshsoft@gmail.com";
+  const port = Number(process.env.SMTP_PORT || 465);
+
+  const { subject, text } = composeEmail(parsed.data);
+  try {
+    const transport = createTransport({
+      host: process.env.SMTP_HOST || "smtp.gmail.com",
+      port,
+      secure: port === 465,
+      auth: { user, pass: password },
+      connectionTimeout: 5_000,
+      greetingTimeout: 5_000,
+      socketTimeout: 8_000,
+    });
+    await transport.sendMail({
+      from: { name: "Vedansh Software Services Website", address: user },
+      to: process.env.INQUIRY_NOTIFY_TO || user,
+      replyTo: parsed.data.email || undefined,
+      subject,
+      text,
+    });
+  } catch (error) {
+    // Log only the failure reason: never the visitor's details.
+    console.error("Inquiry email could not be sent:", error instanceof Error ? error.message : String(error));
+    return json(502, { ok: false, error: "send_failed" });
+  }
+
+  return json(200, { ok: true });
+}
+
+export function GET() {
+  return json(405, { ok: false, error: "method_not_allowed" }, { Allow: "POST" });
+}

@@ -65,6 +65,8 @@ Visitor → product page → "Request a SocietySphere/EducationSphere Demo"
 
 Drop-off 3 is the most significant business gap found in this audit. The form collects everything needed and then depends on a second action in a different app. A desktop visitor without WhatsApp Web set up is the most likely case. Options to fix it are compared in the [Roadmap, R-03](VEDANSH_FUTURE_DEVELOPMENT_ROADMAP.md).
 
+> **Update 14 Dec 2026:** option A is built. Every submission is now also emailed to the business inbox through `/api/inquiry`, and the confirmation screen says "All done" once the copy is confirmed. It switches on when the owner sets `GMAIL_APP_PASSWORD`.
+
 ### 4.3 Lead management capabilities (built in the backend, not live)
 
 | Capability | Status in code |

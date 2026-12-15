@@ -108,8 +108,8 @@ Configure the host to redirect all paths to `index.html` (standard SPA
 fallback) so client-side routing (`/societysphere`, `/admin`,
 etc.) works on direct URL access and refresh.
 
-Two more things the host must do (both already set up for Vercel in
-`frontend/vercel.json` and `frontend/vite.config.ts`):
+Three more things the host must do (all already set up for Vercel in
+`frontend/vercel.json`, `frontend/vite.config.ts` and `frontend/api/`):
 
 - **Permanent redirects** from the old product URLs:
   `/solutions/society-management` → `/societysphere` and
@@ -119,6 +119,11 @@ Two more things the host must do (both already set up for Vercel in
   `/societysphere` and `/educationsphere`. The build writes these copies of
   `index.html` with each product's title, description and preview image, so
   links shared on WhatsApp and social media show the right product.
+- **Run the `/api/inquiry` Vercel Function** (`frontend/api/inquiry.js`). It
+  emails a copy of each inquiry to the business inbox and needs
+  `GMAIL_APP_PASSWORD` (see `PRODUCTION_ENVIRONMENT_VARIABLES.md`). Vercel
+  deploys it automatically from the `api/` folder; another host needs an
+  equivalent endpoint, or the form simply keeps its WhatsApp and email path.
 
 ## 5. Production Environment Variables Checklist
 

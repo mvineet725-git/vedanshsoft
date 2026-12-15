@@ -126,9 +126,9 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 | Topic | Current state | Gap |
 |---|---|---|
-| Data collected (live) | None stored by the site; the visitor chooses to send their details to WhatsApp or email | The Privacy Policy correctly says third-party terms (WhatsApp, email provider) apply |
+| Data collected (live) | None stored by the site; the visitor chooses to send their details to WhatsApp or email. **Update 14 Dec 2026:** the form now also emails a copy to the business Gmail inbox through `/api/inquiry` (no database), once `GMAIL_APP_PASSWORD` is set | The Privacy Policy (section 4) now describes the emailed copy; third-party terms (WhatsApp, email provider) still apply |
 | Consent | A required consent checkbox, enforced in the browser and in the backend DTO | — |
-| Cookies and analytics | None today, and the policy says so | **Adding analytics will require updating the policy** (and a consent banner if a cookie-based tool such as GA4 is chosen) |
+| Cookies and analytics | None at assessment time. **Update 14 Dec 2026:** Vercel Web Analytics (no cookies) is wired in behind the `VITE_ENABLE_ANALYTICS` flag, and the policy (section 1) describes it | A consent banner is needed only if a cookie-based tool such as GA4 is ever chosen |
 | Retention and deletion | The policy keeps inquiry data only as long as it is needed and deletes it when no longer needed or when consent is withdrawn (section 5); it lists the rights to correction and erasure (section 7) and names a Grievance Officer (section 9). The backend has no delete endpoint | No fixed retention period is stated; consider one (e.g. 24 months for unconverted leads). When the backend stores inquiries, add a way to delete one on request. Have the policy reviewed by a qualified person for the DPDP Act, 2023, which it already cites |
 | Personal data in analytics | Banned by an explicit rule in `analytics.ts` | Keep this rule when wiring a provider |
 

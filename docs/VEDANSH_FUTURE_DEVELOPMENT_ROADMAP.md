@@ -3,7 +3,7 @@
 **Assessment date:** 14 December 2026 · **Code version assessed:** commit `fdb35eb`
 **Part of:** [Master Technical Assessment](VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) · Covers prompt phases 15 and 16.
 
-> **Status: proposal only.** Nothing in this roadmap has been implemented. Implementation starts only after the owner reviews and explicitly approves it, item by item or as a batch.
+> **Status (14 Dec 2026):** the owner approved **R-02** (analytics) and **R-03 option A** (emailed inquiry copy). Both are built and deployed, together with the Privacy Policy part of **R-20**. Both stay switched off until the owner finishes the setup in [Production Readiness §4](VEDANSH_PRODUCTION_READINESS_REPORT.md#4-manual-actions-required-from-the-owner). Every other item is still a proposal and starts only after explicit approval.
 
 **Priorities:**
 * **P0:** critical; act now.
@@ -20,8 +20,8 @@
 | ID | Pri | Category | Item | Effort | Risk | Depends on |
 |---|---|---|---|---|---|---|
 | R-01 | **P0** | Business/Infra | Confirm the Vercel plan allows commercial use (**Owner**) | S | Low | — |
-| R-02 | P1 | Business/SEO | Connect privacy-friendly analytics to the 13 existing events | S–M | Low | R-20 (policy text) |
-| R-03 | P1 | Business/Technical | Capture every inquiry independently of WhatsApp | M | Medium | Owner decision on option |
+| R-02 | P1 | Business/SEO | Connect privacy-friendly analytics to the 13 existing events (**built; awaiting owner setup**) | S–M | Low | R-20 (policy text) |
+| R-03 | P1 | Business/Technical | Capture every inquiry independently of WhatsApp (**option A built; awaiting owner setup**) | M | Medium | Owner decision on option |
 | R-04 | P1 | Security | Upgrade React Router to ≥ 7.18.5 | S | Low | — |
 | R-05 | P1 | SEO | Submit the sitemap and request indexing in Search Console (**Owner**) | S | Low | — |
 | R-06 | P1 | SEO/Performance | Pre-render page-specific HTML heads for every sitemap route | M | Low | — |

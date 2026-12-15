@@ -1,11 +1,13 @@
+import { inject, track as vercelTrack } from "@vercel/analytics";
+
 /**
- * Privacy-conscious, provider-agnostic event tracking.
+ * Privacy-conscious event tracking.
  *
- * No analytics provider is wired up yet — see docs/ANALYTICS.md for setup
- * instructions once one is chosen (e.g. Google Analytics 4, Plausible).
- * Until then, `track()` only logs to the browser console in development,
- * so you can verify events fire at the right moments without sending
- * anything anywhere.
+ * Production uses Vercel Web Analytics (no cookies), switched on by
+ * VITE_ENABLE_ANALYTICS=true at build time once Web Analytics is enabled for
+ * the Vercel project; see docs/ANALYTICS.md. Without that flag nothing is
+ * sent anywhere and `track()` only logs to the browser console in development,
+ * so you can check events fire at the right moments.
  *
  * HARD RULE: never pass names, phone numbers, email addresses, enquiry
  * messages, or any other personal data as event properties. Every call
@@ -53,6 +55,19 @@ let activeSink: AnalyticsSink = noopSink;
 /** Allows a real provider integration to be plugged in from one place later. */
 export function setAnalyticsSink(sink: AnalyticsSink) {
   activeSink = sink;
+}
+
+/**
+ * Starts Vercel Web Analytics (page views, plus the events above as custom
+ * events) when the build has VITE_ENABLE_ANALYTICS=true. Called once at startup.
+ */
+export function startAnalytics() {
+  if (import.meta.env.VITE_ENABLE_ANALYTICS !== "true") return;
+  inject({
+    // The admin area is internal: keep it out of the visitor statistics.
+    beforeSend: (event) => (new URL(event.url).pathname.startsWith("/admin") ? null : event),
+  });
+  setAnalyticsSink((event, properties) => vercelTrack(event, properties));
 }
 
 export function track(event: AnalyticsEvent, properties?: AnalyticsProperties) {

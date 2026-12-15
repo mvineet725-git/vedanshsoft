@@ -77,6 +77,7 @@ www.vedanshsoft.com ── index.html + 1 JS bundle + 1 CSS file + lazy chunks
 ```
 
 * No request is made to any server of ours when an inquiry is sent. The inquiry exists only if the visitor presses **Send** in WhatsApp or in their email app (see [Functional Audit §4](VEDANSH_FUNCTIONAL_AUDIT.md#4-inquiry-journey-and-lead-capture)).
+* **Update 14 Dec 2026 (R-03):** the form now also sends the inquiry to `POST /api/inquiry`, a Vercel Function in the same project (`frontend/api/inquiry.js`). It validates the details and emails a copy to the business Gmail inbox only; WhatsApp still opens without waiting for it. It is inactive until `GMAIL_APP_PASSWORD` is set, and there is still no database.
 * Campaign tags (`utm_source`, `utm_medium`, `utm_campaign`) are copied from the URL into the WhatsApp message text.
 * The only third-party request on page load is the **Google Fonts** stylesheet and font files (`fonts.googleapis.com`, `fonts.gstatic.com`).
 

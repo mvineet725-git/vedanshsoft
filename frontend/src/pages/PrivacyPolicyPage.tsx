@@ -47,10 +47,13 @@ export default function PrivacyPolicyPage() {
               interest, preferred contact method, and any message you include.
             </p>
             <p>
-              When you simply browse the website, we do not ask for any personal information. The website does
-              not use cookies or analytics tracking. Like any website, the services that deliver it receive
-              basic technical information, such as your IP address and browser type, in order to send you the
-              pages and fonts (see section 4).
+              When you simply browse the website, we do not ask for any personal information, and the website
+              does not use cookies. To understand how the website is used, we use Vercel Web Analytics, which
+              also does not use cookies: it counts page views and clicks on buttons such as &ldquo;Request a
+              Demo&rdquo;, along with general information such as the referring website, country, device type,
+              and browser. It does not record what you type into the inquiry form. Like any website, the
+              services that deliver it receive basic technical information, such as your IP address and browser
+              type, in order to send you the pages and fonts (see section 4).
             </p>
 
             <h2>2. Why We Collect It</h2>
@@ -71,16 +74,24 @@ export default function PrivacyPolicyPage() {
             <h2>4. Who May Access It</h2>
             <p>
               Inquiry information is accessible only to authorized personnel of {COMPANY_NAME} who need it to
-              respond to inquiries and manage customer relationships. The inquiry form does not store your
-              details on this website; it prepares a WhatsApp message or email that you send to us yourself, so
-              the privacy terms of WhatsApp or your email provider also apply to that message.
+              respond to inquiries and manage customer relationships. When you submit the inquiry form, the
+              details you entered are emailed to our business email inbox so that we can respond to you. The form
+              also prepares a WhatsApp message (or an email) that you can send to us yourself; the privacy terms
+              of WhatsApp or your email provider also apply to that message. The website itself does not keep a
+              database of inquiries.
             </p>
             <p>The website and your inquiry rely on these third-party services:</p>
             <ul>
-              <li>Vercel, which hosts this website;</li>
+              <li>
+                Vercel, which hosts this website, emails your inquiry form details to our inbox, and provides our
+                cookie-free website statistics (Vercel Web Analytics);
+              </li>
               <li>Google Fonts, which supplies the website&rsquo;s typeface;</li>
               <li>WhatsApp (Meta), if you send your inquiry by WhatsApp;</li>
-              <li>Gmail (Google), which receives inquiries sent to our email address.</li>
+              <li>
+                Gmail (Google), our business email service, which receives the details you submit through the
+                inquiry form and any email you send us.
+              </li>
             </ul>
 
             <h2>5. How Long We Retain It</h2>

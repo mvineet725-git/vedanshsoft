@@ -30,7 +30,7 @@ No DNS, hosting, environment variable or production setting was changed during t
 |---|---|---|---|---|
 | Vercel outage | Low | Site down | Vercel's own redundancy | Add a free uptime monitor with email/SMS alert (R-10) |
 | A bad deploy breaks the site or the form | Medium (no frontend tests; CI does not gate deploys) | **Leads lost until noticed** | Manual checks | E2E smoke test in CI (R-12); gate deploys on CI (R-13); Vercel instant rollback |
-| Visitor never presses Send in WhatsApp | **High** (structural) | Lead lost, invisible | Confirmation screen offers WhatsApp, email and phone | Capture inquiries independently (R-03) |
+| Visitor never presses Send in WhatsApp | **High** (structural) | Lead lost, invisible | Confirmation screen offers WhatsApp, email and phone. **Update 14 Dec 2026:** every submission is also emailed to the inbox (R-03), active once `GMAIL_APP_PASSWORD` is set | Finish the R-03 setup (§4, item 8) |
 | WhatsApp number lost, banned or changed | Low | All inquiry contact cut | Email and phone fallbacks shown | Use **WhatsApp Business** on the number; keep chat backups on; keep the number in one constant (`constants.ts`) so a change is one edit |
 | Gmail account locked | Low | Email channel down | — | 2-step verification and recovery options on `vedanshsoft@gmail.com` |
 | Source code loss | Very low | Rebuild impossible | Git on GitHub, plus a local clone | Keep 2-factor auth on the GitHub account (`mvineet725-git`) |
@@ -66,6 +66,12 @@ Database migrations run automatically at startup (`db.Database.Migrate()`). That
 5. **Domain auto-renew** at the registrar; **2-factor authentication** on Vercel, GitHub and Gmail.
 6. **WhatsApp Business** on +91 91724 76575, with chat backup enabled.
 7. **Confirm the product features** listed on both product pages (R-09).
+8. **Switch on the emailed inquiry copy and analytics (R-02, R-03):**
+   1. In the Google account `vedanshsoft@gmail.com`: turn on 2-Step Verification, then create an **App password** (Security → App passwords).
+   2. In Vercel → Project → Settings → Environment Variables (Production): add `GMAIL_APP_PASSWORD` with that app password, marked **Sensitive**. Do not paste it anywhere else.
+   3. In Vercel → Project → **Analytics**: enable Web Analytics. Then add the environment variable `VITE_ENABLE_ANALYTICS` = `true` (Production).
+   4. **Redeploy** the latest production deployment so both settings take effect.
+   5. Send one test inquiry from the live site and check that the email arrives in the **Inbox** (not only in Sent), and that page views appear in the Analytics tab.
 
 ## 5. Verdict
 

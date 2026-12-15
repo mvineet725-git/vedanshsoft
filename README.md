@@ -154,8 +154,11 @@ Once logged in at `/admin/login`, authorized staff can:
   (`data/demoData.ts`). Not connected to the real database or admin system.
 - **Multi-step inquiry form** (`components/MultiStepEnquiryForm.tsx`) — a
   4-step flow (Solution → Organization → Contact → Review) with a review
-  screen and contact-method buttons on the confirmation screen. Posts to the
-  same unchanged `/api/enquiries` endpoint as before.
+  screen and contact-method buttons on the confirmation screen. On submit it
+  opens WhatsApp with the inquiry typed in and emails a copy to our inbox
+  through the `/api/inquiry` Vercel Function (`frontend/api/inquiry.js`,
+  configured by `GMAIL_APP_PASSWORD`). It does not use the backend's
+  `/api/enquiries` endpoint while the backend is not hosted.
 - **Searchable FAQ** (`components/SearchableFaq.tsx`) — keyword search plus
   category filters over `data/faqs.ts`.
 - **Centralized illustrative-data config** (`data/siteContent.ts`,

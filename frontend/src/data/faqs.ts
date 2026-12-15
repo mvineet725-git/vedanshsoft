@@ -80,6 +80,6 @@ export const GENERAL_FAQS: FaqEntry[] = [
     category: "Privacy and Security",
     question: "Who can access inquiries I submit?",
     answer:
-      "Inquiries from this website reach us as a WhatsApp message or email that you send yourself; the website does not store them. Only authorized Vedansh Software Services personnel read and respond to them. See our Privacy Policy for full details on data handling.",
+      "When you submit the inquiry form, your details are emailed to our business inbox, and the form also prepares a WhatsApp message (or email) that you can send us yourself. The website itself does not keep a database of inquiries. Only authorized Vedansh Software Services personnel read and respond to them. See our Privacy Policy for full details on data handling.",
   },
 ];

@@ -39,6 +39,18 @@ history/process-list exposure.
 |---|---|---|---|
 | `VITE_API_BASE_URL` | The backend API's base URL. **Baked into the static bundle at build time** — there is no runtime config step for the frontend, so this must be set correctly before running `npm run build` for production. | Yes (defaults to `http://localhost:5280`, which must never ship to production) | Vercel project environment variables (Production environment), or a `.env.production.local` file at build time if building elsewhere |
 | `VITE_ENABLE_ADMIN` | Set to `true` to register the `/admin` inquiry dashboard routes. Off by default, so `/admin/*` shows the 404 page while no backend API is hosted. Baked in at build time. | No — set it only once the API is live | Vercel project environment variables, or `.env.local` for local work |
+| `VITE_ENABLE_ANALYTICS` | Set to `true` to turn on Vercel Web Analytics (page views plus the custom events listed in `docs/ANALYTICS.md`). Enable Web Analytics for the Vercel project **first**, otherwise the script request fails. Baked in at build time, so redeploy after changing it. | No — set it once Web Analytics is enabled | Vercel project environment variables (Production) |
+
+## Vercel Function: inquiry email copy (`frontend/api/inquiry.js`)
+
+Server-side only: these are read by the function at request time and never reach the browser. Redeploy after changing them.
+
+| Variable | Purpose | Mandatory? | Where to configure |
+|---|---|---|---|
+| `GMAIL_APP_PASSWORD` | A Google **App Password** for the sending Gmail account (needs 2-Step Verification on that account; never the account's login password). Without it the function answers `503 not_configured` and sends nothing, and the inquiry form still opens WhatsApp as before. | Yes, to receive emailed inquiry copies | Vercel project environment variables (Production), marked **Sensitive**. Never commit it, paste it in chat, or share it |
+| `GMAIL_USER` | The Gmail account that sends the copies. | No (defaults to `vedanshsoft@gmail.com`) | Vercel project environment variables, if overriding |
+| `INQUIRY_NOTIFY_TO` | The inbox that receives the copies. | No (defaults to `GMAIL_USER`) | Vercel project environment variables, if overriding |
+| `SMTP_HOST` / `SMTP_PORT` | Mail server override, for testing against another server only. | No (defaults to `smtp.gmail.com` / `465`) | Leave unset in production |
 
 ## Deployment-platform-specific notes
 
@@ -56,7 +68,8 @@ history/process-list exposure.
 ## What must never appear in a committed file
 
 `Jwt__Secret`, `ConnectionStrings__SqlServer`, `Email__SmtpPassword`,
-`ADMIN_SEED_PASSWORD`. All four are empty strings in every tracked
-`appsettings*.json` file today — confirmed via repository scan — and must
-stay that way. Set them only via host environment variables (production) or
+`ADMIN_SEED_PASSWORD`, `GMAIL_APP_PASSWORD`. The first four are empty strings
+in every tracked `appsettings*.json` file today — confirmed via repository
+scan — and must stay that way; `GMAIL_APP_PASSWORD` exists only in Vercel's
+environment variables. Set them only via host environment variables (production) or
 `dotnet user-secrets` (local development).

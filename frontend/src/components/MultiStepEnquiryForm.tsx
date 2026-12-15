@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useSearchParams } from "react-router-dom";
@@ -14,6 +14,7 @@ import {
 import Icon from "./Icon";
 import { COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE_DISPLAY, COMPANY_PHONE_TEL, whatsappLink } from "../lib/constants";
 import { track, type AnalyticsProperties } from "../lib/analytics";
+import { sendInquiryCopy } from "../lib/inquiryCopy";
 import { EDUCATION, SOCIETY, productForInterest, productFromParam } from "../lib/products";
 import "./MultiStepEnquiryForm.css";
 import "./EnquiryForm.css";
@@ -25,8 +26,8 @@ function productAnalyticsKey(product: ProductInterest): AnalyticsProperties["pro
   return "other";
 }
 
-// The enquiry reaches us on WhatsApp: the visitor's WhatsApp opens with the enquiry already typed in, and they
-// press Send. (There is no server to post it to: the old API ran on a temporary tunnel that no longer exists.)
+// The enquiry reaches us two ways: a copy is emailed to our inbox by the /api/inquiry Vercel Function
+// (src/lib/inquiryCopy.ts), and the visitor's WhatsApp opens with the enquiry already typed in for them to send.
 function enquiryMessage(v: EnquiryFormValues, source: EnquirySource, campaign?: string): string {
   const line = (label: string, value?: string) => (value && value.trim() ? `${label}: ${value.trim()}` : null);
   const contact =
@@ -120,6 +121,9 @@ export default function MultiStepEnquiryForm({
 
   const [step, setStep] = useState(firstStep);
   const [sent, setSent] = useState<{ name: string; productName?: string; whatsapp: string; mailto: string } | null>(null);
+  // Whether our inbox confirmed the emailed copy of the latest submission.
+  const [copyReceived, setCopyReceived] = useState(false);
+  const submissionRef = useRef(0);
   const [hasStarted, setHasStarted] = useState(false);
 
   const {
@@ -173,7 +177,18 @@ export default function MultiStepEnquiryForm({
     const product = productForInterest(Number(formValues.productInterestedIn) as ProductInterest);
     const subject = `${product ? `${product.name} demo inquiry` : "Inquiry"} from ${formValues.fullName.trim()}`;
     const mailto = `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-    track("enquiry_form_submitted", { product: productAnalyticsKey(Number(formValues.productInterestedIn) as ProductInterest) });
+    const productKey = productAnalyticsKey(Number(formValues.productInterestedIn) as ProductInterest);
+    track("enquiry_form_submitted", { product: productKey });
+
+    // Email a copy to our inbox in the background; WhatsApp must not wait for it (pop-up blockers).
+    const submission = ++submissionRef.current;
+    setCopyReceived(false);
+    void sendInquiryCopy(formValues, source, campaign).then(({ received, status }) => {
+      if (submission !== submissionRef.current) return;
+      setCopyReceived(received);
+      if (!received) track("enquiry_form_failed", { product: productKey, step: "email_copy", status: status ?? 0 });
+    });
+
     window.open(whatsapp, "_blank", "noopener,noreferrer");  // (if the browser blocks it, the button on the next screen opens it)
     setSent({ name: formValues.fullName.trim(), productName: product?.name, whatsapp, mailto });
   };
@@ -182,15 +197,27 @@ export default function MultiStepEnquiryForm({
     return (
       <div className="enquiry-confirmation" role="status">
         <div className="enquiry-confirmation-icon" aria-hidden="true">&#10003;</div>
-        <h3>Almost done, {sent.name}!</h3>
+        <h3>{copyReceived ? "All done" : "Almost done"}, {sent.name}!</h3>
         <p className="enquiry-confirmation-thanks">
           Thank you for your interest in {sent.productName ? `${sent.productName} by ${COMPANY_NAME}` : COMPANY_NAME}.
         </p>
-        <p>
-          WhatsApp has opened with your inquiry already typed in. <strong>Just press Send</strong> and our team will
-          reply to you there.
-        </p>
-        <p className="text-muted">WhatsApp did not open? Use the button below, or send the same inquiry by email.</p>
+        {copyReceived ? (
+          <>
+            <p>
+              We have received your inquiry and our team will contact you soon. WhatsApp has also opened with your
+              inquiry typed in: <strong>press Send</strong> there if you would like to chat with us right away.
+            </p>
+            <p className="text-muted">You can also reach us directly:</p>
+          </>
+        ) : (
+          <>
+            <p>
+              WhatsApp has opened with your inquiry already typed in. <strong>Just press Send</strong> and our team will
+              reply to you there.
+            </p>
+            <p className="text-muted">WhatsApp did not open? Use the button below, or send the same inquiry by email.</p>
+          </>
+        )}
         <div className="ms-confirmation-contacts">
           <a href={sent.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
             <Icon name="whatsapp" size={16} /> Send on WhatsApp
@@ -207,6 +234,8 @@ export default function MultiStepEnquiryForm({
           className="btn btn-ghost btn-sm"
           style={{ marginTop: "1.25rem" }}
           onClick={() => {
+            submissionRef.current++;
+            setCopyReceived(false);
             setSent(null);
             setStep(firstStep);
             reset();

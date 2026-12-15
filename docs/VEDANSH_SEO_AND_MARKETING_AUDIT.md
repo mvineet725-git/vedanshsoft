@@ -79,6 +79,8 @@ Field data (Chrome UX Report) appears only once a site has enough traffic. Use P
 
 ### Current state: **Critical gap**
 
+> **Update 14 Dec 2026:** Vercel Web Analytics is now wired to the existing events (R-02) and emailed inquiry copies are built (R-03). Both switch on after the owner's setup in [Production Readiness §4](VEDANSH_PRODUCTION_READINESS_REPORT.md#4-manual-actions-required-from-the-owner). The text below describes the state at assessment time.
+
 * No analytics provider is connected. `track()` in `frontend/src/lib/analytics.ts` does nothing in production.
 * Because inquiries are not stored either (see [Functional Audit §4](VEDANSH_FUNCTIONAL_AUDIT.md#4-inquiry-journey-and-lead-capture)), **the business has no record of visits, page views, form starts or form completions.** The only record is the WhatsApp chats that arrive.
 

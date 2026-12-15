@@ -33,7 +33,7 @@ export const TRUST_TOPICS: TrustTopic[] = [
     icon: "shield",
     question: "How is my organization's data handled?",
     answer:
-      "The inquiry form does not store your details on our website: it prepares a WhatsApp message (or email) that you send to us yourself, and only authorized Vedansh Software Services personnel read it. See our Privacy Policy for full details on what is collected, why, and how you can request correction or deletion. Specific data-handling arrangements for implemented customer deployments are discussed and agreed during onboarding.",
+      "When you submit the inquiry form, your details are emailed to our business inbox, and the form also prepares a WhatsApp message (or email) that you can send us yourself. The website does not keep a database of inquiries, and only authorized Vedansh Software Services personnel read them. See our Privacy Policy for full details on what is collected, why, and how you can request correction or deletion. Specific data-handling arrangements for implemented customer deployments are discussed and agreed during onboarding.",
   },
   {
     icon: "phone",

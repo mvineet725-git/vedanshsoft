@@ -2,16 +2,35 @@
 
 ## Current state
 
-No analytics provider is connected yet. The frontend has an event-tracking
-abstraction (`frontend/src/lib/analytics.ts`) with `track()` calls already
-placed at every conversion-relevant point in the site. Until a provider is
-configured, `track()` only logs to the browser console in development
-(`npm run dev`) — nothing is sent anywhere, and nothing fires in production
-builds beyond the no-op.
+**Vercel Web Analytics is wired in** (`startAnalytics()` in
+`frontend/src/lib/analytics.ts`, called once from `frontend/src/main.tsx`).
+It stays **off** until both of these are done in Vercel:
 
-This lets you verify the *instrumentation* is correct (open devtools console
-while clicking through the site in dev mode) before deciding on, and paying
-for, an actual analytics product.
+1. Project → **Analytics** → enable Web Analytics.
+2. Project → Settings → Environment Variables → add `VITE_ENABLE_ANALYTICS` =
+   `true` for Production, then **redeploy** (Vite bakes the value in at build
+   time).
+
+When it is on:
+
+- Page views are counted automatically, including navigation inside the
+  single-page app.
+- Every `track()` call below is also sent as a Vercel **custom event** with
+  the same name and properties.
+- No cookies are used. The script and its data endpoints are on our own
+  domain (`/_vercel/insights/*`), so the Content-Security-Policy needs no
+  change.
+- The `/admin` area is excluded (`beforeSend`).
+- **Plan note:** Vercel lists custom events as a feature of its paid plans
+  (Pro and above); page views work on every plan. Check the Analytics tab
+  after enabling.
+
+When it is off (the default, and in local development), nothing is sent
+anywhere; in `npm run dev`, `track()` logs each event to the browser console
+so the instrumentation can be checked.
+
+The Privacy Policy (`/privacy-policy`, section 1) describes this. Update it
+if the provider changes.
 
 ## Events already instrumented
 
@@ -22,8 +41,8 @@ for, an actual analytics product.
 | `pricing_cta_click` | A "Request Pricing" link is clicked | `page` |
 | `enquiry_form_start` | A visitor advances past the first step of the inquiry form | `page` |
 | `enquiry_form_validation_error` | A step fails client-side validation | `step` |
-| `enquiry_form_submitted` | An inquiry is successfully saved to the backend | `product` |
-| `enquiry_form_failed` | An inquiry submission fails (network/server error) | — |
+| `enquiry_form_submitted` | The inquiry form is submitted (WhatsApp opens and the emailed copy is sent) | `product` |
+| `enquiry_form_failed` | The emailed copy of an inquiry was not confirmed by `/api/inquiry` | `product`, `step` (`"email_copy"`), `status` (HTTP status, e.g. `503` while `GMAIL_APP_PASSWORD` is not set; `0` for a network error) |
 | `whatsapp_click` | A WhatsApp link is clicked | `page` |
 | `phone_click` | A click-to-call link is clicked | `page` |
 | `demo_interaction` | A tab is switched in the fictional product demo | `product`, `step` |

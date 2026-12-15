@@ -85,6 +85,10 @@ There is **one P0 item**: confirm the Vercel plan allows commercial use. That is
 * **No live competitor research** was performed; competitive notes are category-level only.
 * **The Vercel plan, DNS settings, domain registrar and Google account status** are not visible from the repository and were not accessed.
 
+## Progress since the assessment
+
+* **R-02** (Vercel Web Analytics) and **R-03 option A** (every inquiry emailed to the business inbox) were approved and built on 14 Dec 2026, with the matching Privacy Policy update. They switch on after the owner's setup in [Production Readiness §4](VEDANSH_PRODUCTION_READINESS_REPORT.md#4-manual-actions-required-from-the-owner).
+
 ## Next step
 
-Review the [Roadmap](VEDANSH_FUTURE_DEVELOPMENT_ROADMAP.md) and reply with the items to approve (e.g. "approve R-01 to R-06", and for R-03, the chosen option A, B or C). No implementation starts before that approval.
+Review the [Roadmap](VEDANSH_FUTURE_DEVELOPMENT_ROADMAP.md) and reply with the next items to approve (e.g. "approve R-01, R-04 to R-06"). No other implementation starts before that approval.
