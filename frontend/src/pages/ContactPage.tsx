@@ -1,6 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import Icon from "../components/Icon";
 import MultiStepEnquiryForm from "../components/MultiStepEnquiryForm";
 import {
@@ -35,11 +36,7 @@ export default function ContactPage() {
 
   return (
     <Layout>
-      <Seo
-        title="Contact Us | Vedansh Software Services"
-        description="Contact Vedansh Software Services by phone, email, or WhatsApp, or request a free demo of SocietySphere, our society management software, or EducationSphere, our education management software."
-        canonicalPath="/contact"
-      />
+      <Seo {...staticPageSeo("/contact")} />
 
       <section className="section" style={{ paddingTop: "var(--space-9)" }}>
         <div className="container contact-grid">

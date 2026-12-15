@@ -5,9 +5,6 @@ const content: IndustryLandingContent = {
   pageKey: "school_management",
   analyticsProduct: "education",
   path: "/solutions/school-management-software",
-  metaTitle: "School Management Software | EducationSphere by Vedansh Software Services",
-  metaDescription:
-    "EducationSphere is school management software built around how schools actually operate: multi-grade structures, parent communication, and academic administration across classes and sections.",
   eyebrow: "EducationSphere for Schools",
   headline: "Administration Built Around How Schools Actually Run",
   intro:

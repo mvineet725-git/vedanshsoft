@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import ProductCard from "../components/ProductCard";
 import FeatureCard from "../components/FeatureCard";
 import InteractiveHeroDemo from "../components/InteractiveHeroDemo";
@@ -71,11 +72,7 @@ const PROCESS_STEPS = [
 export default function HomePage() {
   return (
     <Layout>
-      <Seo
-        title="Vedansh Software Services | SocietySphere & EducationSphere Management Software"
-        description="Vedansh Software Services makes SocietySphere, society management software for housing societies, and EducationSphere, education management software for schools and coaching classes. Request a free demo."
-        canonicalPath="/"
-      />
+      <Seo {...staticPageSeo("/")} />
       <script type="application/ld+json">
         {JSON.stringify({
           "@context": "https://schema.org",

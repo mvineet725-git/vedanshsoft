@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import DemoBanner from "../components/DemoBanner";
 import Icon from "../components/Icon";
 import StatCard from "../components/StatCard";
@@ -37,11 +38,7 @@ export default function EducationDemoPage() {
 
   return (
     <Layout>
-      <Seo
-        title="EducationSphere Interactive Demo (Fictional Data) | Vedansh Software Services"
-        description="Explore a read-only, fictional demo of EducationSphere, our education management system: student records, batches, fees, and examination results. Then request a live demo."
-        canonicalPath="/demo/education"
-      />
+      <Seo {...staticPageSeo("/demo/education")} />
 
       <section className="section demo-page" style={{ paddingTop: "var(--space-9)" }}>
         <div className="container">

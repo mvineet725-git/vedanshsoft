@@ -80,6 +80,8 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-05: Low (live): React Router advisories
 
+> **Fixed 15 Dec 2026 (R-04):** upgraded to 7.18.7; `npm audit` reports 0 vulnerabilities.
+
 * **Evidence:** `npm audit` reports 2 High advisories for `react-router`/`react-router-dom` 7.18.4 (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj). They are fixed in 7.18.5.
 * **Exploitability for this site:** both advisories affect **server-side rendering and React Router's server data loading**. This site uses neither; it is a client-side app on static hosting. The rating is Low for this site even though npm rates them High.
 * **Remediation:** upgrade to ≥ 7.18.5. It is a patch release with no code changes expected.

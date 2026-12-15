@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import Icon, { type IconName } from "../components/Icon";
 import "./IndustriesPage.css";
 
@@ -67,11 +68,7 @@ const INDUSTRIES: IndustryEntry[] = [
 export default function IndustriesPage() {
   return (
     <Layout>
-      <Seo
-        title="Industries We Serve | Vedansh Software Services"
-        description="Vedansh Software Services supports residential housing societies, cooperative societies, schools, colleges, coaching institutes, tuition classes, and training institutes."
-        canonicalPath="/industries"
-      />
+      <Seo {...staticPageSeo("/industries")} />
 
       <section className="section" style={{ paddingTop: "var(--space-9)" }}>
         <div className="container">

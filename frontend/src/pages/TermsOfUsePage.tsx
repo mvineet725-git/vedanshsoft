@@ -1,5 +1,6 @@
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import { Link } from "react-router-dom";
 import { COMPANY_ADDRESS_FULL, COMPANY_EMAIL, COMPANY_NAME } from "../lib/constants";
 import "./LegalPage.css";
@@ -7,11 +8,7 @@ import "./LegalPage.css";
 export default function TermsOfUsePage() {
   return (
     <Layout>
-      <Seo
-        title="Terms of Use | Vedansh Software Services"
-        description="Terms of Use for the Vedansh Software Services website, covering acceptable use, inquiry submissions, and intellectual property."
-        canonicalPath="/terms-of-use"
-      />
+      <Seo {...staticPageSeo("/terms-of-use")} />
 
       <section className="section" style={{ paddingTop: "var(--space-9)" }}>
         <div className="container">

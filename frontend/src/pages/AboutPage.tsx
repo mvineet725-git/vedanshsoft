@@ -1,17 +1,14 @@
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import Icon from "../components/Icon";
 import "./AboutPage.css";
 
 export default function AboutPage() {
   return (
     <Layout>
-      <Seo
-        title="About Us | Vedansh Software Services"
-        description="Vedansh Software Services builds practical software for residential housing societies and educational institutions, focused on simplifying operations through reliable technology."
-        canonicalPath="/about"
-      />
+      <Seo {...staticPageSeo("/about")} />
 
       <section className="section about-hero">
         <div className="container">

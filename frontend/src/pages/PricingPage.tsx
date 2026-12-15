@@ -1,5 +1,6 @@
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import Icon from "../components/Icon";
 import MultiStepEnquiryForm from "../components/MultiStepEnquiryForm";
 import { EnquirySource } from "../types/enquiry";
@@ -26,11 +27,7 @@ const PRICING_FACTORS = [
 export default function PricingPage() {
   return (
     <Layout>
-      <Seo
-        title="Request Pricing | Vedansh Software Services"
-        description="Request a pricing quote for SocietySphere (society management system) or EducationSphere (education management system), tailored to your organization's size, modules and requirements."
-        canonicalPath="/pricing"
-      />
+      <Seo {...staticPageSeo("/pricing")} />
 
       <section className="pricing-hero">
         <div className="container">

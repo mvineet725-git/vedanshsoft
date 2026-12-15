@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import Icon from "../components/Icon";
 import { TRUST_TOPICS } from "../data/trustTopics";
 import "./TrustPage.css";
@@ -17,11 +18,7 @@ const NEVER_LIST = [
 export default function TrustPage() {
   return (
     <Layout>
-      <Seo
-        title="How We Work | Trust & Transparency | Vedansh Software Services"
-        description="How product demonstrations, customization requests, pricing, data handling, and support work at Vedansh Software Services — explained honestly, with no fabricated claims."
-        canonicalPath="/how-we-work"
-      />
+      <Seo {...staticPageSeo("/how-we-work")} />
 
       <section className="trust-hero">
         <div className="container">

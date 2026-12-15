@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import RequirementsChecklist from "../components/RequirementsChecklist";
 import ReadinessChecklist from "../components/ReadinessChecklist";
 import "./ResourcesPage.css";
@@ -13,11 +14,7 @@ export default function ResourcesPage() {
 
   return (
     <Layout>
-      <Seo
-        title="Resources & Tools | Vedansh Software Services"
-        description="Interactive tools to help you decide which software fits your organization: a requirements checklist and an implementation readiness checklist."
-        canonicalPath="/resources"
-      />
+      <Seo {...staticPageSeo("/resources")} />
 
       <section className="resources-hero">
         <div className="container">

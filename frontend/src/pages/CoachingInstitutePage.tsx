@@ -5,9 +5,6 @@ const content: IndustryLandingContent = {
   pageKey: "coaching_institute",
   analyticsProduct: "education",
   path: "/solutions/coaching-institute-management-software",
-  metaTitle: "Coaching Class Management Software | EducationSphere by Vedansh Software Services",
-  metaDescription:
-    "EducationSphere is coaching class management software built around how coaching institutes actually operate: multiple concurrent batches, exam-focused tracking, and fast-moving enrollment.",
   eyebrow: "EducationSphere for Coaching Institutes",
   headline: "Built for the Pace Coaching Institutes Actually Run At",
   intro:

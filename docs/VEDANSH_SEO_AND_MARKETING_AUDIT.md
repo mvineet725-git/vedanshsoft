@@ -28,6 +28,8 @@ All checks were run against `https://www.vedanshsoft.com`. Rankings and traffic 
 
 ### SEO-01: High: page-specific metadata only exists after JavaScript runs (except 3 pages)
 
+> **Fixed 15 Dec 2026 (R-06):** every sitemap page now has its own static title, description, canonical and preview image, generated from `frontend/src/lib/pageMeta.ts`.
+
 * **Evidence:** the served HTML for every route is the same `index.html` with an empty `<div id="root">`. A build plugin (`vite.config.ts`) writes product-specific heads for `/societysphere` and `/educationsphere` only. All other routes get their title, description, canonical and OG tags from React after the JavaScript loads.
 * **Impact:**
   * **Google** renders JavaScript, so it does see the correct tags, but indexing of client-rendered pages can be slower.

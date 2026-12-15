@@ -115,10 +115,13 @@ Three more things the host must do (all already set up for Vercel in
   `/solutions/society-management` → `/societysphere` and
   `/solutions/education-management` → `/educationsphere` (308). The React app
   also redirects them, for hosts that skip this step.
-- **Serve `societysphere/index.html` and `educationsphere/index.html`** for
-  `/societysphere` and `/educationsphere`. The build writes these copies of
-  `index.html` with each product's title, description and preview image, so
-  links shared on WhatsApp and social media show the right product.
+- **Serve each page's own `index.html`** (e.g. `about/index.html` for
+  `/about`, `articles/<slug>/index.html` for an article). The build writes a
+  copy of `index.html` for every page in `public/sitemap.xml`, with that page's
+  title, description, canonical URL and preview image from
+  `frontend/src/lib/pageMeta.ts`, so search engines that do not run JavaScript
+  and links shared on WhatsApp and social media show the right page. The build
+  fails if the sitemap and `pageMeta.ts` list different pages.
 - **Run the `/api/inquiry` Vercel Function** (`frontend/api/inquiry.js`). It
   emails a copy of each inquiry to the business inbox and needs
   `GMAIL_APP_PASSWORD` (see `PRODUCTION_ENVIRONMENT_VARIABLES.md`). Vercel

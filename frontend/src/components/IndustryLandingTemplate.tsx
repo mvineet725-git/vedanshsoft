@@ -4,6 +4,7 @@ import Seo from "./Seo";
 import MultiStepEnquiryForm from "./MultiStepEnquiryForm";
 import ProductLogo from "./ProductLogo";
 import { PRODUCTS, productForInterest } from "../lib/products";
+import { staticPageSeo, type StaticPagePath } from "../lib/pageMeta";
 import type { AnalyticsProperties } from "../lib/analytics";
 import { useTrackPageView } from "../lib/useTrackPageView";
 import type { EnquirySource, ProductInterest } from "../types/enquiry";
@@ -13,9 +14,8 @@ import "../pages/SolutionPage.css";
 export interface IndustryLandingContent {
   pageKey: string;
   analyticsProduct: AnalyticsProperties["product"];
-  path: string;
-  metaTitle: string;
-  metaDescription: string;
+  /** Its title, description and preview image are in src/lib/pageMeta.ts. */
+  path: StaticPagePath;
   eyebrow: string;
   headline: string;
   intro: string;
@@ -31,12 +31,7 @@ export default function IndustryLandingTemplate({ content }: { content: Industry
 
   return (
     <Layout>
-      <Seo
-        title={content.metaTitle}
-        description={content.metaDescription}
-        canonicalPath={content.path}
-        ogImage={`https://www.vedanshsoft.com${product.ogImage}`}
-      />
+      <Seo {...staticPageSeo(content.path)} />
 
       <section className={`industry-landing-hero tone-${product.key}`}>
         <div className="container">

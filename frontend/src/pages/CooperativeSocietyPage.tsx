@@ -5,9 +5,6 @@ const content: IndustryLandingContent = {
   pageKey: "cooperative_housing_society",
   analyticsProduct: "society",
   path: "/solutions/cooperative-housing-society-software",
-  metaTitle: "Cooperative Housing Society Software in India | SocietySphere by Vedansh Software Services",
-  metaDescription:
-    "SocietySphere is society management software built around how cooperative housing societies actually operate: committee elections, AGMs, audits, and transparent financial reporting.",
   eyebrow: "SocietySphere for Cooperative Housing Societies",
   headline: "Built for How Cooperative Societies Actually Operate",
   intro:

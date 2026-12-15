@@ -2,37 +2,50 @@ import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
-import { PRODUCTS } from './src/lib/products.ts'
-
-// Keep in step with SITE_URL in src/components/Seo.tsx.
-const SITE_URL = 'https://www.vedanshsoft.com'
+import { allPageMeta, DEFAULT_OG_IMAGE, SITE_URL } from './src/lib/pageMeta.ts'
 
 const escapeAttr = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /**
- * Link-preview crawlers (WhatsApp, Facebook, LinkedIn, Slack) do not run
- * JavaScript, so they only ever see the static tags in index.html. This writes
- * a copy of the built index.html for each product page (dist/societysphere/
- * index.html, dist/educationsphere/index.html) with that product's title,
- * description, canonical URL and preview image in the static tags, so a shared
- * product link shows the product card. The app itself is unchanged: Seo.tsx
- * still replaces these tags once React renders.
+ * Search engines other than Google, and link-preview crawlers (WhatsApp,
+ * Facebook, LinkedIn, Slack), do not run JavaScript, so they only ever see the
+ * static tags in index.html. This writes a copy of the built index.html for every
+ * public page (dist/about/index.html, dist/articles/<slug>/index.html, ...) with
+ * that page's title, description, canonical URL and preview image from
+ * src/lib/pageMeta.ts, and rewrites dist/index.html with the home page's. Vercel
+ * serves each copy at its page's URL. The app itself is unchanged: Seo.tsx still
+ * replaces these tags once React renders.
+ *
+ * The build fails if public/sitemap.xml and pageMeta.ts list different pages.
  */
-function productPageHtml(): Plugin {
+function pageHtml(): Plugin {
   let outDir = 'dist'
   return {
-    name: 'product-page-html',
+    name: 'page-html',
     apply: 'build',
     configResolved(config) {
       outDir = config.build.outDir
     },
     closeBundle() {
+      const pages = allPageMeta()
+      const sitemap = readFileSync('public/sitemap.xml', 'utf8')
+      const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname)
+      const metaPaths = pages.map((page) => page.path)
+      const missing = sitemapPaths.filter((path) => !metaPaths.includes(path))
+      const extra = metaPaths.filter((path) => !sitemapPaths.includes(path))
+      if (missing.length || extra.length) {
+        throw new Error(
+          `page-html: sitemap.xml and src/lib/pageMeta.ts disagree. Not in pageMeta: ${missing.join(', ') || '-'}; not in sitemap: ${extra.join(', ') || '-'}`,
+        )
+      }
+
       const template = readFileSync(join(outDir, 'index.html'), 'utf8')
-      for (const product of Object.values(PRODUCTS)) {
-        const url = `${SITE_URL}${product.path}`
-        const title = escapeAttr(product.seoTitle)
-        const description = escapeAttr(product.seoDescription)
+      for (const { path, meta } of pages) {
+        const url = `${SITE_URL}${path}`
+        const title = escapeAttr(meta.title)
+        const description = escapeAttr(meta.description)
+        const image = `${SITE_URL}${meta.ogImage ?? DEFAULT_OG_IMAGE}`
         const swaps: Array<[RegExp, string]> = [
           [/<title data-static-head>[^<]*<\/title>/, `<title data-static-head>${title}</title>`],
           [/(<meta data-static-head name="description" content=")[^"]*"/, `$1${description}"`],
@@ -41,15 +54,16 @@ function productPageHtml(): Plugin {
           [/(<meta data-static-head property="og:description" content=")[^"]*"/, `$1${description}"`],
           [/(<meta data-static-head name="twitter:description" content=")[^"]*"/, `$1${description}"`],
           [/(<meta data-static-head property="og:url" content=")[^"]*"/, `$1${url}"`],
-          [/(<meta data-static-head property="og:image" content=")[^"]*"/, `$1${SITE_URL}${product.ogImage}"`],
-          [/(<meta data-static-head name="twitter:image" content=")[^"]*"/, `$1${SITE_URL}${product.ogImage}"`],
+          [/(<link data-static-head rel="canonical" href=")[^"]*"/, `$1${url}"`],
+          [/(<meta data-static-head property="og:image" content=")[^"]*"/, `$1${image}"`],
+          [/(<meta data-static-head name="twitter:image" content=")[^"]*"/, `$1${image}"`],
         ]
         let html = template
         for (const [pattern, replacement] of swaps) {
-          if (!pattern.test(html)) throw new Error(`product-page-html: ${pattern} not found in index.html`)
+          if (!pattern.test(html)) throw new Error(`page-html: ${pattern} not found in index.html`)
           html = html.replace(pattern, replacement)
         }
-        const dir = join(outDir, product.path.replace(/^\//, ''))
+        const dir = join(outDir, path.replace(/^\//, ''))
         mkdirSync(dir, { recursive: true })
         writeFileSync(join(dir, 'index.html'), html)
       }
@@ -59,7 +73,7 @@ function productPageHtml(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), productPageHtml()],
+  plugins: [react(), pageHtml()],
   server: {
     port: 5275,
   },

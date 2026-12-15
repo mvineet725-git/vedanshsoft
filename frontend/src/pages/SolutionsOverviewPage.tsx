@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import ProductCard from "../components/ProductCard";
 import { EDUCATION, SOCIETY } from "../lib/products";
 import "./SolutionPage.css";
@@ -8,11 +9,7 @@ import "./SolutionPage.css";
 export default function SolutionsOverviewPage() {
   return (
     <Layout>
-      <Seo
-        title="Our Products: SocietySphere & EducationSphere | Vedansh Software Services"
-        description="Compare Vedansh Software Services' two products: SocietySphere, society management software for housing societies, and EducationSphere, education management software for schools and coaching institutes."
-        canonicalPath="/solutions"
-      />
+      <Seo {...staticPageSeo("/solutions")} />
 
       <section className="section" style={{ paddingTop: "var(--space-9)" }}>
         <div className="container">

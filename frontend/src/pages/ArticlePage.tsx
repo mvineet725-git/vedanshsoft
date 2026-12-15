@@ -3,6 +3,7 @@ import Layout from "../components/Layout";
 import Seo from "../components/Seo";
 import { ARTICLES } from "../data/articles/content";
 import { EDUCATION, SOCIETY, demoCtaLabel } from "../lib/products";
+import { articleMeta } from "../lib/pageMeta";
 import "./ArticlePage.css";
 
 export default function ArticlePage() {
@@ -21,8 +22,7 @@ export default function ArticlePage() {
   return (
     <Layout>
       <Seo
-        title={`${article.title} | Vedansh Software Services`}
-        description={article.metaDescription}
+        {...articleMeta(article)}
         canonicalPath={`/articles/${article.slug}`}
       />
       <script type="application/ld+json">

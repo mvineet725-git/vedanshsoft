@@ -140,7 +140,7 @@ it to a 1200 × 630 PNG with the same file name in `frontend/public/`.
 ## 6. Where the branding lives in the code
 
 Change product names, taglines, URLs and SEO text in **one place**:
-`frontend/src/lib/products.ts`. Pages, cards, navigation, the footer, inquiry
+`frontend/src/lib/products.ts` (the SEO title and description of every other page live in `frontend/src/lib/pageMeta.ts`). Pages, cards, navigation, the footer, inquiry
 messages and the build step that writes the product pages' preview tags all read
 from it. Product audiences, benefits and FAQs are in
 `frontend/src/data/productContent.ts`. In the backend, the names shown in emails

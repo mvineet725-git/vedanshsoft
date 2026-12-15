@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import { ARTICLES } from "../data/articles/content";
 import "./BlogPage.css";
 
@@ -15,11 +16,7 @@ export default function BlogPage() {
 
   return (
     <Layout>
-      <Seo
-        title="Articles & Guides | Vedansh Software Services"
-        description="Practical guides on digitizing housing society management and education institution administration — written to help, not to sell."
-        canonicalPath="/articles"
-      />
+      <Seo {...staticPageSeo("/articles")} />
 
       <section className="blog-hero">
         <div className="container">

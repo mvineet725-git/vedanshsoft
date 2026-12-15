@@ -3,7 +3,7 @@
 **Assessment date:** 14 December 2026 · **Code version assessed:** commit `fdb35eb`
 **Part of:** [Master Technical Assessment](VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) · Covers prompt phases 15 and 16.
 
-> **Status (14 Dec 2026):** the owner approved **R-02** (analytics) and **R-03 option A** (emailed inquiry copy). Both are built and deployed, together with the Privacy Policy part of **R-20**. Both stay switched off until the owner finishes the setup in [Production Readiness §4](VEDANSH_PRODUCTION_READINESS_REPORT.md#4-manual-actions-required-from-the-owner). Every other item is still a proposal and starts only after explicit approval.
+> **Status (14 Dec 2026):** the owner approved **R-02** (analytics) and **R-03 option A** (emailed inquiry copy). Both are built and deployed, together with the Privacy Policy part of **R-20**. Both stay switched off until the owner finishes the setup in [Production Readiness §4](VEDANSH_PRODUCTION_READINESS_REPORT.md#4-manual-actions-required-from-the-owner). On 15 Dec 2026 the owner also approved **R-04** (React Router 7.18.7, `npm audit` clean) and **R-06** (a static HTML head for all 27 sitemap pages, from `src/lib/pageMeta.ts`); both are done and live. Every other item is still a proposal and starts only after explicit approval.
 
 **Priorities:**
 * **P0:** critical; act now.
@@ -22,9 +22,9 @@
 | R-01 | **P0** | Business/Infra | Confirm the Vercel plan allows commercial use (**Owner**) | S | Low | — |
 | R-02 | P1 | Business/SEO | Connect privacy-friendly analytics to the 13 existing events (**built; awaiting owner setup**) | S–M | Low | R-20 (policy text) |
 | R-03 | P1 | Business/Technical | Capture every inquiry independently of WhatsApp (**option A built; awaiting owner setup**) | M | Medium | Owner decision on option |
-| R-04 | P1 | Security | Upgrade React Router to ≥ 7.18.5 | S | Low | — |
+| R-04 | P1 | Security | Upgrade React Router to ≥ 7.18.5 (**done**) | S | Low | — |
 | R-05 | P1 | SEO | Submit the sitemap and request indexing in Search Console (**Owner**) | S | Low | — |
-| R-06 | P1 | SEO/Performance | Pre-render page-specific HTML heads for every sitemap route | M | Low | — |
+| R-06 | P1 | SEO/Performance | Pre-render page-specific HTML heads for every sitemap route (**done**) | M | Low | — |
 | R-07 | P1 | Business/UI | Real product screenshots and 2 short demo videos | M | Low | R-09; access to the products |
 | R-08 | P1 | SEO/Business | Google Business Profile and consistent directory listings (**Owner**) | S | Low | — |
 | R-09 | P1 | Business | Confirm every advertised feature against the real products (**Owner**) | S | Low | — |

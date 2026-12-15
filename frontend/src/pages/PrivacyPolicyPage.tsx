@@ -1,5 +1,6 @@
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { staticPageSeo } from "../lib/pageMeta";
 import { Link } from "react-router-dom";
 import {
   COMPANY_ADDRESS_FULL,
@@ -13,11 +14,7 @@ import "./LegalPage.css";
 export default function PrivacyPolicyPage() {
   return (
     <Layout>
-      <Seo
-        title="Privacy Policy | Vedansh Software Services"
-        description="Privacy Policy for Vedansh Software Services describing what inquiry information we collect, why, how it is used, and how you can request correction or deletion."
-        canonicalPath="/privacy-policy"
-      />
+      <Seo {...staticPageSeo("/privacy-policy")} />
 
       <section className="section" style={{ paddingTop: "var(--space-9)" }}>
         <div className="container">
