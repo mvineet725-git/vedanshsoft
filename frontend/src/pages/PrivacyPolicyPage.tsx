@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
             <h1>Privacy Policy</h1>
             {/* Update this date whenever the policy text changes. */}
             <p className="text-muted" style={{ marginTop: "var(--space-3)" }}>
-              Last updated: <time dateTime="2026-12-14">14 December 2026</time>
+              Last updated: <time dateTime="2026-12-15">15 December 2026</time>
             </p>
           </div>
 
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
               Demo&rdquo;, along with general information such as the referring website, country, device type,
               and browser. It does not record what you type into the inquiry form. Like any website, the
               services that deliver it receive basic technical information, such as your IP address and browser
-              type, in order to send you the pages and fonts (see section 4).
+              type, in order to send you the pages (see section 4).
             </p>
 
             <h2>2. Why We Collect It</h2>
@@ -83,7 +83,6 @@ export default function PrivacyPolicyPage() {
                 Vercel, which hosts this website, emails your inquiry form details to our inbox, and provides our
                 cookie-free website statistics (Vercel Web Analytics);
               </li>
-              <li>Google Fonts, which supplies the website&rsquo;s typeface;</li>
               <li>WhatsApp (Meta), if you send your inquiry by WhatsApp;</li>
               <li>
                 Gmail (Google), our business email service, which receives the details you submit through the

@@ -10,7 +10,7 @@
 | Backend integration tests | 28 xUnit tests with `WebApplicationFactory` and SQLite: inquiry submission (valid, invalid, honeypot, duplicates), auth and role checks, admin inquiry management, rate limiting, health, product branding | CI on every push, and locally | **28/28 passed** |
 | Frontend type-check and lint | `tsc -b`, oxlint | CI and locally | Build passes; **7 lint warnings** (known baseline: Footer, MultiStepEnquiryForm, AuthContext ×2, validation, AdminEnquiriesPage ×2) |
 | Frontend unit and component tests | **None** | — | — |
-| End-to-end browser tests | **None in the repository.** Ad-hoc Playwright scripts were used for this assessment (crawl, inquiry flow, negative cases, layout checks) but were not committed | Manual | All passed on the live site |
+| End-to-end browser tests | **None in the repository.** Ad-hoc Playwright scripts were used for this assessment (crawl, inquiry flow, negative cases, layout checks) but were not committed. **Update 15 Dec 2026 (R-12):** `frontend/e2e/` now holds 18 Playwright tests (inquiry journeys for both products, failed inbox copy, invalid input, missing consent, core pages, redirects, 404, self-hosted font, mobile menu), run on desktop and mobile in CI on every push | Manual → CI | 35 passed, 1 skipped (mobile-only test on desktop) |
 | Security and dependency scans | Manual `npm audit` and `dotnet list package --vulnerable` | Manual | See [Security S-01, S-05](VEDANSH_SECURITY_GAP_ANALYSIS.md) |
 | Performance | Manual (this assessment) | Manual | See [Performance](VEDANSH_PERFORMANCE_AND_SCALABILITY_REPORT.md) |
 

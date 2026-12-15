@@ -49,7 +49,7 @@
 | ID | Bottleneck | Evidence | Impact |
 |---|---|---|---|
 | P-01 | **Nothing is shown until JavaScript downloads and runs.** The HTML has an empty `<div id="root">` | Live HTML | On a slow phone the visitor sees a blank page while 134 KB of JavaScript downloads and parses. First paint and largest paint are the same moment (see table) |
-| P-02 | **Render-blocking third-party font CSS** from `fonts.googleapis.com`, then font files from `fonts.gstatic.com` | `index.html:9-11` | Extra DNS, TLS and round trips to another domain before text renders |
+| P-02 | **Fixed 15 Dec 2026 (R-15).** **Render-blocking third-party font CSS** from `fonts.googleapis.com`, then font files from `fonts.gstatic.com` | `index.html:9-11` | Extra DNS, TLS and round trips to another domain before text renders |
 | P-03 | Six pages are bundled into the main JavaScript (Home, Products, SocietySphere, EducationSphere, Contact, Pricing) | `App.tsx:6-11` | Every visitor downloads code for pages they may not open. It is a reasonable trade-off today; it becomes worth changing as pages grow |
 
 ## 4. Recommendations, in priority order

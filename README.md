@@ -90,6 +90,9 @@ cd backend && dotnet build && dotnet test
 
 # Frontend lint + type-check + production build
 cd frontend && npm run lint && npm run build
+
+# Frontend end-to-end smoke tests (after the build; uses the installed Google Chrome locally)
+cd frontend && npm run test:e2e
 ```
 
 These same commands run automatically in CI on every push/PR to `main` (see

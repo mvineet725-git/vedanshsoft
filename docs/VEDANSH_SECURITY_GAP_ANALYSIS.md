@@ -89,6 +89,8 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-06: Low (live): third-party font requests
 
+> **Fixed 15 Dec 2026 (R-15):** Inter is now served from the site itself; Google Fonts was removed from the page, the CSP and the Privacy Policy.
+
 * **Evidence:** every page loads the Inter font from `fonts.googleapis.com` and `fonts.gstatic.com`, so each visitor's IP address and browser details go to Google. The Privacy Policy already lists Google Fonts among the services the website relies on (section 4), so this is disclosed; the remaining issue is avoidable data sharing and a render-blocking request.
 * **Remediation:** self-host the Inter font files (this also removes a render-blocking third-party request; see [Performance](VEDANSH_PERFORMANCE_AND_SCALABILITY_REPORT.md)), then remove Google Fonts from the policy's list of services.
 
