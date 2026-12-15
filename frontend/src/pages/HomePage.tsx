@@ -12,7 +12,7 @@ import CityExplorer from "../components/CityExplorer";
 import BeforeAfterComparison from "../components/BeforeAfterComparison";
 import TestimonialsOrExplore from "../components/TestimonialsOrExplore";
 import SearchableFaq from "../components/SearchableFaq";
-import MultiStepEnquiryForm from "../components/MultiStepEnquiryForm";
+import MultiStepEnquiryForm from "../components/EnquiryFormLoader";
 import FestiveCampaignBanner from "../components/FestiveCampaignBanner";
 import Icon from "../components/Icon";
 import { GENERAL_FAQS } from "../data/faqs";

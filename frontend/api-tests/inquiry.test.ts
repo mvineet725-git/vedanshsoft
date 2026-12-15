@@ -1,0 +1,147 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Captures what the function would send instead of contacting a mail server.
+const sendMail = vi.fn();
+const createTransport = vi.fn(() => ({ sendMail }));
+vi.mock("nodemailer", () => ({ createTransport }));
+
+const { GET, POST } = await import("../api/inquiry.js");
+
+const valid = {
+  productInterestedIn: 0,
+  organizationName: "Green Park Residency",
+  organizationType: "Cooperative Housing Society",
+  city: "Nagpur",
+  fullName: "Test Person",
+  mobileNumber: "9876543210",
+  email: "test.person@example.com",
+  preferredContactMethod: 2,
+  message: "Need maintenance billing\r\nand notices.\u0007",
+  consentAccepted: true,
+  websiteUrl: "",
+  source: 1,
+  campaign: "new-year-offer",
+};
+
+let ip = 0;
+function post(body: unknown, headers: Record<string, string> = {}) {
+  return POST(
+    new Request("https://www.vedanshsoft.com/api/inquiry", {
+      method: "POST",
+      headers: {
+        host: "www.vedanshsoft.com",
+        origin: "https://www.vedanshsoft.com",
+        "content-type": "application/json",
+        "x-real-ip": `10.0.0.${++ip}`,
+        ...headers,
+      },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    })
+  );
+}
+
+beforeEach(() => {
+  sendMail.mockReset().mockResolvedValue({});
+  createTransport.mockClear();
+  process.env.GMAIL_APP_PASSWORD = "abcd efgh ijkl mnop";
+  delete process.env.GMAIL_USER;
+  delete process.env.INQUIRY_NOTIFY_TO;
+});
+afterEach(() => {
+  delete process.env.GMAIL_APP_PASSWORD;
+});
+
+describe("POST /api/inquiry", () => {
+  it("emails a valid inquiry to the business inbox only", async () => {
+    const response = await post(valid);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+
+    expect(createTransport).toHaveBeenCalledWith(
+      expect.objectContaining({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: "vedanshsoft@gmail.com", pass: "abcdefghijklmnop" } })
+    );
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.to).toBe("vedanshsoft@gmail.com");
+    expect(mail.replyTo).toBe("test.person@example.com");
+    expect(mail.subject).toBe("[Website] SocietySphere demo inquiry from Test Person");
+    for (const line of [
+      "Product: SocietySphere",
+      "Category: Society Management System",
+      "Organization: Green Park Residency",
+      "City: Nagpur",
+      "Mobile: 9876543210",
+      "Preferred contact: WhatsApp",
+      "Requirements:\nNeed maintenance billing\nand notices.",
+      "Campaign: new-year-offer",
+      "https://wa.me/919876543210",
+      "from the Contact Page form",
+    ]) {
+      expect(mail.text).toContain(line);
+    }
+    expect(mail.text).not.toContain("\u0007");
+  });
+
+  it("keeps a header-injection attempt on one line and sends to one recipient", async () => {
+    await post({ ...valid, fullName: "Test Person\r\nBcc: someone@example.com", email: "", productInterestedIn: 2 });
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.subject).toBe("[Website] Inquiry from Test Person Bcc: someone@example.com");
+    expect(mail.bcc).toBeUndefined();
+    expect(mail.replyTo).toBeUndefined();
+  });
+
+  it("answers 503 and sends nothing until the app password is set", async () => {
+    delete process.env.GMAIL_APP_PASSWORD;
+    const response = await post(valid);
+    expect(response.status).toBe(503);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it("quietly accepts bot submissions with the honeypot filled, without sending", async () => {
+    const response = await post({ ...valid, websiteUrl: "http://spam.example" });
+    expect(response.status).toBe(200);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["no Origin", { origin: "" }, 403],
+    ["another site's Origin", { origin: "https://evil.example" }, 403],
+    ["a non-JSON body type", { "content-type": "text/plain" }, 415],
+  ])("rejects %s", async (_name, headers, status) => {
+    const response = await post(valid, headers);
+    expect(response.status).toBe(status);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid details and names the fields", async () => {
+    const response = await post({ ...valid, fullName: "", mobileNumber: "12345", consentAccepted: false, productInterestedIn: 7 });
+    expect(response.status).toBe(400);
+    expect((await response.json()).fields).toEqual(
+      expect.arrayContaining(["fullName", "mobileNumber", "consentAccepted", "productInterestedIn"])
+    );
+  });
+
+  it("rejects bodies that are too large or not JSON", async () => {
+    expect((await post({ ...valid, message: "x".repeat(20_000) })).status).toBe(413);
+    expect((await post("{not json")).status).toBe(400);
+  });
+
+  it("reports a mail failure as 502", async () => {
+    sendMail.mockRejectedValueOnce(new Error("550 Mailbox unavailable"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await post(valid)).status).toBe(502);
+  });
+
+  it("limits one IP to 5 requests in 10 minutes", async () => {
+    const statuses = [];
+    for (let i = 0; i < 6; i++) statuses.push((await post("{bad", { "x-real-ip": "10.9.9.9" })).status);
+    expect(statuses).toEqual([400, 400, 400, 400, 400, 429]);
+  });
+});
+
+describe("GET /api/inquiry", () => {
+  it("is not allowed", async () => {
+    const response = GET();
+    expect(response.status).toBe(405);
+    expect(response.headers.get("allow")).toBe("POST");
+  });
+});

@@ -40,6 +40,7 @@
 
 **What is good**
 * The whole page is **164 KB in 6 requests**. That is light for a modern website, and HTML, JavaScript and CSS are compressed and served from Vercel's CDN.
+* **Update 15 Dec 2026:** a size-matched fallback font removed the shift when Inter loads; measured CLS is now at most 0.003 on Home, Contact, Pricing and SocietySphere (desktop and throttled mobile).
 * **Layout stability is good**: CLS is 0.00–0.02 on most pages (0.1 is the "good" threshold). The home page on desktop measured 0.099, just inside the limit. It is probably caused by the web font swapping in; worth watching.
 * Heavy chart code is correctly split out and loaded only where it is needed.
 * There are no images on the critical path apart from small inline SVGs.
@@ -50,7 +51,7 @@
 |---|---|---|---|
 | P-01 | **Nothing is shown until JavaScript downloads and runs.** The HTML has an empty `<div id="root">` | Live HTML | On a slow phone the visitor sees a blank page while 134 KB of JavaScript downloads and parses. First paint and largest paint are the same moment (see table) |
 | P-02 | **Fixed 15 Dec 2026 (R-15).** **Render-blocking third-party font CSS** from `fonts.googleapis.com`, then font files from `fonts.gstatic.com` | `index.html:9-11` | Extra DNS, TLS and round trips to another domain before text renders |
-| P-03 | Six pages are bundled into the main JavaScript (Home, Products, SocietySphere, EducationSphere, Contact, Pricing) | `App.tsx:6-11` | Every visitor downloads code for pages they may not open. It is a reasonable trade-off today; it becomes worth changing as pages grow |
+| P-03 | **Addressed 15 Dec 2026 (R-27):** the inquiry form and its libraries now load as a separate chunk; first-load JavaScript fell from 132.5 KB to 93.3 KB compressed. Six pages are bundled into the main JavaScript (Home, Products, SocietySphere, EducationSphere, Contact, Pricing) | `App.tsx:6-11` | Every visitor downloads code for pages they may not open. It is a reasonable trade-off today; it becomes worth changing as pages grow |
 
 ## 4. Recommendations, in priority order
 

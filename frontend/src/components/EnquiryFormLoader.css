@@ -1,0 +1,19 @@
+/* Same size as the form's first step, so nothing below it moves when the form arrives. */
+.enquiry-form-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 520px;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  color: var(--color-text-subtle);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 640px) {
+  .enquiry-form-placeholder {
+    min-height: 660px;
+  }
+}

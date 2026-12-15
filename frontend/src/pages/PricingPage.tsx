@@ -2,7 +2,7 @@ import Layout from "../components/Layout";
 import Seo from "../components/Seo";
 import { staticPageSeo } from "../lib/pageMeta";
 import Icon from "../components/Icon";
-import MultiStepEnquiryForm from "../components/MultiStepEnquiryForm";
+import MultiStepEnquiryForm from "../components/EnquiryFormLoader";
 import { EnquirySource } from "../types/enquiry";
 import "./PricingPage.css";
 

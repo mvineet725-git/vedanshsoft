@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Layout from "./Layout";
 import Seo from "./Seo";
-import MultiStepEnquiryForm from "./MultiStepEnquiryForm";
+import MultiStepEnquiryForm from "./EnquiryFormLoader";
 import ProductLogo from "./ProductLogo";
 import { PRODUCTS, productForInterest } from "../lib/products";
 import { staticPageSeo, type StaticPagePath } from "../lib/pageMeta";

@@ -3,7 +3,7 @@ import Layout from "../components/Layout";
 import Seo from "../components/Seo";
 import { staticPageSeo } from "../lib/pageMeta";
 import Icon from "../components/Icon";
-import MultiStepEnquiryForm from "../components/MultiStepEnquiryForm";
+import MultiStepEnquiryForm from "../components/EnquiryFormLoader";
 import {
   COMPANY_ADDRESS_FULL,
   COMPANY_ADDRESS_MAPS_QUERY,

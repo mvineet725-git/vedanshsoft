@@ -91,6 +91,9 @@ cd backend && dotnet build && dotnet test
 # Frontend lint + type-check + production build
 cd frontend && npm run lint && npm run build
 
+# Frontend unit tests (Vitest: src/**/*.test.ts and api-tests/)
+cd frontend && npm test
+
 # Frontend end-to-end smoke tests (after the build; uses the installed Google Chrome locally)
 cd frontend && npm run test:e2e
 ```

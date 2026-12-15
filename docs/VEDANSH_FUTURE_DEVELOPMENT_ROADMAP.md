@@ -42,10 +42,10 @@
 | R-21 | P2 | SEO | Content plan: 2 articles a month + Apartment and Tuition landing pages | M (ongoing) | Low | R-09 |
 | R-22 | P2 | Business | Indicative pricing on `/pricing` (**approved; waiting for the owner's prices**) | S | Low | Owner pricing |
 | R-23 | P2 | Security | Dependency vulnerability scans in CI (**done**) | S | Low | — |
-| R-24 | P2 | Technical | Component tests for the inquiry form and branding helpers | M | Low | — |
+| R-24 | P2 | Technical | Component tests for the inquiry form and branding helpers (**done**) | M | Low | — |
 | R-25 | P2 | Business | WhatsApp Business, reply templates, response-time target (**Owner**) | S | Low | — |
 | R-26 | P3 | UI | Home page consolidation (**deferred by the owner on 14 Dec 2026**) | M | Low | R-02 data |
-| R-27 | P3 | Performance | Lazy-load Contact and Pricing pages and lower home sections | S | Low | R-12 |
+| R-27 | P3 | Performance | Lazy-load Contact and Pricing pages and lower home sections (**done, form instead of pages**) | S | Low | R-12 |
 | R-28 | P3 | Technical | Archive outdated root-level docs | S | Low | — |
 | R-29 | P3* | Security | Admin "change password"; shorter token lifetime | S–M | Low | R-11 |
 | R-30 | P3* | Technical | Send emails in the background with retry | M | Medium | R-11 |
@@ -228,6 +228,7 @@
 * **Recommendation:** add `npm audit --omit=dev --audit-level=high` and `dotnet list package --vulnerable` steps. Warn-only for 2 weeks, then fail the build. **Effort:** S.
 
 ### R-24: Component tests (P2, Technical)
+* **Status (15 Dec 2026): done.** Vitest runs 80 unit tests in CI (`npm test`): form validation, the WhatsApp message builder, product helpers and the WhatsApp link, the inbox-copy client, page titles and descriptions (limits, uniqueness, sitemap match) and the `/api/inquiry` function with a mocked mail transport. The message builder moved to `src/lib/inquiryMessage.ts` so it can be tested directly. Browser-level form behaviour stays covered by the Playwright suite (R-12), so no separate DOM test library was added.
 * **Recommendation:** Vitest + React Testing Library for the form validation and message builder, `products.ts` helpers and `whatsappLink`. **Effort:** M.
 
 ### R-25: WhatsApp operations (P2, Owner)
@@ -237,6 +238,7 @@
 * Merge the 3 overlapping "why us" sections and the repeated demo links. **Revisit when R-02 shows scroll depth.**
 
 ### R-27: Lazy-load more routes (P3, Performance)
+* **Status (15 Dec 2026): done, differently.** Measuring the main bundle showed Contact and Pricing add only about 4–5 KB each, while the inquiry form's libraries (zod, react-hook-form) were the largest part. The form now loads as its own chunk behind a same-size placeholder (`EnquiryFormLoader`): first-load JavaScript went from 132.5 KB to 93.3 KB compressed (−30%). A size-matched fallback font also removed the layout shift when Inter loads (home page desktop CLS 0.111 → 0.001).
 * Move Contact and Pricing (and below-the-fold home sections) to lazy chunks. Measure before and after with PageSpeed Insights. **Effort:** S.
 
 ### R-28: Archive outdated docs (P3)

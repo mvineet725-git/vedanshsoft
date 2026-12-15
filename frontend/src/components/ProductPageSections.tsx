@@ -4,7 +4,7 @@ import Icon from "./Icon";
 import FeatureCard from "./FeatureCard";
 import FaqAccordion from "./FaqAccordion";
 import ProductLogo from "./ProductLogo";
-import MultiStepEnquiryForm from "./MultiStepEnquiryForm";
+import MultiStepEnquiryForm from "./EnquiryFormLoader";
 import { PRODUCT_CONTENT } from "../data/productContent";
 import { PRODUCTS, demoCtaLabel, productFullName, type ProductKey } from "../lib/products";
 import {
