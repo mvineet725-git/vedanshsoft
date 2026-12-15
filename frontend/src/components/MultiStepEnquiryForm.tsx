@@ -12,7 +12,7 @@ import {
   ProductInterest,
 } from "../types/enquiry";
 import Icon from "./Icon";
-import { COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE_DISPLAY, COMPANY_PHONE_TEL, whatsappLink } from "../lib/constants";
+import { COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE_DISPLAY, COMPANY_PHONE_TEL, DEMO_BOOKING_URL, whatsappLink } from "../lib/constants";
 import { track, type AnalyticsProperties } from "../lib/analytics";
 import { sendInquiryCopy } from "../lib/inquiryCopy";
 import { EDUCATION, SOCIETY, productForInterest, productFromParam } from "../lib/products";
@@ -217,6 +217,19 @@ export default function MultiStepEnquiryForm({
             </p>
             <p className="text-muted">WhatsApp did not open? Use the button below, or send the same inquiry by email.</p>
           </>
+        )}
+        {DEMO_BOOKING_URL && (
+          <p>
+            <a
+              href={DEMO_BOOKING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary btn-sm"
+              onClick={() => track("demo_booking_click", { page: "inquiry_confirmation" })}
+            >
+              <Icon name="calendar" size={16} /> Book a demo time
+            </a>
+          </p>
         )}
         <div className="ms-confirmation-contacts">
           <a href={sent.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">

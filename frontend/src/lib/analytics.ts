@@ -25,6 +25,7 @@ export type AnalyticsEvent =
   | "enquiry_form_submitted"
   | "enquiry_form_failed"
   | "whatsapp_click"
+  | "demo_booking_click"
   | "phone_click"
   | "demo_interaction"
   | "solution_finder_completed"

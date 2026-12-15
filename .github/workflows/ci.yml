@@ -30,6 +30,15 @@ jobs:
       - name: Test
         run: dotnet test --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
 
+      # Report-only until the backend upgrade (roadmap R-11): it still has known-vulnerable
+      # transitive packages, and it is not hosted. Turn this into a failure once R-11 is done.
+      - name: Dependency vulnerability scan (report only)
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable-packages.txt
+          if grep -qE '^\s+>' vulnerable-packages.txt; then
+            echo "::warning title=Vulnerable NuGet packages::Known-vulnerable backend packages found (see this step's log). Fix with roadmap R-11 before the backend is hosted."
+          fi
+
       - name: Publish test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -55,6 +64,10 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # Fails the build when a production dependency has a known high or critical vulnerability.
+      - name: Dependency vulnerability scan
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Lint
         run: npm run lint

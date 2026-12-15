@@ -5,6 +5,10 @@ export const COMPANY_PHONE_RAW = "9172476575";
 export const COMPANY_EMAIL = "vedanshsoft@gmail.com";
 export const WHATSAPP_NUMBER = "919172476575";
 
+// Online demo booking page (e.g. a Google Calendar appointment schedule link). While empty,
+// the "Book a demo time" buttons stay hidden. Paste the full https:// link here to show them.
+export const DEMO_BOOKING_URL = "";
+
 export const COMPANY_ADDRESS_LINE1 = "Plot No 106, Mangalmurti Colony";
 export const COMPANY_ADDRESS_LINE2 = "Near ITI College, Wanadongri";
 export const COMPANY_ADDRESS_CITY = "Nagpur";

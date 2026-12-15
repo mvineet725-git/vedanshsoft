@@ -10,6 +10,7 @@ import {
   COMPANY_EMAIL,
   COMPANY_PHONE_DISPLAY,
   COMPANY_PHONE_TEL,
+  DEMO_BOOKING_URL,
   whatsappLink,
 } from "../lib/constants";
 import { EnquirySource, ProductInterest } from "../types/enquiry";
@@ -83,6 +84,22 @@ export default function ContactPage() {
                   <span className="text-muted" style={{ display: "block" }}>Chat with our team</span>
                 </span>
               </a>
+
+              {DEMO_BOOKING_URL && (
+                <a
+                  href={DEMO_BOOKING_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-channel"
+                  onClick={() => track("demo_booking_click", { page: "contact" })}
+                >
+                  <span className="contact-channel-icon"><Icon name="calendar" /></span>
+                  <span>
+                    <strong>Book a Demo Time</strong>
+                    <span className="text-muted" style={{ display: "block" }}>Pick a slot that suits you</span>
+                  </span>
+                </a>
+              )}
 
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${COMPANY_ADDRESS_MAPS_QUERY}`}

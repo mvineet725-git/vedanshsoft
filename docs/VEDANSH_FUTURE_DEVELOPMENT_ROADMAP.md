@@ -25,23 +25,23 @@
 | R-04 | P1 | Security | Upgrade React Router to ≥ 7.18.5 (**done**) | S | Low | — |
 | R-05 | P1 | SEO | Submit the sitemap and request indexing in Search Console (**Owner**) | S | Low | — |
 | R-06 | P1 | SEO/Performance | Pre-render page-specific HTML heads for every sitemap route (**done**) | M | Low | — |
-| R-07 | P1 | Business/UI | Real product screenshots and 2 short demo videos | M | Low | R-09; access to the products |
+| R-07 | P1 | Business/UI | Real product screenshots and 2 short demo videos (**approved; waiting for screenshots/video or product access**) | M | Low | R-09; access to the products |
 | R-08 | P1 | SEO/Business | Google Business Profile and consistent directory listings (**Owner**) | S | Low | — |
 | R-09 | P1 | Business | Confirm every advertised feature against the real products (**Owner**) | S | Low | — |
-| R-10 | P1 | Reliability | Free uptime monitoring with alerts | S | Low | — |
+| R-10 | P1 | Reliability | Free uptime monitoring with alerts (**done**) | S | Low | — |
 | R-11 | P1* | Security/Technical | Backend: upgrade to .NET 10 LTS and patch vulnerable packages | M | Medium | Backend hosting decision |
 | R-12 | P2 | Technical | Committed end-to-end smoke tests in CI (**done**) | M | Low | — |
 | R-13 | P2 | Technical | Make production deploys wait for CI (**owner setting pending**) | S | Low | R-12 |
 | R-14 | P2 | SEO | Shorten titles and descriptions (**done**) | S | Low | R-06 (same files) |
 | R-15 | P2 | Performance/Privacy | Self-host the Inter font (**done**) | S | Low | — |
-| R-16 | P2 | UI/Branding | Product pages: "A Product of Vedansh Software Services" endorsement line | S | Low | Owner confirms wording |
-| R-17 | P2 | Business | Online demo booking link after the form | S | Low | Owner calendar |
+| R-16 | P2 | UI/Branding | Product pages: "A Product of Vedansh Software Services" endorsement line (**closed: owner keeps "by Vedansh Software Services"**) | S | Low | Owner confirms wording |
+| R-17 | P2 | Business | Online demo booking link after the form (**built; waiting for the booking link**) | S | Low | Owner calendar |
 | R-18 | P2* | Security | Backend go-live hardening: forwarded headers, CSP/CORS, monitoring | M | Medium | R-11, hosting |
 | R-19 | P2* | Technical/Business | Lead model improvements: closing reason, UTM, status history, data checks | M | Medium | R-11 |
 | R-20 | P2 | Security/Privacy | Privacy Policy update: analytics, fonts, retention and deletion | S | Low | R-02, R-03, R-15 |
 | R-21 | P2 | SEO | Content plan: 2 articles a month + Apartment and Tuition landing pages | M (ongoing) | Low | R-09 |
-| R-22 | P2 | Business | Indicative pricing on `/pricing` (**Owner decision**) | S | Low | Owner pricing |
-| R-23 | P2 | Security | Dependency vulnerability scans in CI | S | Low | — |
+| R-22 | P2 | Business | Indicative pricing on `/pricing` (**approved; waiting for the owner's prices**) | S | Low | Owner pricing |
+| R-23 | P2 | Security | Dependency vulnerability scans in CI (**done**) | S | Low | — |
 | R-24 | P2 | Technical | Component tests for the inquiry form and branding helpers | M | Low | — |
 | R-25 | P2 | Business | WhatsApp Business, reply templates, response-time target (**Owner**) | S | Low | — |
 | R-26 | P3 | UI | Home page consolidation (**deferred by the owner on 14 Dec 2026**) | M | Low | R-02 data |
@@ -124,6 +124,7 @@
 * **Testing:** `curl` each sitemap URL and check its unique `<title>`, canonical and `og:url`; Facebook Sharing Debugger on 3 URLs; no double tags after React hydrates.
 
 ### R-07: Real product visuals (P1, Business/UI)
+* **Status (15 Dec 2026):** approved. Needs the owner to share real screenshots or recordings (demo data only), or access to the products; nothing can be shown until then.
 * **Current state:** only hand-built mockups with sample data.
 * **Gap:** buyers cannot see the actual software.
 * **Recommendation:** 4–6 screenshots per product and one 2–3 minute walkthrough video each, recorded **with demo data only**. Embed with a lightweight "click to play" pattern so performance is unaffected. Label them as demo data.
@@ -141,6 +142,7 @@
 * **Testing:** spot-check the pages against the signed-off list.
 
 ### R-10: Uptime monitoring (P1, Reliability)
+* **Status (15 Dec 2026): done.** `.github/workflows/uptime.yml` checks the home page, both product pages, the contact page, the sitemap and `/api/inquiry` every 15 minutes (3 tries each). A failure fails the run, and GitHub emails the account that owns the workflow; check GitHub → Settings → Notifications → Actions. GitHub can start scheduled runs late and pauses them after 60 days without repository activity.
 * **Recommendation:** a free monitor checking `https://www.vedanshsoft.com/` every 5 minutes (and `/api/health` once the backend is hosted), alerting by email or SMS. **Effort:** S. **Testing:** a deliberate test alert reaches the owner.
 
 ### R-11: Backend runtime upgrade (P1*, blocking for backend go-live)
@@ -171,12 +173,14 @@
 * **Testing:** visual comparison of 6 pages; no request to Google domains; CLS unchanged or better.
 
 ### R-16: Endorsement line wording (P2, UI/Branding)
+* **Status (15 Dec 2026): closed.** The owner chose to keep "by Vedansh Software Services". No change.
 * **Current state:** product logos show "by Vedansh Software Services" (`frontend/src/components/ProductLogo.tsx:75`); `PRODUCT_BRANDING_GUIDELINES.md` documents "SocietySphere by Vedansh Software Services".
 * **Gap:** this brief requires "**A Product of Vedansh Software Services**" on both products.
 * **Recommendation:** the owner confirms which wording is final. If it is the new one, change the single string in `ProductLogo.tsx`, update the branding guidelines, and add the line visibly to both product heroes. **Effort:** S.
 * **Testing:** visible on both product pages at 390 px and 1366 px; no layout overflow.
 
 ### R-17: Online demo booking (P2, Business)
+* **Status (15 Dec 2026): built, waiting for the link.** "Book a demo time" buttons on the inquiry confirmation screen and the contact page appear as soon as `DEMO_BOOKING_URL` in `frontend/src/lib/constants.ts` holds the owner's booking-page link. Clicks are tracked as `demo_booking_click`.
 * **Recommendation:** a free booking-page link (e.g. a Google Calendar appointment schedule) shown on the confirmation screen and the contact page. **Effort:** S (needs the CSP only if embedded; prefer a plain link).
 * **Testing:** the link opens; bookings reach the owner's calendar.
 
@@ -216,9 +220,11 @@
 * **Testing:** each new page is in the sitemap and has a unique title, description and canonical, and is linked from a related page.
 
 ### R-22: Indicative pricing (P2, Owner decision)
+* **Status (15 Dec 2026):** the owner approved showing indicative prices. Waiting for the actual starting prices per product; none will be invented.
 * **Recommendation:** if the owner decides on real starting prices, show "from ₹…" ranges on `/pricing` and the product pages. **Nothing is invented here.** **Effort:** S after the decision.
 
 ### R-23: Dependency scans in CI (P2, Security)
+* **Status (15 Dec 2026): done.** CI runs `npm audit --omit=dev --audit-level=high` (fails the build) and `dotnet list package --vulnerable --include-transitive` (a warning only until R-11, because the unhosted backend still has known-vulnerable packages).
 * **Recommendation:** add `npm audit --omit=dev --audit-level=high` and `dotnet list package --vulnerable` steps. Warn-only for 2 weeks, then fail the build. **Effort:** S.
 
 ### R-24: Component tests (P2, Technical)

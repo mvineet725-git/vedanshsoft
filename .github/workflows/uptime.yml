@@ -1,0 +1,52 @@
+name: Uptime
+
+# Checks the live site every 15 minutes (roadmap R-10). When a check fails, the run fails
+# and GitHub emails the account that owns this workflow (Settings > Notifications > Actions
+# must allow failure emails). GitHub may start scheduled runs a few minutes late, and it
+# pauses schedules in a repository with no activity for 60 days; re-enable them from the
+# Actions tab if that happens.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Live site check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check pages and the inquiry function
+        shell: bash
+        run: |
+          set -u
+          site="https://www.vedanshsoft.com"
+          failed=0
+
+          # expect <path> <status> <text that must appear in the response>
+          expect() {
+            local path="$1" status="$2" text="$3" body code
+            for attempt in 1 2 3; do
+              body=$(curl -sS -m 20 -w '\n%{http_code}' "$site$path" 2>&1) || true
+              code="${body##*$'\n'}"
+              if [ "$code" = "$status" ] && grep -qF -- "$text" <<<"$body"; then
+                echo "OK    $path ($code)"
+                return 0
+              fi
+              sleep 10
+            done
+            echo "::error title=Site check failed::$path returned $code; expected $status containing \"$text\""
+            failed=1
+          }
+
+          expect "/" 200 "SocietySphere"
+          expect "/societysphere" 200 "SocietySphere"
+          expect "/educationsphere" 200 "EducationSphere"
+          expect "/contact" 200 "<div id=\"root\">"
+          expect "/sitemap.xml" 200 "<urlset"
+          expect "/api/inquiry" 405 "method_not_allowed"
+
+          exit "$failed"

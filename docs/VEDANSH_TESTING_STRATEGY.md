@@ -39,7 +39,7 @@ The same structure applies to both products. Run it for **SocietySphere** (`/soc
 
 | # | Step | Expected result |
 |---|---|---|
-| J1 | Open the product page | Correct title and H1; product mark visible; the company endorsement line is visible (today "by Vedansh Software Services"; "A Product of Vedansh Software Services" once R-16 is done); no console errors |
+| J1 | Open the product page | Correct title and H1; product mark visible; the company endorsement line "by Vedansh Software Services" is visible (wording confirmed by the owner, R-16); no console errors |
 | J2 | Understand the offering | Feature, audience and FAQ sections render; "Sample data" labels are present on every illustrative number |
 | J3 | Click the primary demo CTA | Goes to `/contact?product=…&demo=true` with the product preselected |
 | J4 | Complete the form with valid data (test data such as `test.person@example.com` only) | Review step shows the entries; Submit opens a WhatsApp URL whose text includes product, category, organization, city, name, mobile, email, requirements and campaign |
