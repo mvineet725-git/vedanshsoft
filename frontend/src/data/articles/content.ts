@@ -128,7 +128,7 @@ export const ARTICLES: Article[] = [
     title: "What to Look for in Society Management Software",
     category: "Society Management",
     metaDescription:
-      "Practical questions to ask when evaluating society management software, focused on your committee's actual day-to-day operations rather than feature checklists.",
+      "Practical questions to ask when evaluating society management software, focused on your committee's day-to-day operations rather than feature checklists.",
     summary:
       "A feature list alone doesn't tell you whether software will actually fit your society's operations. Here's what to check during evaluation.",
     publishedDate: "2026-09-23",
@@ -248,7 +248,7 @@ export const ARTICLES: Article[] = [
     title: "Manual Registers vs. Education Management Software",
     category: "Education Management",
     metaDescription:
-      "A balanced, honest comparison of manual registers and spreadsheets versus dedicated education management software for schools, colleges, and coaching institutes.",
+      "A balanced comparison of manual registers and spreadsheets versus education management software for schools, colleges, and coaching institutes.",
     summary:
       "Manual registers work fine at a small scale. Here's a realistic look at where they start to break down, and what a dedicated system changes.",
     publishedDate: "2026-10-10",

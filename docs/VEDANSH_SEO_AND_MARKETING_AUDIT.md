@@ -39,6 +39,8 @@ All checks were run against `https://www.vedanshsoft.com`. Rankings and traffic 
 
 ### SEO-02: Medium: many titles and descriptions are longer than Google displays
 
+> **Fixed 15 Dec 2026 (R-14):** all 27 pages now have titles of at most 60 characters and descriptions of at most 155, edited in `frontend/src/lib/pageMeta.ts`, `products.ts` and the article data.
+
 * **Evidence (live lengths):**
   * **18 titles** over about 60 characters: Home 79, Products 73, SocietySphere 79, **EducationSphere 98**, Cooperative 90, School 73, Coaching 81, both demo pages 75–77, How We Work 62, and all 8 articles (70–86).
   * **17 descriptions** over about 160 characters: Home 203, Products 202, SocietySphere 200, Contact 192, School 191, EducationSphere 189, … and one article at 161.

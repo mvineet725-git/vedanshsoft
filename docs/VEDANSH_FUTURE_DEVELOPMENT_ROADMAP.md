@@ -3,7 +3,7 @@
 **Assessment date:** 14 December 2026 · **Code version assessed:** commit `fdb35eb`
 **Part of:** [Master Technical Assessment](VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) · Covers prompt phases 15 and 16.
 
-> **Status (14 Dec 2026):** the owner approved **R-02** (analytics) and **R-03 option A** (emailed inquiry copy). Both are built and deployed, together with the Privacy Policy part of **R-20**. Both stay switched off until the owner finishes the setup in [Production Readiness §4](VEDANSH_PRODUCTION_READINESS_REPORT.md#4-manual-actions-required-from-the-owner). On 15 Dec 2026 the owner also approved **R-04** (React Router 7.18.7, `npm audit` clean) and **R-06** (a static HTML head for all 27 sitemap pages, from `src/lib/pageMeta.ts`); both are done and live. Every other item is still a proposal and starts only after explicit approval.
+> **Status (14 Dec 2026):** the owner approved **R-02** (analytics) and **R-03 option A** (emailed inquiry copy). Both are built and deployed, together with the Privacy Policy part of **R-20**. Both stay switched off until the owner finishes the setup in [Production Readiness §4](VEDANSH_PRODUCTION_READINESS_REPORT.md#4-manual-actions-required-from-the-owner). On 15 Dec 2026 the owner also approved **R-04** (React Router 7.18.7, `npm audit` clean) and **R-06** (a static HTML head for all 27 sitemap pages, from `src/lib/pageMeta.ts`); both are done and live. **R-14** (shorter titles and descriptions) followed the same day. Every other item is still a proposal and starts only after explicit approval.
 
 **Priorities:**
 * **P0:** critical; act now.
@@ -32,7 +32,7 @@
 | R-11 | P1* | Security/Technical | Backend: upgrade to .NET 10 LTS and patch vulnerable packages | M | Medium | Backend hosting decision |
 | R-12 | P2 | Technical | Committed end-to-end smoke tests in CI | M | Low | — |
 | R-13 | P2 | Technical | Make production deploys wait for CI | S | Low | R-12 |
-| R-14 | P2 | SEO | Shorten titles and descriptions | S | Low | R-06 (same files) |
+| R-14 | P2 | SEO | Shorten titles and descriptions (**done**) | S | Low | R-06 (same files) |
 | R-15 | P2 | Performance/Privacy | Self-host the Inter font | S | Low | — |
 | R-16 | P2 | UI/Branding | Product pages: "A Product of Vedansh Software Services" endorsement line | S | Low | Owner confirms wording |
 | R-17 | P2 | Business | Online demo booking link after the form | S | Low | Owner calendar |

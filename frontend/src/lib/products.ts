@@ -58,9 +58,9 @@ export const PRODUCTS: Record<ProductKey, ProductBrand> = {
     demoEnquiryPath: "/contact?product=society&demo=true",
     pricingEnquiryPath: "/pricing?product=society",
     ogImage: "/og-societysphere.png",
-    seoTitle: "SocietySphere | Housing Society Management Software | Vedansh Software Services",
+    seoTitle: "SocietySphere: Housing Society Management Software",
     seoDescription:
-      "SocietySphere is society management software for housing societies, cooperative housing societies and apartment associations in India: residents, flats, maintenance collection, complaints and notices.",
+      "SocietySphere is society management software for housing societies, cooperative societies and apartment associations: residents, maintenance and notices.",
     productInterest: ProductInterest.SocietyManagementSoftware,
   },
   education: {
@@ -76,9 +76,9 @@ export const PRODUCTS: Record<ProductKey, ProductBrand> = {
     demoEnquiryPath: "/contact?product=education&demo=true",
     pricingEnquiryPath: "/pricing?product=education",
     ogImage: "/og-educationsphere.png",
-    seoTitle: "EducationSphere | Education Management Software for Schools & Coaching | Vedansh Software Services",
+    seoTitle: "EducationSphere: School & Coaching Management Software",
     seoDescription:
-      "EducationSphere is education management software for coaching classes, tuition classes, schools, colleges and training institutes in India: students, admissions, fees, attendance and exams.",
+      "EducationSphere is education management software for coaching classes, tuition classes, schools and colleges: students, admissions, fees and attendance.",
     productInterest: ProductInterest.EducationManagementSoftware,
   },
 };
