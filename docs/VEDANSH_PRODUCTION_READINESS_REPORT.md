@@ -44,7 +44,7 @@ The backend is **not ready to host as-is**. This is expected; the steps below ke
 
 | # | Requirement | Status | Reference |
 |---|---|---|---|
-| 1 | Upgrade to .NET 10 LTS and patch vulnerable packages | ❌ | Security S-01 |
+| 1 | Upgrade to .NET 10 LTS and patch vulnerable packages | ✅ 16 Dec 2026 (host on runtime 10.0.16 or later) | Security S-01 |
 | 2 | Choose a host (avoid the work Azure account, per the owner's instruction) and a managed database with automated backups | ❌ | `DATABASE_BACKUP_AND_RECOVERY.md` |
 | 3 | `api.vedanshsoft.com` DNS + HTTPS | ❌ | Owner + host |
 | 4 | Environment variables: `DatabaseProvider=SqlServer`, `ConnectionStrings__SqlServer`, `Jwt__Secret` (≥32 bytes), `Cors__AllowedOrigins__0=https://www.vedanshsoft.com`, `Email__*` with a Gmail **app password**, then `ADMIN_SEED_*` for the first start only | ❌ | `PRODUCTION_ENVIRONMENT_VARIABLES.md` |

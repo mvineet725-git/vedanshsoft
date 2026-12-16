@@ -8,7 +8,7 @@ colors and naming rules are in [PRODUCT_BRANDING_GUIDELINES.md](PRODUCT_BRANDING
 ## Stack
 
 - **Frontend:** React 19 + TypeScript (Vite), React Router, React Hook Form + Zod
-- **Backend:** ASP.NET Core 8 Web API, EF Core, ASP.NET Core Identity + JWT
+- **Backend:** ASP.NET Core 10 (LTS) Web API, EF Core, ASP.NET Core Identity + JWT
 - **Database:** SQLite (local development) / SQL Server (production) — same EF Core
   models, switched via configuration (`DatabaseProvider`); see
   [docs/DATABASE.md](docs/DATABASE.md) for why each provider has its own migration set
@@ -46,7 +46,7 @@ vsite/
 ### Prerequisites
 
 - Node.js 20+
-- .NET 8 SDK
+- .NET 10 SDK (to host the backend, use the .NET 10 runtime 10.0.16 or later)
 - (Production only) SQL Server — local dev uses SQLite, no install required
 
 ### Backend

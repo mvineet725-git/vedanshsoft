@@ -38,7 +38,7 @@ The main weaknesses are in **business operations, not code quality**:
 2. **Leads can disappear.** A visitor who fills in the form but does not press Send in WhatsApp leaves no trace. This most likely happens on desktop computers.
 3. **Buyers cannot see the real product.** Only illustrative mockups are shown, and the advertised features have not been checked against the real software in this assessment (the product code is not in this repository).
 4. **Search and link previews are only partly optimized.** Only 3 of 27 pages carry page-specific metadata without JavaScript.
-5. **The backend needs a runtime upgrade before it can ever be hosted.** .NET 8 support ended on 10 Nov 2026.
+5. **The backend needs a runtime upgrade before it can ever be hosted.** .NET 8 support ended on 10 Nov 2026. *(Done 16 Dec 2026: now .NET 10 LTS, R-11.)*
 
 There is **one P0 item**: confirm the Vercel plan allows commercial use. That is an account check, not a code problem. No critical security vulnerability, data-loss bug or broken core workflow was found.
 

@@ -29,7 +29,7 @@
 | R-08 | P1 | SEO/Business | Google Business Profile and consistent directory listings (**Owner**) | S | Low | — |
 | R-09 | P1 | Business | Confirm every advertised feature against the real products (**Owner**) | S | Low | — |
 | R-10 | P1 | Reliability | Free uptime monitoring with alerts (**done**) | S | Low | — |
-| R-11 | P1* | Security/Technical | Backend: upgrade to .NET 10 LTS and patch vulnerable packages | M | Medium | Backend hosting decision |
+| R-11 | P1* | Security/Technical | Backend: upgrade to .NET 10 LTS and patch vulnerable packages (**done**) | M | Medium | Backend hosting decision |
 | R-12 | P2 | Technical | Committed end-to-end smoke tests in CI (**done**) | M | Low | — |
 | R-13 | P2 | Technical | Make production deploys wait for CI (**owner setting pending**) | S | Low | R-12 |
 | R-14 | P2 | SEO | Shorten titles and descriptions (**done**) | S | Low | R-06 (same files) |
@@ -146,6 +146,7 @@
 * **Recommendation:** a free monitor checking `https://www.vedanshsoft.com/` every 5 minutes (and `/api/health` once the backend is hosted), alerting by email or SMS. **Effort:** S. **Testing:** a deliberate test alert reaches the owner.
 
 ### R-11: Backend runtime upgrade (P1*, blocking for backend go-live)
+* **Status (16 Dec 2026): done.** API and tests target `net10.0`; ASP.NET Core, EF Core, Identity and the test host are 10.0.16; MailKit 4.18.2 (5.x changed the send API, so the 4.x line was kept); `Microsoft.Bcl.Cryptography` pinned to 10.0.16; test packages updated (FluentAssertions kept on 6.x, because 8.x needs a paid licence). No vulnerable packages remain and CI now fails on any. Both migration sets report no pending model changes, so the database schema is unchanged. All 28 tests pass, and the API was run locally: migrations, health, Swagger, inquiry submission and validation, login and admin authorization all behaved as before. Host it on the .NET runtime 10.0.16 or later.
 * **Current state:** `net8.0` (support ended 10 Nov 2026); vulnerable transitive packages ([S-01](VEDANSH_SECURITY_GAP_ANALYSIS.md)).
 * **Recommendation:** move to .NET 10 LTS; update EF Core, Identity, JwtBearer, MailKit, Swashbuckle and the test packages; re-scan until clean; regenerate nothing in the migrations unless the model changes.
 * **Risk:** Medium (framework upgrade). **Effort:** M.

@@ -50,6 +50,8 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-01: High (backend go-live blocker): .NET 8 is out of support, and some backend dependencies have known vulnerabilities
 
+> **Fixed 16 Dec 2026 (R-11):** the API and tests target .NET 10 LTS with ASP.NET Core, EF Core and Identity 10.0.16, MailKit 4.18.2 and `Microsoft.Bcl.Cryptography` pinned to 10.0.16. `dotnet list package --vulnerable --include-transitive` reports no vulnerable packages, and CI now fails if one appears. When hosting, use the .NET runtime 10.0.16 or later (the same advisory, GHSA-jhxf-6qff-p2jg, covers runtimes up to 10.0.15).
+
 * **Evidence:** `VedanshSoftware.Api.csproj` targets `net8.0`. Microsoft ended support for .NET 8 on 10 Nov 2026. `dotnet list package --vulnerable` reports High advisories in transitive packages: `Microsoft.Bcl.Cryptography 10.0.0`, `System.Security.Cryptography.Pkcs 10.0.0` and `SQLitePCLRaw.lib.e_sqlite3 2.1.6`. The test project also reports `System.Net.Http 4.3.0` and `System.Text.RegularExpressions 4.3.0`.
 * **Business impact:** none today (the backend is not hosted). Hosting it as-is would put customer inquiry data on a runtime that no longer gets security fixes.
 * **Technical impact:** no future CVE patches; vulnerable cryptography and SQLite libraries.

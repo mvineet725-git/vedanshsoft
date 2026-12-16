@@ -33,7 +33,7 @@ vsite/
 │  ├─ vite.config.ts         Build, incl. a plugin that writes product-specific HTML heads
 │  └─ vercel.json            Redirects, SPA rewrite, security headers
 ├─ backend/
-│  ├─ VedanshSoftware.Api/   ASP.NET Core 8 Web API (≈1,650 lines of C#)
+│  ├─ VedanshSoftware.Api/   ASP.NET Core Web API, .NET 10 since 16 Dec 2026 (≈1,650 lines of C#)
 │  └─ VedanshSoftware.Api.Tests/  28 xUnit integration tests
 ├─ docs/                     API, database, deployment, analytics, admin provisioning, these assessment docs
 ├─ .github/workflows/ci.yml  CI: backend build+test, frontend lint+typecheck+build
@@ -51,7 +51,7 @@ vsite/
 | Charts | Recharts 3.10 (only in lazily loaded demo and admin pages) |
 | Build and lint | Vite 8.3, oxlint |
 | Hosting | Vercel (Git integration, auto-deploy on push to `main`) |
-| API | ASP.NET Core **8.0** (`net8.0`), controllers, JWT bearer auth |
+| API | ASP.NET Core **8.0** (`net8.0`) at assessment time; **upgraded to .NET 10 LTS (`net10.0`, packages 10.0.16) on 16 Dec 2026 (R-11)**. Controllers, JWT bearer auth |
 | Data access | EF Core 8.0.11, two migration sets (SQLite and SQL Server) |
 | Identity | ASP.NET Core Identity (`AdminUser`, roles `Admin` and `Staff`) |
 | Email | MailKit 4.18.1 over SMTP (Gmail, app password) |
@@ -154,7 +154,7 @@ Development and production are separated by: `ASPNETCORE_ENVIRONMENT` (Swagger o
 
 | # | Item | Evidence | Why it matters |
 |---|---|---|---|
-| A1 | Backend targets **.NET 8**, whose Microsoft support ended on **10 Nov 2026** | `VedanshSoftware.Api.csproj` (`net8.0`) | It must be upgraded to .NET 10 LTS before the backend is hosted. An unsupported runtime gets no security patches. |
+| A1 | Backend targets **.NET 8**, whose Microsoft support ended on **10 Nov 2026** (**fixed 16 Dec 2026: now .NET 10 LTS**) | `VedanshSoftware.Api.csproj` (`net8.0`) | It must be upgraded to .NET 10 LTS before the backend is hosted. An unsupported runtime gets no security patches. |
 | A2 | **Inquiries are not recorded** by any system we control in live mode | `MultiStepEnquiryForm.tsx:170-179` | The business cannot see visitors who filled the form but never pressed Send, and has no lead history apart from WhatsApp chats. |
 | A3 | **No analytics provider connected**: `track()` does nothing in production | `lib/analytics.ts` (no-op sink) | Traffic, conversion and campaign results cannot be measured. |
 | A4 | SPA serves an **empty `<div id="root">`**; only `/`, `/societysphere` and `/educationsphere` have page-specific static `<head>` tags | Live HTML; `vite.config.ts` plugin | Search engines and link-preview bots that do not run JavaScript see generic metadata for the other 24 sitemap URLs. |
