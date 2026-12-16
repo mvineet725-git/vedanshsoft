@@ -81,5 +81,5 @@ Run every one of these for real against the live URLs — not assumed from local
 ## Final Sign-off
 
 - [ ] All items above are checked
-- [ ] `PRODUCTION_READINESS_REPORT.md`'s "Outstanding — Requires Your Input" items are either resolved or explicitly accepted as a known, documented limitation by the business owner
+- [ ] The backend go-live checklist in `docs/VEDANSH_PRODUCTION_READINESS_REPORT.md` (§3) is complete, or each open item is explicitly accepted as a known, documented limitation by the business owner
 - [ ] Launch decision recorded: ________________ (date / who approved)

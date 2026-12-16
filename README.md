@@ -99,10 +99,9 @@ cd frontend && npm run test:e2e
 ```
 
 These same commands run automatically in CI on every push/PR to `main` (see
-`.github/workflows/ci.yml`). See [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
-for the full executed test results and known gaps, and
-[PRODUCTION_TEST_REPORT.md](PRODUCTION_TEST_REPORT.md) for the production
-readiness test summary.
+`.github/workflows/ci.yml`), together with dependency vulnerability scans. See
+[docs/VEDANSH_TESTING_STRATEGY.md](docs/VEDANSH_TESTING_STRATEGY.md) for what is
+covered and the critical customer journeys.
 
 ## Database Migrations
 
@@ -183,12 +182,13 @@ Once logged in at `/admin/login`, authorized staff can:
   [docs/ADMIN_PROVISIONING.md](docs/ADMIN_PROVISIONING.md) for the current process.
 - Email sending requires a Gmail App Password to be configured; until then the
   app logs intended emails instead of sending them.
-- No frontend automated test suite yet (Vitest/Playwright) — frontend
-  correctness currently rests on manual testing plus CI's lint + TypeScript
-  type-check on every push. The backend has full integration test coverage
-  (`backend/VedanshSoftware.Api.Tests`).
+- Frontend: Vitest unit tests (`npm test`) and Playwright browser smoke tests
+  (`npm run test:e2e`) run in CI on every push. The backend has full
+  integration test coverage (`backend/VedanshSoftware.Api.Tests`).
 - Backend/database hosting has not yet been chosen; see
   [PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md).
 
-See [PRODUCTION_READINESS_REPORT.md](PRODUCTION_READINESS_REPORT.md) for the
-full production-readiness audit.
+See [docs/VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md](docs/VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md)
+for the full technical and business assessment and
+[docs/VEDANSH_FUTURE_DEVELOPMENT_ROADMAP.md](docs/VEDANSH_FUTURE_DEVELOPMENT_ROADMAP.md)
+for the roadmap. Older reports are in [docs/archive/](docs/archive/).

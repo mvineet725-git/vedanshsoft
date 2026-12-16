@@ -1,11 +1,13 @@
 # Production Test Report
 
+> **Archived on 16 Dec 2026.** This snapshot (17 Oct 2026) describes tests of the earlier backend-first plan. It is kept for history only and no longer matches the site. For the current state see [the Master Technical Assessment](../VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) and [the Production Readiness Report](../VEDANSH_PRODUCTION_READINESS_REPORT.md).
+
 **Date:** 2026-10-17
 
 This is the production-readiness test summary. It reports only what was
 actually executed, with real results — nothing here is assumed or inferred.
 For the full narrative development-session test log (including everything
-tested before this audit), see [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+tested before this audit), see [TEST_REPORT_2026-10-17.md](TEST_REPORT_2026-10-17.md).
 
 ## Automated Tests Executed (this audit)
 
@@ -26,7 +28,7 @@ Passed!  - Failed: 0, Passed: 23, Skipped: 0, Total: 23
 Run with: `cd backend && dotnet test`. Runs automatically in CI on every push/PR.
 
 **Two real issues were found and fixed while writing these tests** (not
-pre-existing test failures papered over — see `PRODUCTION_READINESS_REPORT.md`
+pre-existing test failures papered over — see `PRODUCTION_READINESS_REPORT_2026-10-17.md`
 findings C1 and the test-infra note for full detail):
 1. A broken dummy-password-hash constant caused login with a non-existent
    email to crash with 500 instead of returning 401.
@@ -41,7 +43,7 @@ Clean, 0 warnings, 0 errors, for both the main API project and the new test proj
 
 Passes — 0 errors. 8 pre-existing warnings (React effect/purity style
 suggestions, one unnecessary regex escape), none of which are correctness or
-security issues. Listed in full in `PRODUCTION_READINESS_REPORT.md` is not
+security issues. Listed in full in `PRODUCTION_READINESS_REPORT_2026-10-17.md` is not
 necessary; they're cosmetic lint suggestions, not defects.
 
 ### Frontend: `npm run build` (tsc -b && vite build)
@@ -60,7 +62,7 @@ Clean production build, 0 TypeScript errors. Output: ~40 code-split chunks
 
 ## Manual / Exploratory Tests Executed (prior development sessions)
 
-Summarized here; full detail in `docs/TEST_REPORT.md`. These were run
+Summarized here; full detail in `TEST_REPORT_2026-10-17.md`. These were run
 against a live instance with SQLite, using curl and Playwright-driven
 headless Chromium browser automation:
 
@@ -84,8 +86,8 @@ headless Chromium browser automation:
 | Cross-browser testing (Firefox, Safari, Edge) | Only headless Chromium was available in prior testing sessions | Manual pass recommended before/shortly after launch |
 | Real mobile device testing (physical Android/iOS) | Only responsive emulation was available | Manual pass recommended |
 | Screen reader / full keyboard-only accessibility audit | Not performed in any session | Recommended follow-up |
-| Lighthouse / Core Web Vitals scoring | Not run in this pass — see `PRODUCTION_READINESS_REPORT.md` performance notes | Recommended before or shortly after launch, using the production build |
-| Frontend automated UI tests (Vitest/Playwright as a permanent suite) | A deliberate scope decision for this pass — see `PRODUCTION_READINESS_REPORT.md` | Recommended as the next investment if the project continues to grow |
+| Lighthouse / Core Web Vitals scoring | Not run in this pass — see `PRODUCTION_READINESS_REPORT_2026-10-17.md` performance notes | Recommended before or shortly after launch, using the production build |
+| Frontend automated UI tests (Vitest/Playwright as a permanent suite) | A deliberate scope decision for this pass — see `PRODUCTION_READINESS_REPORT_2026-10-17.md` | Recommended as the next investment if the project continues to grow |
 | Load/concurrency testing beyond the rate-limit boundary tests above | Not performed | Low priority given expected traffic volume for a B2B lead-gen site |
 
 ## Verdict

@@ -136,3 +136,17 @@ img {
 .skip-link:focus {
   left: 0;
 }
+
+/* Touch screens: small links and filter chips get a finger-sized (40px) target.
+   Mouse and trackpad layouts are unchanged. */
+@media (pointer: coarse) {
+  .product-hero-demo-link,
+  .product-contact-card li a,
+  .faq-category-chip,
+  .blog-filter-chip,
+  .institution-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

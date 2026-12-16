@@ -1,5 +1,7 @@
 # Friend Review Guide — Vedansh Software Services Website
 
+> **Archived on 16 Dec 2026.** This guide was written for an early friend review; some details (for example the link-preview image) have changed since. It is kept for history only and no longer matches the site. For the current state see [the Master Technical Assessment](../VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) and [the Production Readiness Report](../VEDANSH_PRODUCTION_READINESS_REPORT.md).
+
 Thanks for taking the time to look at this. This is a **pre-launch review** — the
 site is not public yet, and your honest first impressions are exactly what's
 useful. You don't need any technical knowledge to help.

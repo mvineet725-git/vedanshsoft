@@ -1,5 +1,7 @@
 # Test Report
 
+> **Archived on 16 Dec 2026.** This snapshot (17 Oct 2026) predates the frontend unit and browser test suites. It is kept for history only and no longer matches the site. For the current state see [the Master Technical Assessment](../VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) and [the Production Readiness Report](../VEDANSH_PRODUCTION_READINESS_REPORT.md).
+
 This report lists only tests that were actually executed during development,
 with pass/fail status. It will be extended as automated test suites are added.
 
@@ -55,7 +57,7 @@ Run with: `cd backend && dotnet test`.
 
 Scope: a privacy-conscious, provider-agnostic event-tracking layer, wired
 into every conversion-relevant interaction the brief specified. No analytics
-provider is connected — see [docs/ANALYTICS.md](ANALYTICS.md) for setup
+provider is connected — see [docs/ANALYTICS.md](../ANALYTICS.md) for setup
 instructions once one is chosen. No backend changes.
 
 ### Design decision
@@ -401,7 +403,7 @@ been separately repeated.
 - **Real email delivery:** `Email:Enabled` is `false` in this environment (no
   Gmail App Password has been configured); email sending logs intended
   messages instead of delivering them. Not yet tested against a real Gmail
-  SMTP connection. See `PRODUCTION_READINESS_REPORT.md` for exact setup steps.
+  SMTP connection. See `PRODUCTION_READINESS_REPORT_2026-10-17.md` for exact setup steps.
 - **Frontend automated tests:** no Vitest/Playwright test suite exists yet;
   frontend verification remains manual/exploratory (see entries above) plus
   `npm run lint` and `npm run build` (which includes a full TypeScript

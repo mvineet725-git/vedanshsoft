@@ -46,10 +46,10 @@
 | R-25 | P2 | Business | WhatsApp Business, reply templates, response-time target (**Owner**) | S | Low | — |
 | R-26 | P3 | UI | Home page consolidation (**deferred by the owner on 14 Dec 2026**) | M | Low | R-02 data |
 | R-27 | P3 | Performance | Lazy-load Contact and Pricing pages and lower home sections (**done, form instead of pages**) | S | Low | R-12 |
-| R-28 | P3 | Technical | Archive outdated root-level docs | S | Low | — |
+| R-28 | P3 | Technical | Archive outdated root-level docs (**done**) | S | Low | — |
 | R-29 | P3* | Security | Admin "change password"; shorter token lifetime | S–M | Low | R-11 |
 | R-30 | P3* | Technical | Send emails in the background with retry | M | Medium | R-11 |
-| R-31 | P3 | UI | Larger tap targets for small inline links on product pages | S | Low | — |
+| R-31 | P3 | UI | Larger tap targets for small inline links on product pages (**done**) | S | Low | — |
 
 \* Applies only when the backend is hosted. Becomes **blocking** for backend go-live.
 
@@ -242,6 +242,7 @@
 * Move Contact and Pricing (and below-the-fold home sections) to lazy chunks. Measure before and after with PageSpeed Insights. **Effort:** S.
 
 ### R-28: Archive outdated docs (P3)
+* **Status (16 Dec 2026): done.** The two Oct 2026 production reports, `docs/TEST_REPORT.md` and the friend review guide moved to `docs/archive/` with an "archived" note and an index; every link was updated (106 relative links checked, none broken).
 * Move `PRODUCTION_READINESS_REPORT.md` and `PRODUCTION_TEST_REPORT.md` (Oct 2026, backend-first plan) to `docs/archive/` with a pointer to these assessment documents. **Effort:** S.
 
 ### R-29: Admin account hygiene (P3*)
@@ -251,6 +252,7 @@
 * Save the inquiry, then send emails from a background queue with retries, so SMTP delays never slow the visitor ([A8](VEDANSH_CURRENT_ARCHITECTURE.md#10-technical-debt-and-architectural-weaknesses)). **Effort:** M.
 
 ### R-31: Inline link tap targets (P3, UI)
+* **Status (16 Dec 2026): done.** On touch screens (`pointer: coarse`) the product-page demo link, the product contact links and the FAQ, article and institution filter chips are now at least 40px tall; no tappable element in page content is smaller on a 390px phone. Desktop is unchanged.
 * Make the small inline links on product pages at least 40 px tall on mobile (U-02 in the [Functional Audit](VEDANSH_FUNCTIONAL_AUDIT.md)). **Effort:** S.
 
 ## 3. Quick wins (under a day each, high value)

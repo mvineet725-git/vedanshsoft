@@ -162,6 +162,6 @@ Development and production are separated by: `ASPNETCORE_ENVIRONMENT` (Swagger o
 | A6 | Two EF migration sets (SQLite and SQL Server) must be kept in step by hand | `Migrations/Sqlite`, `Migrations/SqlServer` | Schema drift risk on every model change. |
 | A7 | **No frontend automated tests** | 0 test files under `frontend/` | Regressions in the inquiry form, the only conversion path, are only caught manually. |
 | A8 | Emails are sent **inside the request**, with no retry | `EnquiryService.CreateAsync` | A slow SMTP server slows the visitor's submission, and a failed email is only logged. |
-| A9 | Several root-level docs describe the earlier backend-first plan (e.g. `PRODUCTION_READINESS_REPORT.md` dated 2026-10-17) | File dates and contents | Readers may follow outdated instructions. |
+| A9 | Several root-level docs describe the earlier backend-first plan (e.g. `PRODUCTION_READINESS_REPORT.md` dated 2026-10-17; moved to `docs/archive/` on 16 Dec 2026) | File dates and contents | Readers may follow outdated instructions. |
 
 A rewrite is **not** recommended. The stack is current (apart from A1), small and fit for purpose. Every item above can be fixed in place; see the [Roadmap](VEDANSH_FUTURE_DEVELOPMENT_ROADMAP.md).

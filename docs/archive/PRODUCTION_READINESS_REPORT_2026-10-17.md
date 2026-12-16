@@ -1,5 +1,7 @@
 # Production Readiness Report
 
+> **Archived on 16 Dec 2026.** This snapshot (17 Oct 2026) was written for the earlier plan to launch with the backend; the site later went live without it. It is kept for history only and no longer matches the site. For the current state see [the Master Technical Assessment](../VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) and [the Production Readiness Report](../VEDANSH_PRODUCTION_READINESS_REPORT.md).
+
 **Date:** 2026-10-17
 **Scope:** Vedansh Software Services marketing site + lead-gen backend
 (React/TypeScript frontend, ASP.NET Core 8 backend, SQLite for local dev /
@@ -8,7 +10,7 @@ SQL Server for production).
 This report reflects an actual audit of the repository as it exists today,
 not a generic checklist. Every finding below was verified by reading the
 relevant code, running the relevant build/test command, or exercising the
-relevant endpoint — not assumed. See `PRODUCTION_TEST_REPORT.md` for the
+relevant endpoint — not assumed. See `PRODUCTION_TEST_REPORT_2026-10-17.md` for the
 full test evidence behind the claims here.
 
 ## Summary

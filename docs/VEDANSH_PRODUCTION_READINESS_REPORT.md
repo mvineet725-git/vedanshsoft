@@ -3,7 +3,7 @@
 **Assessment date:** 14 December 2026 · **Code version assessed:** commit `fdb35eb`
 **Part of:** [Master Technical Assessment](VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md) · Covers prompt phases 10 and 12.
 
-This report **replaces** the root-level `PRODUCTION_READINESS_REPORT.md` (dated 17 Oct 2026). That one was written when the plan was to launch with the backend. The site has since gone live in frontend-only mode.
+This report **replaces** the root-level `PRODUCTION_READINESS_REPORT.md` (dated 17 Oct 2026, now in `docs/archive/`). That one was written when the plan was to launch with the backend. The site has since gone live in frontend-only mode.
 
 No DNS, hosting, environment variable or production setting was changed during this assessment.
 
