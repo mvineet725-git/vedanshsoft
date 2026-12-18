@@ -136,6 +136,7 @@
 * **Recommendation:** check eligibility (likely a service-area business with the address hidden); verify the profile; use the exact name, address and phone everywhere. **Effort:** S. **Testing:** the profile is live; name, address and phone match the site footer.
 
 ### R-09: Feature claim review (P1, Owner)
+* **Status (18 Dec 2026): mostly done.** The owner confirmed S1–S14 and E1–E15 against the real software (see [PRODUCT_FEATURE_VERIFICATION.md](PRODUCT_FEATURE_VERIFICATION.md)). Two claims were narrowed on the Cooperative Society page: no election process (now "Committee Terms and Resolutions") and financial reports are for the committee (now "Clear Financial Reports for the Committee"). Pending: the details of E13 (coaching specifics) and the common claims C1, C3 and C4.
 * **Current state:** feature lists on the product, landing and FAQ pages cannot be verified because the product code is not in this repository.
 * **Recommendation:** the owner reviews each listed feature and marks it **available**, **in progress** or **not planned**. The developer then removes or relabels anything that is not available. **Effort:** S (+ S for the edits).
 * **Business impact:** avoids disappointment in demos and legal exposure from claims the product cannot meet.

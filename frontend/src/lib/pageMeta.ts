@@ -83,7 +83,7 @@ export const STATIC_PAGE_META = {
   },
   "/solutions/cooperative-housing-society-software": {
     title: "Cooperative Housing Society Software | SocietySphere",
-    description: "SocietySphere is software for cooperative housing societies, built around committee elections, AGMs, audits and transparent financial reporting.", ogImage: PRODUCTS.society.ogImage,
+    description: "SocietySphere is software for cooperative housing societies, built around committee terms, AGMs, audits, resolutions and clear financial reports.", ogImage: PRODUCTS.society.ogImage,
   },
   "/solutions/school-management-software": {
     title: "School Management Software | EducationSphere",

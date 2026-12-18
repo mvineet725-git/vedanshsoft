@@ -1,0 +1,56 @@
+# Product Feature Verification (roadmap R-09)
+
+The owner checked every feature claimed on the website against the real SocietySphere and
+EducationSphere software on **18 Dec 2026**. Website copy must stay within this list: before
+adding a new claim, confirm it here first (and record the date and the answer).
+
+Legend: **Yes** = available · **Partly** = available with limits (the website wording was narrowed) ·
+**Pending** = waiting for the owner's details.
+
+## SocietySphere
+
+| # | Feature claimed on the website | Answer | What the software has (owner's notes) |
+|---|---|---|---|
+| S1 | Society and flat records | Yes | Buildings, floors, flats and flat types; flat search, filters by building, floor or occupancy |
+| S2 | Residents and owners | Yes | Resident directory; residents update their own details; tenure history per flat |
+| S3 | Maintenance billing | Yes | Bill runs, payments, receipts, online payment, defaulters report |
+| S4 | Income and expenses | Yes | Income and expense entries, expense approval, budgets, Income & Expenditure report |
+| S5 | Complaints | Yes | Logged, assigned, resolved or closed; SLA settings |
+| S6 | Notices | Yes | Notices to everyone, notice history, push notifications |
+| S7 | Visitor management | Yes | Gate entry and exit, pre-approval, QR passes, blocked visitors; facility (e.g. clubhouse) bookings |
+| S8 | Staff and committee | Yes | Committee members with terms; staff (security, housekeeping) with attendance |
+| S9 | Reports and dashboard | Yes | Dashboard; Income & Expenditure, Receipts & Payments and defaulters reports with export; audit log; AGM minutes and attendance. No one-click "AGM pack" PDF |
+| S10 | Committee terms and elections | **Partly** | Committee terms (start, end, reason) are recorded; polls and resolution voting exist (the secretary records votes). No election process (nomination, ballot, result). Website now says "Committee Terms and Resolutions" |
+| S11 | Member vs tenant | Yes | Owner, co-owner and tenant are separate; tenants cannot see ownership records or vote on resolutions (one vote per flat, by the owner) |
+| S12 | Financial reporting to members | **Partly** | Society financial reports are visible to committee and office roles only; a member sees their own bills, payments and receipts. Reports can be exported and shared or shown at the AGM. Website now says "Clear Financial Reports for the Committee" |
+| S13 | Roles | Yes | Society Admin, President, Secretary, Treasurer, Committee Member, Manager, Resident, Tenant, Guard, Staff; permissions configurable per society |
+| S14 | Resident login | Yes | Residents see and pay dues online, see notices, raise and track complaints; visitors, bookings and polls |
+
+## EducationSphere
+
+| # | Feature claimed on the website | Answer | What the software has (owner's notes) |
+|---|---|---|---|
+| E1 | Student management | Yes | Student profiles, search, state/city/school filters |
+| E2 | Admissions | Yes | Inquiry → follow-up → admission, full funnel |
+| E3 | Fees | Yes | Fee structures, installments, collection, dues, concessions, refunds |
+| E4 | Attendance | Yes | Per batch, by class session |
+| E5 | Classes and batches | Yes | Courses and batches; each batch belongs to a course |
+| E6 | Teachers and staff | Yes | Staff directory (HR) with roles |
+| E7 | Timetable | Yes | Timetables with clash detection for teacher, room and batch |
+| E8 | Exams and results | Yes | Exams, subject-wise marks, results, absences recorded separately |
+| E9 | Reports and dashboard | Yes | 19 reports; dashboards per role |
+| E10 | School structure | Yes | For schools a course is a "Class" and a batch a "Section" (Class 5, Section A) |
+| E11 | Parent communication | Yes | Parent login, announcements, messages, notifications (email needs email setup) |
+| E12 | Academic calendar | Yes | Academic years, terms/semesters; exams tied to the academic year |
+| E13 | Coaching specifics (concurrent batches, rolling enrollment, attendance tied to exam-prep timelines, fees per batch or course) | **Partly — details pending** | The owner marked this "Partly"; which part is missing was not yet received |
+| E14 | Roles | Yes | Admin, Teacher, Student, Parent, plus 7 more such as Principal, Accountant, Branch Admin |
+| E15 | Institution types | Yes | Coaching, Tuition Centre, School, College, Training Institute, Home Tutor (a demo customer exists for each) |
+
+## Common claims (pending)
+
+| # | Claim | Answer |
+|---|---|---|
+| C1 | Works on phone, tablet and desktop in the browser (no mobile app promised) | Pending |
+| C2 | Role-based access | Confirmed through S13 and E14 |
+| C3 | Data migration from Excel or registers | Pending |
+| C4 | Data security: secure storage, restricted admin access | Pending |

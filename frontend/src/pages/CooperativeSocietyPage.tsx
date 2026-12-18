@@ -11,14 +11,14 @@ const content: IndustryLandingContent = {
     "Cooperative housing societies in India operate under a different governance model than a typical apartment complex — elected committees, defined terms, AGMs, and statutory audits. SocietySphere is built to support that structure, not a generic \"residential building\" model.",
   distinctPoints: [
     {
-      title: "Committee Terms and Elections",
+      title: "Committee Terms and Resolutions",
       description:
-        "Cooperative societies have elected committees with defined terms. Role-based access can be updated as committee composition changes after elections, without losing historical records tied to the society itself.",
+        "Cooperative societies have elected committees with defined terms. SocietySphere keeps a record of each committee's term (when it began, when it ended and why), lets you run polls and record resolution votes with one vote per flat, and updates role-based access as the committee changes, without losing the society's history.",
     },
     {
       title: "AGM and Audit Preparation",
       description:
-        "Cooperative societies have statutory requirements around annual general meetings and audits. Structured income, expense, and maintenance records make it easier to prepare the financial summaries these require.",
+        "Cooperative societies have statutory requirements around annual general meetings and audits. Structured income, expense, and maintenance records make it easier to prepare the financial summaries these require, and AGM minutes, attendance and an audit log of changes are kept alongside them.",
     },
     {
       title: "Member vs. Tenant Distinctions",
@@ -26,9 +26,9 @@ const content: IndustryLandingContent = {
         "Cooperative societies often need to distinguish between member-owners and tenants for voting rights, notices, and certain financial matters — a distinction that generic apartment software doesn't always support cleanly.",
     },
     {
-      title: "Transparent Financial Reporting to Members",
+      title: "Clear Financial Reports for the Committee",
       description:
-        "Members of a cooperative society have a right to transparency in society finances. Structured, consistent income and expense records make it easier for committees to present clear summaries to the general body.",
+        "Members of a cooperative society have a right to transparency in society finances. The committee gets Income & Expenditure, Receipts & Payments and defaulters reports, ready to export and share with members or present at the AGM, and every member can see their own bills, payments and receipts.",
     },
   ],
   enquiryProduct: ProductInterest.SocietyManagementSoftware,
