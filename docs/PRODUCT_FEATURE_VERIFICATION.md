@@ -52,11 +52,15 @@ Legend: **Yes** = available · **Partly** = available with limits (the website w
 | E14 | Roles | Yes | Admin, Teacher, Student, Parent, plus 7 more such as Principal, Accountant, Branch Admin |
 | E15 | Institution types | Yes | Coaching, Tuition Centre, School, College, Training Institute, Home Tutor (a demo customer exists for each) |
 
-## Common claims (pending)
+## Common claims
 
-| # | Claim | Answer |
-|---|---|---|
-| C1 | Works on phone, tablet and desktop in the browser (no mobile app promised) | Pending |
-| C2 | Role-based access | Confirmed through S13 and E14 |
-| C3 | Data migration from Excel or registers | Pending |
-| C4 | Data security: secure storage, restricted admin access | Pending |
+Checked on 18 Dec 2026 against the SocietySphere code's own README (the SocietyOS project in
+`d:\Vineet Kumar\AI Project\README.md`, last full verification run 17 Sep 2026). The
+EducationSphere code is not on this machine, so its column still needs the owner.
+
+| # | Claim on the website | SocietySphere | EducationSphere |
+|---|---|---|---|
+| C1 | Works on phone, tablet and desktop in the browser (no mobile app promised) | **Yes, in the browser.** The web app (React) is checked by a script that renders every page at laptop (1280px) and phone (400px) width and fails on sideways scrolling; 77 checks pass. The Android app is planned (Phase 6) but not built, so the website correctly promises no app. | Pending |
+| C2 | Role-based access | Confirmed through S13 | Confirmed through E14 |
+| C3 | Data migration from Excel or registers | **No import feature in the code** (CSV export exists, import does not). The website promises migration as a service ("we help move your existing records"), which the team does by hand. Owner to confirm the team will do this for every customer. | Pending |
+| C4 | Data security: secure storage, restricted admin access | **Yes.** One society can never see another's data (four independent layers, tested); access is by permission, not role name; passwords are hashed; sign-in uses JWT; secrets are never committed; there is an audit trail; financial records cannot be deleted through the API. Backups are described in the product's DATABASE.md, which is not on this machine, so the website does not claim backups. | Pending |
