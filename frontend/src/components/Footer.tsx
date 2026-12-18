@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Logo from "./Logo";
+import SocialLinks from "./SocialLinks";
 import {
   COMPANY_ADDRESS_FULL,
   COMPANY_ADDRESS_MAPS_QUERY,
@@ -21,6 +22,7 @@ export default function Footer() {
           <p className="footer-tagline">
             Makers of SocietySphere and EducationSphere: practical society management and education management software for Indian communities and institutions.
           </p>
+          <SocialLinks variant="footer" page="footer" />
         </div>
 
         <div className="footer-col">

@@ -27,6 +27,7 @@ export type AnalyticsEvent =
   | "whatsapp_click"
   | "demo_booking_click"
   | "phone_click"
+  | "social_click"
   | "demo_interaction"
   | "solution_finder_completed"
   | "requirements_checklist_submitted";

@@ -68,3 +68,20 @@ test('mobile menu opens and navigates', async ({ page, isMobile }) => {
   await expect(page).toHaveURL(/\/educationsphere$/)
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
 })
+
+test('footer and contact page link to the SocietySphere social accounts', async ({ page }) => {
+  const urls = [
+    'https://www.instagram.com/societysphere_india/',
+    'https://www.facebook.com/profile.php?id=61597128706427',
+    'https://www.youtube.com/@societysphere_india',
+  ]
+  await page.goto('/contact')
+  for (const scope of ['.social-links-footer', '.social-links-contact']) {
+    const box = page.locator(scope)
+    await expect(box).toContainText('Follow SocietySphere')
+    await expect(box.locator('a')).toHaveCount(3)
+    for (const url of urls) {
+      await expect(box.locator(`a[href="${url}"]`)).toHaveAttribute('target', '_blank')
+    }
+  }
+})

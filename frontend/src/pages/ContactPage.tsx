@@ -4,6 +4,7 @@ import Seo from "../components/Seo";
 import { staticPageSeo } from "../lib/pageMeta";
 import Icon from "../components/Icon";
 import MultiStepEnquiryForm from "../components/EnquiryFormLoader";
+import SocialLinks from "../components/SocialLinks";
 import {
   COMPANY_ADDRESS_FULL,
   COMPANY_ADDRESS_MAPS_QUERY,
@@ -114,6 +115,8 @@ export default function ContactPage() {
                 </span>
               </a>
             </div>
+
+            <SocialLinks variant="contact" page="contact" />
           </div>
 
           <MultiStepEnquiryForm

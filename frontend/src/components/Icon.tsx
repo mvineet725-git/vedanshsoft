@@ -24,7 +24,10 @@ export type IconName =
   | "inbox"
   | "trending-up"
   | "sparkles"
-  | "gift";
+  | "gift"
+  | "instagram"
+  | "facebook"
+  | "youtube";
 
 const paths: Record<IconName, string> = {
   building: "M4 21V7l8-4 8 4v14M4 21h16M9 21v-5h6v5M9 11h.01M9 15h.01M15 11h.01M15 15h.01",
@@ -53,6 +56,9 @@ const paths: Record<IconName, string> = {
   "trending-up": "M23 6 13.5 15.5l-5-5L1 18M17 6h6v6",
   sparkles: "M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8",
   gift: "M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z",
+  instagram: "M17 2H7a5 5 0 0 0-5 5v10a5 5 0 0 0 5 5h10a5 5 0 0 0 5-5V7a5 5 0 0 0-5-5Z M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z M17.5 6.5h.01",
+  facebook: "M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z",
+  youtube: "M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33Z M9.75 15.02l5.75-3.27-5.75-3.27v6.54Z",
 };
 
 export default function Icon({ name, size = 28 }: { name: IconName; size?: number }) {

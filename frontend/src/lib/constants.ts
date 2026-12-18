@@ -9,6 +9,14 @@ export const WHATSAPP_NUMBER = "919172476575";
 // the "Book a demo time" buttons stay hidden. Paste the full https:// link here to show them.
 export const DEMO_BOOKING_URL = "";
 
+// SocietySphere's official social accounts (links given by the owner, 18 Dec 2026). Shown in the
+// footer and on the Contact page as "Follow SocietySphere", and as sameAs in its structured data.
+export const SOCIETYSPHERE_SOCIAL_LINKS = [
+  { network: "instagram", label: "Instagram", url: "https://www.instagram.com/societysphere_india/" },
+  { network: "facebook", label: "Facebook", url: "https://www.facebook.com/profile.php?id=61597128706427" },
+  { network: "youtube", label: "YouTube", url: "https://www.youtube.com/@societysphere_india" },
+] as const;
+
 export const COMPANY_ADDRESS_LINE1 = "Plot No 106, Mangalmurti Colony";
 export const COMPANY_ADDRESS_LINE2 = "Near ITI College, Wanadongri";
 export const COMPANY_ADDRESS_CITY = "Nagpur";

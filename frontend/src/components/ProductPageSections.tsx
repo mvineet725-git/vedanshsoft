@@ -12,6 +12,7 @@ import {
   COMPANY_NAME,
   COMPANY_PHONE_DISPLAY,
   COMPANY_PHONE_TEL,
+  SOCIETYSPHERE_SOCIAL_LINKS,
   whatsappLink,
 } from "../lib/constants";
 import { track } from "../lib/analytics";
@@ -185,6 +186,7 @@ export function ProductJsonLd({ product }: { product: ProductKey }) {
         url: `${SITE_URL}${brand.path}`,
         image: `${SITE_URL}${brand.ogImage}`,
         publisher: { "@type": "Organization", name: COMPANY_NAME, url: `${SITE_URL}/` },
+        ...(product === "society" && { sameAs: SOCIETYSPHERE_SOCIAL_LINKS.map((link) => link.url) }),
       })}
     </script>
   );

@@ -1,0 +1,63 @@
+.social-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.social-links-heading {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  margin-bottom: var(--space-3);
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+/* Footer: round icon buttons on the dark background. */
+.social-links-footer {
+  margin-top: var(--space-5);
+}
+
+.social-links-footer .social-links-heading {
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.social-links-footer .social-link {
+  width: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #cbd8ea;
+}
+
+.social-links-footer .social-link:hover {
+  color: var(--color-teal-400);
+  border-color: var(--color-teal-400);
+}
+
+/* Contact page: labelled pills under the contact channels. */
+.social-links-contact {
+  margin-top: var(--space-6);
+}
+
+.social-links-contact .social-link {
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-navy-900);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.social-links-contact .social-link:hover {
+  border-color: var(--color-royal-600);
+  color: var(--color-royal-600);
+}
