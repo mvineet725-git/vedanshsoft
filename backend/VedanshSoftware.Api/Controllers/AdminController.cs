@@ -35,7 +35,7 @@ public class AdminController : ControllerBase
         var enquiries = await _enquiryService.GetAllForExportAsync(ct);
 
         var csv = new StringBuilder();
-        csv.AppendLine("Reference,FullName,Mobile,Email,Organization,City,Product,Status,CreatedAt");
+        csv.AppendLine("Reference,FullName,Mobile,Email,Organization,City,Product,Status,CreatedAt,ClosedReason,UtmSource,UtmMedium,UtmCampaign");
 
         foreach (var e in enquiries)
         {
@@ -48,7 +48,11 @@ public class AdminController : ControllerBase
                 CsvEscape(e.City ?? string.Empty),
                 CsvEscape(e.ProductInterestedIn.ToString()),
                 CsvEscape(e.Status.ToString()),
-                CsvEscape(e.CreatedAt.ToString("u", CultureInfo.InvariantCulture))));
+                CsvEscape(e.CreatedAt.ToString("u", CultureInfo.InvariantCulture)),
+                CsvEscape(e.ClosedReason?.ToString() ?? string.Empty),
+                CsvEscape(e.UtmSource ?? string.Empty),
+                CsvEscape(e.UtmMedium ?? string.Empty),
+                CsvEscape(e.UtmCampaign ?? string.Empty)));
         }
 
         var bytes = Encoding.UTF8.GetBytes(csv.ToString());

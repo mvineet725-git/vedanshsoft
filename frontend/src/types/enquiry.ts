@@ -46,6 +46,7 @@ export const EnquiryStatus = {
   Closed: 5,
   Qualified: 6,
   Proposal: 7,
+  DemoCompleted: 8,
 } as const;
 export type EnquiryStatus = (typeof EnquiryStatus)[keyof typeof EnquiryStatus];
 
@@ -58,6 +59,7 @@ export const ENQUIRY_STATUS_LABELS: Record<EnquiryStatus, string> = {
   5: "Closed",
   6: "Qualified",
   7: "Proposal/Quotation",
+  8: "Demo Completed",
 };
 
 export const ENQUIRY_STATUS_LABELS_BY_NAME: Record<string, string> = {
@@ -69,6 +71,7 @@ export const ENQUIRY_STATUS_LABELS_BY_NAME: Record<string, string> = {
   Closed: "Closed",
   Qualified: "Qualified",
   Proposal: "Proposal/Quotation",
+  DemoCompleted: "Demo Completed",
 };
 
 export const ENQUIRY_STATUS_BADGE_CLASS: Record<EnquiryStatus, string> = {
@@ -80,6 +83,28 @@ export const ENQUIRY_STATUS_BADGE_CLASS: Record<EnquiryStatus, string> = {
   5: "badge-closed",
   6: "badge-qualified",
   7: "badge-proposal",
+  8: "badge-demo",
+};
+
+/** Why a lead was closed (stored with the Closed status). Values match the API. */
+export const ClosedReason = {
+  NotInterested: 0,
+  Price: 1,
+  Timing: 2,
+  ChoseAnotherProduct: 3,
+  NoResponse: 4,
+  Other: 5,
+} as const;
+
+export type ClosedReason = (typeof ClosedReason)[keyof typeof ClosedReason];
+
+export const CLOSED_REASON_LABELS: Record<ClosedReason, string> = {
+  0: "Not interested",
+  1: "Price",
+  2: "Timing",
+  3: "Chose another product",
+  4: "No response",
+  5: "Other",
 };
 
 export const EnquirySource = {
@@ -159,8 +184,21 @@ export interface EnquiryDetail extends EnquiryListItem {
   preferredContactMethod?: PreferredContactMethod;
   message?: string;
   assignedTo?: string;
+  closedReason?: ClosedReason | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
   updatedAt: string;
   notes: EnquiryNote[];
+  statusHistory: EnquiryStatusChange[];
+}
+
+export interface EnquiryStatusChange {
+  fromStatus: EnquiryStatus;
+  toStatus: EnquiryStatus;
+  closedReason?: ClosedReason | null;
+  changedBy: string;
+  changedAt: string;
 }
 
 export interface PagedResult<T> {

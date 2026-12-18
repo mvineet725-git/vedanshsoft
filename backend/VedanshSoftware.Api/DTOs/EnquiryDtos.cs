@@ -29,8 +29,10 @@ public class CreateEnquiryRequest
     public string? City { get; set; }
 
     [Required(ErrorMessage = "Please select the product you are interested in.")]
+    [EnumDataType(typeof(ProductInterest), ErrorMessage = "Please select a valid product.")]
     public ProductInterest ProductInterestedIn { get; set; }
 
+    [EnumDataType(typeof(PreferredContactMethod), ErrorMessage = "Please select a valid contact method.")]
     public PreferredContactMethod? PreferredContactMethod { get; set; }
 
     [MaxLength(2000)]
@@ -40,7 +42,18 @@ public class CreateEnquiryRequest
     [Range(typeof(bool), "true", "true", ErrorMessage = "You must accept the privacy policy to continue.")]
     public bool ConsentAccepted { get; set; }
 
+    [EnumDataType(typeof(EnquirySource), ErrorMessage = "Unknown inquiry source.")]
     public EnquirySource EnquirySource { get; set; } = EnquirySource.Website;
+
+    // Campaign the visitor came from (utm_* parameters), when known.
+    [MaxLength(100)]
+    public string? UtmSource { get; set; }
+
+    [MaxLength(100)]
+    public string? UtmMedium { get; set; }
+
+    [MaxLength(100)]
+    public string? UtmCampaign { get; set; }
 
     /// <summary>Honeypot field. Must stay empty; bots that fill it are silently dropped.</summary>
     public string? WebsiteUrl { get; set; }
@@ -76,8 +89,22 @@ public class EnquiryDetailResponse : EnquiryListItemResponse
     public PreferredContactMethod? PreferredContactMethod { get; set; }
     public string? Message { get; set; }
     public string? AssignedTo { get; set; }
+    public ClosedReason? ClosedReason { get; set; }
+    public string? UtmSource { get; set; }
+    public string? UtmMedium { get; set; }
+    public string? UtmCampaign { get; set; }
     public DateTime UpdatedAt { get; set; }
     public List<EnquiryNoteResponse> Notes { get; set; } = new();
+    public List<EnquiryStatusHistoryResponse> StatusHistory { get; set; } = new();
+}
+
+public class EnquiryStatusHistoryResponse
+{
+    public EnquiryStatus FromStatus { get; set; }
+    public EnquiryStatus ToStatus { get; set; }
+    public ClosedReason? ClosedReason { get; set; }
+    public string ChangedBy { get; set; } = string.Empty;
+    public DateTime ChangedAt { get; set; }
 }
 
 public class EnquiryNoteResponse
@@ -91,7 +118,12 @@ public class EnquiryNoteResponse
 public class UpdateEnquiryStatusRequest
 {
     [Required]
+    [EnumDataType(typeof(EnquiryStatus), ErrorMessage = "Unknown status.")]
     public EnquiryStatus Status { get; set; }
+
+    /// <summary>Why the lead was closed. Used only when Status is Closed.</summary>
+    [EnumDataType(typeof(ClosedReason), ErrorMessage = "Unknown closing reason.")]
+    public ClosedReason? ClosedReason { get; set; }
 
     [MaxLength(450)]
     public string? AssignedTo { get; set; }

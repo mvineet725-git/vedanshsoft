@@ -53,7 +53,11 @@ public class EnquiriesController : ControllerBase
         var duplicate = await _enquiryService.FindRecentDuplicateAsync(request.MobileNumber, request.ProductInterestedIn, ct);
         if (duplicate is not null)
         {
-            return Ok(duplicate.ToConfirmationResponse());
+            // Same reference as the first submission, but never echo back the name stored on
+            // it: whoever submits only knows a mobile number, so show them their own name.
+            var confirmation = duplicate.ToConfirmationResponse();
+            confirmation.FullName = request.FullName.Trim();
+            return Ok(confirmation);
         }
 
         var enquiry = await _enquiryService.CreateAsync(request, ct);
@@ -118,7 +122,8 @@ public class EnquiriesController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        var updated = await _enquiryService.UpdateStatusAsync(id, request, ct);
+        var changedBy = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Email)?.Value ?? "Unknown";
+        var updated = await _enquiryService.UpdateStatusAsync(id, request, changedBy, ct);
         if (updated is null)
         {
             return NotFound();

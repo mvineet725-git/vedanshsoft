@@ -21,7 +21,7 @@ column:
 | EnquiryId | int, PK, identity | |
 | EnquiryReferenceNumber | nvarchar(20) | Unique index, format `VSS-YYYYMMDD-XXXXXXXXX` |
 | FullName | nvarchar(120) | |
-| MobileNumber | nvarchar(20) | Indexed |
+| MobileNumber | nvarchar(20) | Indexed; stored as `+91XXXXXXXXXX` (or `+<digits>`) since 18 Dec 2026 |
 | Email | nvarchar(254), nullable | |
 | OrganizationName | nvarchar(150), nullable | |
 | OrganizationType | nvarchar(80), nullable | |
@@ -33,6 +33,11 @@ column:
 | EnquirySource | int (enum) | |
 | Status | int (enum) | Indexed; default `New` |
 | AssignedTo | nvarchar(450), nullable | |
+| ClosedReason | int (enum), nullable | Set only with Status `Closed` |
+| UtmSource / UtmMedium / UtmCampaign | nvarchar(100), nullable | Campaign the visitor came from |
+| OwnerNotifiedAt / VisitorConfirmedAt | datetime2, nullable | Email outbox: when each email went out (`OwnerNotifiedAt` indexed) |
+| NotificationAttempts | int, default 0 | Failed email attempts (the worker stops at 5) |
+| LastNotificationAttemptAt | datetime2, nullable | For the retry delay |
 | CreatedAt | datetime2 | Indexed; default `CURRENT_TIMESTAMP` (SQLite) / `GETUTCDATE()` (SQL Server) |
 | UpdatedAt | datetime2 | |
 
@@ -45,6 +50,20 @@ column:
 | Note | nvarchar(2000) | |
 | CreatedBy | nvarchar(450) | Admin email |
 | CreatedAt | datetime2 | |
+
+### `EnquiryStatusHistory`
+
+| Column | Type | Notes |
+|---|---|---|
+| EnquiryStatusHistoryId | int, PK, identity | |
+| EnquiryId | int, FK → ContactEnquiries, cascade delete | Indexed |
+| FromStatus / ToStatus | int (enum) | |
+| ClosedReason | int (enum), nullable | |
+| ChangedBy | nvarchar(450) | Admin email |
+| ChangedAt | datetime2 | |
+
+All timestamps are stored in UTC and marked UTC when read (see `AppDbContext`), so the API
+returns them with a `Z` suffix.
 
 ### Identity Tables
 
@@ -93,6 +112,24 @@ attribute and the model snapshot that actually got touched before trusting
 either flag. (A `--output-dir Migrations/Sqlite` migration generated this
 way will still be tagged for `SqlServerAppDbContext`, which is wrong — this
 bit a real column-width fix during the 2026-10-17 production push.)
+
+**Workaround (used for `AddLeadTrackingAndEmailOutbox`, 18 Dec 2026):** the SQL Server factory
+implements the covariant `IDesignTimeDbContextFactory<out TContext>`, so EF also uses it for
+`AppDbContext`. To create or check a **SQLite** migration, move
+`Data/SqlServerAppDbContextFactory.cs` out of the project for that one command, and force SQLite
+(developer user-secrets may select SQL Server):
+
+```bash
+mv Data/SqlServerAppDbContextFactory.cs ../factory.hold
+DatabaseProvider=Sqlite Jwt__Secret=<any 32+ char value> \
+  dotnet ef migrations add <Name> --context VedanshSoftware.Api.Data.AppDbContext --output-dir Migrations/Sqlite
+mv ../factory.hold Data/SqlServerAppDbContextFactory.cs
+```
+
+Then create the SQL Server migration normally with `--context VedanshSoftware.Api.Data.SqlServerAppDbContext`,
+and check both generated files' `[DbContext(typeof(...))]` attributes. In a SQL Server migration,
+wrap any `migrationBuilder.Sql(...)` that uses a column added in the same migration in `EXEC(N'...')`,
+so the idempotent script also works as one batch.
 
 In normal operation, migrations are applied automatically at application
 startup (see `Program.cs`), so a manual `database update` is only needed for

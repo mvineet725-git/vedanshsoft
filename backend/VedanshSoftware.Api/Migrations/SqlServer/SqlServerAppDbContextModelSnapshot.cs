@@ -17,7 +17,7 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -242,6 +242,9 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("ClosedReason")
+                        .HasColumnType("int");
+
                     b.Property<bool>("ConsentAccepted")
                         .HasColumnType("bit");
 
@@ -267,6 +270,9 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
+                    b.Property<DateTime?>("LastNotificationAttemptAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Message")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
@@ -279,6 +285,9 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                     b.Property<DateTime?>("NextFollowUpDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("NotificationAttempts")
+                        .HasColumnType("int");
+
                     b.Property<string>("OrganizationName")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
@@ -286,6 +295,9 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                     b.Property<string>("OrganizationType")
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTime?>("OwnerNotifiedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("PreferredContactMethod")
                         .HasColumnType("int");
@@ -299,6 +311,21 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("UtmCampaign")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UtmMedium")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UtmSource")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("VisitorConfirmedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("EnquiryId");
 
                     b.HasIndex("CreatedAt");
@@ -307,6 +334,8 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                         .IsUnique();
 
                     b.HasIndex("MobileNumber");
+
+                    b.HasIndex("OwnerNotifiedAt");
 
                     b.HasIndex("ProductInterestedIn");
 
@@ -344,6 +373,41 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                     b.HasIndex("EnquiryId");
 
                     b.ToTable("EnquiryNotes");
+                });
+
+            modelBuilder.Entity("VedanshSoftware.Api.Models.EnquiryStatusHistory", b =>
+                {
+                    b.Property<int>("EnquiryStatusHistoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EnquiryStatusHistoryId"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ChangedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("ClosedReason")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EnquiryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FromStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ToStatus")
+                        .HasColumnType("int");
+
+                    b.HasKey("EnquiryStatusHistoryId");
+
+                    b.HasIndex("EnquiryId");
+
+                    b.ToTable("EnquiryStatusHistory");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -408,9 +472,22 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                     b.Navigation("Enquiry");
                 });
 
+            modelBuilder.Entity("VedanshSoftware.Api.Models.EnquiryStatusHistory", b =>
+                {
+                    b.HasOne("VedanshSoftware.Api.Models.ContactEnquiry", "Enquiry")
+                        .WithMany("StatusHistory")
+                        .HasForeignKey("EnquiryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Enquiry");
+                });
+
             modelBuilder.Entity("VedanshSoftware.Api.Models.ContactEnquiry", b =>
                 {
                     b.Navigation("Notes");
+
+                    b.Navigation("StatusHistory");
                 });
 #pragma warning restore 612, 618
         }

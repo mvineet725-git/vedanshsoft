@@ -26,7 +26,19 @@ public enum EnquiryStatus
     Converted = 4,
     Closed = 5,
     Qualified = 6,
-    Proposal = 7
+    Proposal = 7,
+    DemoCompleted = 8
+}
+
+/// <summary>Why a lead was closed. Stored with the Closed status.</summary>
+public enum ClosedReason
+{
+    NotInterested = 0,
+    Price = 1,
+    Timing = 2,
+    ChoseAnotherProduct = 3,
+    NoResponse = 4,
+    Other = 5
 }
 
 public enum EnquirySource
@@ -79,6 +91,19 @@ public class ContactEnquiry
 
     public EnquiryStatus Status { get; set; } = EnquiryStatus.New;
 
+    /// <summary>Set when Status is Closed; cleared when the lead is reopened.</summary>
+    public ClosedReason? ClosedReason { get; set; }
+
+    // Campaign the visitor came from (utm_* parameters), when known.
+    [MaxLength(100)]
+    public string? UtmSource { get; set; }
+
+    [MaxLength(100)]
+    public string? UtmMedium { get; set; }
+
+    [MaxLength(100)]
+    public string? UtmCampaign { get; set; }
+
     [MaxLength(450)]
     public string? AssignedTo { get; set; }
 
@@ -88,7 +113,33 @@ public class ContactEnquiry
 
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
+    // Email outbox: EnquiryNotificationWorker sends the owner notification and the visitor
+    // confirmation in the background and records here when each one went out.
+    public DateTime? OwnerNotifiedAt { get; set; }
+    public DateTime? VisitorConfirmedAt { get; set; }
+    public int NotificationAttempts { get; set; }
+    public DateTime? LastNotificationAttemptAt { get; set; }
+
     public List<EnquiryNote> Notes { get; set; } = new();
+    public List<EnquiryStatusHistory> StatusHistory { get; set; } = new();
+}
+
+/// <summary>One status change on an enquiry: who changed it, when, and from what.</summary>
+public class EnquiryStatusHistory
+{
+    public int EnquiryStatusHistoryId { get; set; }
+
+    public int EnquiryId { get; set; }
+    public ContactEnquiry? Enquiry { get; set; }
+
+    public EnquiryStatus FromStatus { get; set; }
+    public EnquiryStatus ToStatus { get; set; }
+    public ClosedReason? ClosedReason { get; set; }
+
+    [MaxLength(450)]
+    public string ChangedBy { get; set; } = string.Empty;
+
+    public DateTime ChangedAt { get; set; } = DateTime.UtcNow;
 }
 
 public class EnquiryNote

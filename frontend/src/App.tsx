@@ -35,6 +35,7 @@ const AdminLoginPage = lazy(() => import("./pages/admin/AdminLoginPage"));
 const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
 const AdminEnquiriesPage = lazy(() => import("./pages/admin/AdminEnquiriesPage"));
 const AdminEnquiryDetailPage = lazy(() => import("./pages/admin/AdminEnquiryDetailPage"));
+const AdminChangePasswordPage = lazy(() => import("./pages/admin/AdminChangePasswordPage"));
 
 // The admin area needs the backend API, which is not hosted yet. Its routes are
 // only registered when VITE_ENABLE_ADMIN=true (set it in .env.local for local
@@ -110,6 +111,14 @@ export default function App() {
                   element={
                     <ProtectedRoute>
                       <AdminEnquiryDetailPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/change-password"
+                  element={
+                    <ProtectedRoute>
+                      <AdminChangePasswordPage />
                     </ProtectedRoute>
                   }
                 />

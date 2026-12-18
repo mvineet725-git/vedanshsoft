@@ -29,6 +29,10 @@ public static class MappingExtensions
         EnquirySource = enquiry.EnquirySource,
         Status = enquiry.Status,
         AssignedTo = enquiry.AssignedTo,
+        ClosedReason = enquiry.ClosedReason,
+        UtmSource = enquiry.UtmSource,
+        UtmMedium = enquiry.UtmMedium,
+        UtmCampaign = enquiry.UtmCampaign,
         NextFollowUpDate = enquiry.NextFollowUpDate,
         CreatedAt = enquiry.CreatedAt,
         UpdatedAt = enquiry.UpdatedAt,
@@ -38,6 +42,16 @@ public static class MappingExtensions
             Note = n.Note,
             CreatedBy = n.CreatedBy,
             CreatedAt = n.CreatedAt
-        }).ToList()
+        }).ToList(),
+        StatusHistory = enquiry.StatusHistory
+            .OrderByDescending(h => h.ChangedAt)
+            .Select(h => new EnquiryStatusHistoryResponse
+            {
+                FromStatus = h.FromStatus,
+                ToStatus = h.ToStatus,
+                ClosedReason = h.ClosedReason,
+                ChangedBy = h.ChangedBy,
+                ChangedAt = h.ChangedAt
+            }).ToList()
     };
 }

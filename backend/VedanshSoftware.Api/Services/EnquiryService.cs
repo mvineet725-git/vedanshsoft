@@ -3,21 +3,18 @@ using VedanshSoftware.Api.Common;
 using VedanshSoftware.Api.Data;
 using VedanshSoftware.Api.DTOs;
 using VedanshSoftware.Api.Models;
-using VedanshSoftware.Api.Services.Email;
 
 namespace VedanshSoftware.Api.Services;
 
 public class EnquiryService
 {
     private readonly AppDbContext _db;
-    private readonly IEmailService _emailService;
-    private readonly ILogger<EnquiryService> _logger;
+    private readonly EnquiryNotificationSignal _notificationSignal;
 
-    public EnquiryService(AppDbContext db, IEmailService emailService, ILogger<EnquiryService> logger)
+    public EnquiryService(AppDbContext db, EnquiryNotificationSignal notificationSignal)
     {
         _db = db;
-        _emailService = emailService;
-        _logger = logger;
+        _notificationSignal = notificationSignal;
     }
 
     /// <summary>
@@ -28,8 +25,9 @@ public class EnquiryService
     public async Task<ContactEnquiry?> FindRecentDuplicateAsync(string mobileNumber, ProductInterest product, CancellationToken ct = default)
     {
         var cutoff = DateTime.UtcNow.AddMinutes(-2);
+        var normalized = PhoneNumber.Normalize(mobileNumber);
         return await _db.ContactEnquiries
-            .Where(e => e.MobileNumber == mobileNumber.Trim() && e.ProductInterestedIn == product && e.CreatedAt >= cutoff)
+            .Where(e => e.MobileNumber == normalized && e.ProductInterestedIn == product && e.CreatedAt >= cutoff)
             .OrderByDescending(e => e.CreatedAt)
             .FirstOrDefaultAsync(ct);
     }
@@ -40,7 +38,7 @@ public class EnquiryService
         {
             EnquiryReferenceNumber = await GenerateUniqueReferenceAsync(ct),
             FullName = request.FullName.Trim(),
-            MobileNumber = request.MobileNumber.Trim(),
+            MobileNumber = PhoneNumber.Normalize(request.MobileNumber),
             Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim(),
             OrganizationName = string.IsNullOrWhiteSpace(request.OrganizationName) ? null : request.OrganizationName.Trim(),
             OrganizationType = string.IsNullOrWhiteSpace(request.OrganizationType) ? null : request.OrganizationType.Trim(),
@@ -50,6 +48,9 @@ public class EnquiryService
             Message = string.IsNullOrWhiteSpace(request.Message) ? null : request.Message.Trim(),
             ConsentAccepted = request.ConsentAccepted,
             EnquirySource = request.EnquirySource,
+            UtmSource = string.IsNullOrWhiteSpace(request.UtmSource) ? null : request.UtmSource.Trim(),
+            UtmMedium = string.IsNullOrWhiteSpace(request.UtmMedium) ? null : request.UtmMedium.Trim(),
+            UtmCampaign = string.IsNullOrWhiteSpace(request.UtmCampaign) ? null : request.UtmCampaign.Trim(),
             Status = EnquiryStatus.New,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
@@ -58,15 +59,9 @@ public class EnquiryService
         _db.ContactEnquiries.Add(enquiry);
         await _db.SaveChangesAsync(ct);
 
-        try
-        {
-            await _emailService.SendEnquiryNotificationToOwnerAsync(enquiry, ct);
-            await _emailService.SendEnquiryConfirmationToVisitorAsync(enquiry, ct);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Enquiry {Reference} saved, but notification email dispatch failed.", enquiry.EnquiryReferenceNumber);
-        }
+        // Emails go out in the background (EnquiryNotificationWorker), so a slow or failing
+        // mail server never delays or breaks the visitor's submission.
+        _notificationSignal.Notify();
 
         return enquiry;
     }
@@ -186,10 +181,12 @@ public class EnquiryService
     {
         return await _db.ContactEnquiries
             .Include(e => e.Notes.OrderByDescending(n => n.CreatedAt))
+            .Include(e => e.StatusHistory)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(e => e.EnquiryId == enquiryId, ct);
     }
 
-    public async Task<ContactEnquiry?> UpdateStatusAsync(int enquiryId, UpdateEnquiryStatusRequest request, CancellationToken ct = default)
+    public async Task<ContactEnquiry?> UpdateStatusAsync(int enquiryId, UpdateEnquiryStatusRequest request, string changedBy, CancellationToken ct = default)
     {
         var enquiry = await _db.ContactEnquiries.FirstOrDefaultAsync(e => e.EnquiryId == enquiryId, ct);
         if (enquiry is null)
@@ -197,7 +194,23 @@ public class EnquiryService
             return null;
         }
 
+        // A closing reason belongs only to the Closed status.
+        var closedReason = request.Status == EnquiryStatus.Closed ? request.ClosedReason : null;
+        if (enquiry.Status != request.Status || enquiry.ClosedReason != closedReason)
+        {
+            _db.EnquiryStatusHistory.Add(new EnquiryStatusHistory
+            {
+                EnquiryId = enquiry.EnquiryId,
+                FromStatus = enquiry.Status,
+                ToStatus = request.Status,
+                ClosedReason = closedReason,
+                ChangedBy = changedBy,
+                ChangedAt = DateTime.UtcNow
+            });
+        }
+
         enquiry.Status = request.Status;
+        enquiry.ClosedReason = closedReason;
         if (request.AssignedTo is not null)
         {
             enquiry.AssignedTo = request.AssignedTo;

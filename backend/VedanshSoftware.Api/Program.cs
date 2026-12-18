@@ -1,6 +1,8 @@
+using System.Net;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -103,6 +105,31 @@ builder.Services.AddAuthorization();
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<EnquiryService>();
+
+// Email outbox: enquiry emails are sent in the background, with retries (roadmap R-30).
+builder.Services.Configure<NotificationOptions>(builder.Configuration.GetSection(NotificationOptions.SectionName));
+builder.Services.AddSingleton<EnquiryNotificationSignal>();
+builder.Services.AddSingleton<EnquiryNotificationWorker>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<EnquiryNotificationWorker>());
+
+// ---- Client IP behind a proxy (roadmap R-18) ----
+// Rate limits are per client IP. Behind a hosting proxy or load balancer every request
+// arrives from the proxy, so the real client IP must be read from X-Forwarded-For, but
+// only when the request comes from a proxy we trust; otherwise anyone could fake it.
+// Configure ForwardedHeaders:KnownProxies (IPs) or ForwardedHeaders:KnownNetworks (CIDR)
+// for the chosen host. With neither set, only loopback proxies are trusted (the default).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    foreach (var proxy in builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+    {
+        options.KnownProxies.Add(IPAddress.Parse(proxy));
+    }
+    foreach (var network in builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [])
+    {
+        options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+    }
+});
 builder.Services.AddScoped<JwtTokenService>();
 
 // ---- Rate limiting (spam / brute-force protection) ----
@@ -203,6 +230,9 @@ using (var scope = app.Services.CreateScope())
     await AdminSeeder.SeedAsync(scope.ServiceProvider);
 }
 
+// First, so every later step (HTTPS redirect, rate limits, logs) sees the real client.
+app.UseForwardedHeaders();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -240,7 +270,14 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapGet("/api/health", () => Results.Ok(new { status = "healthy", timestampUtc = DateTime.UtcNow }))
+// Healthy only when the database answers, so an uptime monitor catches a broken database too.
+app.MapGet("/api/health", async (AppDbContext db, CancellationToken ct) =>
+    {
+        var databaseOk = await db.Database.CanConnectAsync(ct);
+        return databaseOk
+            ? Results.Ok(new { status = "healthy", timestampUtc = DateTime.UtcNow })
+            : Results.Json(new { status = "unhealthy", timestampUtc = DateTime.UtcNow }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    })
     .AllowAnonymous();
 
 app.Run();

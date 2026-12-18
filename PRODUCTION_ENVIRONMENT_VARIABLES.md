@@ -21,7 +21,7 @@ history/process-list exposure.
 | `Jwt__Secret` | HMAC-SHA256 signing key for admin JWTs. Must be ≥32 bytes — the app refuses to start otherwise. | **Yes, always** — app will not boot without it | Host environment variables (production) / `dotnet user-secrets` (local dev). Generate fresh per environment; never reuse the dev value in production. |
 | `Jwt__Issuer` | JWT `iss` claim, validated on every request. | No (has a working default) | Host environment variables, if overriding the default |
 | `Jwt__Audience` | JWT `aud` claim, validated on every request. | No (has a working default) | Host environment variables, if overriding the default |
-| `Jwt__ExpiryMinutes` | How long an admin session token stays valid. | No (defaults to 120) | Host environment variables, if overriding the default |
+| `Jwt__ExpiryMinutes` | How long an admin session token stays valid. | No (defaults to 60) | Host environment variables, if overriding the default |
 | `Cors__AllowedOrigins__0` (and `__1`, `__2`, ...) | Origins allowed to call the API from a browser. | **Yes, in production** — must be the real frontend domain(s) only, never a wildcard | Host environment variables |
 | `Email__Enabled` | Turns real SMTP sending on/off. When `false`, the app logs intended emails instead of sending and never falsely reports delivery. | Yes — must be explicitly `true` once SMTP is configured and tested | Host environment variables |
 | `Email__SmtpHost` / `Email__SmtpPort` | SMTP server address. | Yes, once `Email__Enabled=true` | Host environment variables (has a working Gmail default) |
@@ -32,6 +32,9 @@ history/process-list exposure.
 | `ADMIN_SEED_EMAIL` | Email for the first admin account, created once at startup if no matching user exists. | No — only set for the **first deploy**, then remove it | Host environment variables, temporarily. See [docs/ADMIN_PROVISIONING.md](docs/ADMIN_PROVISIONING.md). |
 | `ADMIN_SEED_PASSWORD` | Password for the first admin account. | No — only set for the **first deploy**, then remove it immediately after confirming login | Host environment variables, temporarily — **must be removed after first use**; leaving it set is a standing credential-exposure risk documented in `PRODUCTION_LAUNCH_CHECKLIST.md`. |
 | `ASPNETCORE_ENVIRONMENT` | `Production` disables Swagger UI and enables HSTS. | **Yes, always in production** | Host environment variables |
+| `ForwardedHeaders__KnownProxies__0` (and `__1`, ...) / `ForwardedHeaders__KnownNetworks__0` | IP addresses / CIDR ranges of the hosting proxy or load balancer. Only requests from these are allowed to set the client IP via `X-Forwarded-For`, which the rate limits rely on. | **Yes, when the API runs behind a proxy** (most hosts) — take the values from the host's documentation | Host environment variables |
+| `Notifications__PollSeconds` / `Notifications__MaxAttempts` / `Notifications__MaxAgeHours` | Email outbox: how often unsent emails are retried (60 s), how many failures before giving up (5; logged as Critical), and the oldest inquiry still emailed (48 h). | No (working defaults) | Host environment variables, if overriding |
+| `Notifications__BackgroundSending` | `false` pauses background email sending (nothing is lost; unsent emails go out when switched back on). | No (defaults to `true`) | Host environment variables, only for maintenance |
 
 ## Frontend
 

@@ -65,7 +65,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     return undefined as T;
   }
 
-  const isJson = response.headers.get("content-type")?.includes("application/json");
+  // Includes "application/problem+json", which the API uses for validation errors.
+  const isJson = response.headers.get("content-type")?.includes("json");
   const data = isJson ? await response.json().catch(() => null) : null;
 
   if (!response.ok) {

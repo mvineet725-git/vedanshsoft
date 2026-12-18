@@ -60,6 +60,8 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-02: Medium (go-live): rate limiting will not work correctly behind a proxy
 
+> **Fixed 18 Dec 2026 (R-18):** forwarded headers are processed for configured trusted proxies; set `ForwardedHeaders__KnownProxies__0` / `KnownNetworks__0` for the chosen host.
+
 * **Evidence:** every rate-limit policy groups requests by `HttpContext.Connection.RemoteIpAddress` (`Program.cs`). `UseForwardedHeaders` is not configured.
 * **Business impact:** behind most hosting proxies, every visitor appears to come from the proxy's IP. Then either all visitors share one budget of **5 inquiries per 10 minutes for the whole site** (genuine leads blocked with HTTP 429), or the limits stop protecting anything.
 * **Technical impact:** broken spam and brute-force protection.
@@ -67,6 +69,8 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 * **Regression tests:** the existing `RateLimitingTests`, plus a test that sends an `X-Forwarded-For` header from a trusted proxy.
 
 ### S-03: Medium (go-live): no monitoring, alerting or audit trail
+
+> **Partly fixed 18 Dec 2026 (R-18, R-19, R-30):** status changes are recorded in `EnquiryStatusHistory`; `/api/health` checks the database; failed emails are retried and a final failure is logged as Critical. Uptime monitoring of `/api/health` and log alerts still depend on the host.
 
 * **Evidence:** logging is ASP.NET's default console logger only. There is no error monitoring, no uptime check, and no record of who changed an inquiry's status (`UpdateStatusAsync` overwrites the status; only notes record the author).
 * **Business impact:** failures (database down, email failures) go unnoticed, and changes to leads cannot be traced.
@@ -98,11 +102,15 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-07: Low (go-live): admin token stored in `localStorage`, with no revocation
 
+> **Reduced 18 Dec 2026 (R-29):** tokens now last 60 minutes by default (was 120).
+
 * **Evidence:** `frontend/src/lib/api.ts:14-33`; 120-minute JWT; no refresh or logout-everywhere.
 * **Impact:** if an XSS flaw were ever introduced, the token could be stolen. Today this is mitigated by the strict `script-src 'self'` CSP and the absence of HTML injection points.
 * **Remediation (when the admin goes live):** keep the strict CSP; consider shorter tokens (e.g. 30–60 minutes). Move to an httpOnly cookie only if the admin user base grows.
 
 ### S-08: Low (go-live): duplicate-submission path returns the earlier submitter's name
+
+> **Fixed 18 Dec 2026 (R-19):** the response now carries the submitter's own name.
 
 * **Evidence:** `EnquiriesController.Create` returns the existing record's confirmation (including `FullName`) when the same mobile number and product were submitted in the last 2 minutes.
 * **Impact:** someone who knows a person's mobile number and submits within that 2-minute window sees that person's name. The practical risk is very small.
@@ -110,11 +118,15 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-09: Low (go-live): enum values are not range-checked
 
+> **Fixed 18 Dec 2026 (R-19):** `[EnumDataType]` on every enum in the request DTOs; unknown values return 400 (tested).
+
 * **Evidence:** `ProductInterestedIn`, `EnquirySource`, `PreferredContactMethod` and `Status` accept any integer from JSON. No `[EnumDataType]` attribute or `Enum.IsDefined` check is used.
 * **Impact:** bad data (e.g. product `99`) can be stored and later break reporting labels.
 * **Remediation:** add `[EnumDataType(typeof(...))]` to the DTO properties, with tests.
 
 ### S-10: Low (go-live): no password reset or password change
+
+> **Partly fixed 18 Dec 2026 (R-29):** signed-in admins can change their password (`POST /api/auth/change-password` and an admin page). An email-based reset for a forgotten password is still not built.
 
 * **Evidence:** no such endpoints; admins are created by environment variables or a script (`docs/ADMIN_PROVISIONING.md`).
 * **Impact:** a forgotten password needs developer access to the database or the host.

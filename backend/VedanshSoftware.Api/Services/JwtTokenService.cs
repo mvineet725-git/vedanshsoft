@@ -13,7 +13,7 @@ public class JwtOptions
     public string Secret { get; set; } = string.Empty;
     public string Issuer { get; set; } = "VedanshSoftwareServices";
     public string Audience { get; set; } = "VedanshSoftwareServicesAdmin";
-    public int ExpiryMinutes { get; set; } = 120;
+    public int ExpiryMinutes { get; set; } = 60;
 }
 
 public class JwtTokenService

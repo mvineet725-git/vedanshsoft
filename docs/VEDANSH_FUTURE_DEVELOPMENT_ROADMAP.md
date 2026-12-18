@@ -36,8 +36,8 @@
 | R-15 | P2 | Performance/Privacy | Self-host the Inter font (**done**) | S | Low | — |
 | R-16 | P2 | UI/Branding | Product pages: "A Product of Vedansh Software Services" endorsement line (**closed: owner keeps "by Vedansh Software Services"**) | S | Low | Owner confirms wording |
 | R-17 | P2 | Business | Online demo booking link after the form (**built; waiting for the booking link**) | S | Low | Owner calendar |
-| R-18 | P2* | Security | Backend go-live hardening: forwarded headers, CSP/CORS, monitoring | M | Medium | R-11, hosting |
-| R-19 | P2* | Technical/Business | Lead model improvements: closing reason, UTM, status history, data checks | M | Medium | R-11 |
+| R-18 | P2* | Security | Backend go-live hardening: forwarded headers, CSP/CORS, monitoring (**done**) | M | Medium | R-11, hosting |
+| R-19 | P2* | Technical/Business | Lead model improvements: closing reason, UTM, status history, data checks (**done**) | M | Medium | R-11 |
 | R-20 | P2 | Security/Privacy | Privacy Policy update: analytics, fonts, retention and deletion | S | Low | R-02, R-03, R-15 |
 | R-21 | P2 | SEO | Content plan: 2 articles a month + Apartment and Tuition landing pages | M (ongoing) | Low | R-09 |
 | R-22 | P2 | Business | Indicative pricing on `/pricing` (**approved; waiting for the owner's prices**) | S | Low | Owner pricing |
@@ -47,8 +47,8 @@
 | R-26 | P3 | UI | Home page consolidation (**deferred by the owner on 14 Dec 2026**) | M | Low | R-02 data |
 | R-27 | P3 | Performance | Lazy-load Contact and Pricing pages and lower home sections (**done, form instead of pages**) | S | Low | R-12 |
 | R-28 | P3 | Technical | Archive outdated root-level docs (**done**) | S | Low | — |
-| R-29 | P3* | Security | Admin "change password"; shorter token lifetime | S–M | Low | R-11 |
-| R-30 | P3* | Technical | Send emails in the background with retry | M | Medium | R-11 |
+| R-29 | P3* | Security | Admin "change password"; shorter token lifetime (**done**) | S–M | Low | R-11 |
+| R-30 | P3* | Technical | Send emails in the background with retry (**done**) | M | Medium | R-11 |
 | R-31 | P3 | UI | Larger tap targets for small inline links on product pages (**done**) | S | Low | — |
 
 \* Applies only when the backend is hosted. Becomes **blocking** for backend go-live.
@@ -186,6 +186,7 @@
 * **Testing:** the link opens; bookings reach the owner's calendar.
 
 ### R-18: Backend go-live hardening (P2*, blocking for backend go-live)
+* **Status (18 Dec 2026): code done.** Forwarded headers (`ForwardedHeaders:KnownProxies` / `KnownNetworks`) so rate limits count real visitors behind a trusted proxy (tested); `/api/health` now returns 503 when the database does not answer; email failures are retried and logged, with a Critical log after the last attempt. Still to do when hosting is chosen: the host's proxy addresses, the API origin in the CSP `connect-src`, CORS, uptime monitoring of `/api/health`, and backups.
 * **Scope:**
   * forwarded headers for rate limiting ([S-02](VEDANSH_SECURITY_GAP_ANALYSIS.md));
   * CSP `connect-src` and the CORS origin ([S-04](VEDANSH_SECURITY_GAP_ANALYSIS.md));
@@ -195,6 +196,7 @@
 * **Testing:** J8–J11 and N6–N10 in the Testing Strategy.
 
 ### R-19: Lead model improvements (P2*, when the backend is live)
+* **Status (18 Dec 2026): done.** `DemoCompleted` status and a `ClosedReason`; UTM columns; `EnquiryStatusHistory`; mobile numbers stored as `+91…`; enum values validated; the duplicate path returns the submitter's own name. Migration `AddLeadTrackingAndEmailOutbox` for SQLite and SQL Server (existing enum values unchanged, no data deleted). The admin screen shows the campaign, the closing reason and the history.
 * **Gap vs the requested workflow:**
   * no "Demo completed" or "Not interested" status;
   * UTM fields not stored;
@@ -247,9 +249,11 @@
 * Move `PRODUCTION_READINESS_REPORT.md` and `PRODUCTION_TEST_REPORT.md` (Oct 2026, backend-first plan) to `docs/archive/` with a pointer to these assessment documents. **Effort:** S.
 
 ### R-29: Admin account hygiene (P3*)
+* **Status (18 Dec 2026): done.** `POST /api/auth/change-password` and an admin "Change Password" page; tokens last 60 minutes by default.
 * An authenticated "change password" endpoint and UI; token lifetime 60 minutes ([S-07](VEDANSH_SECURITY_GAP_ANALYSIS.md), [S-10](VEDANSH_SECURITY_GAP_ANALYSIS.md)). **Effort:** S–M.
 
 ### R-30: Background email sending (P3*)
+* **Status (18 Dec 2026): done.** Email outbox: the inquiry is saved and answered at once; `EnquiryNotificationWorker` sends both emails in the background, retries after 1, 4, 9 and 16 minutes, records each sent email so a restart never loses or repeats one, and never re-sends to inquiries saved before the upgrade (the migration marks them as sent). Run a single API instance.
 * Save the inquiry, then send emails from a background queue with retries, so SMTP delays never slow the visitor ([A8](VEDANSH_CURRENT_ARCHITECTURE.md#10-technical-debt-and-architectural-weaknesses)). **Effort:** M.
 
 ### R-31: Inline link tap targets (P3, UI)

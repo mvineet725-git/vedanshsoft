@@ -82,6 +82,38 @@ public class AuthController : ControllerBase
         });
     }
 
+    /// <summary>Changes the signed-in admin's password (current password required).</summary>
+    [HttpPost("change-password")]
+    [Authorize]
+    [EnableRateLimiting("auth-login")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return ValidationProblem(ModelState);
+        }
+
+        var userId = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+        var user = userId is null ? null : await _userManager.FindByIdAsync(userId);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(error.Code == "PasswordMismatch" ? nameof(request.CurrentPassword) : nameof(request.NewPassword), error.Description);
+            }
+            return ValidationProblem(ModelState);
+        }
+
+        _logger.LogInformation("Admin {Email} changed their password.", user.Email);
+        return NoContent();
+    }
+
     [HttpGet("me")]
     [Authorize]
     public ActionResult<object> Me()
