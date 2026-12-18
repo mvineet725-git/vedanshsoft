@@ -68,7 +68,7 @@ export const GENERAL_FAQS: FaqEntry[] = [
     category: "Privacy and Security",
     question: "How is customer information protected?",
     answer:
-      "We take data protection seriously and apply secure software development practices, including validated inputs, secure data storage, and restricted administrative access. For full details, please contact us or refer to our Privacy Policy.",
+      "Each society's or institute's data is kept separate from every other customer's, passwords are stored only as one-way hashes, access is limited by role and permission, and changes are recorded in an audit log. For full details, please contact us or refer to our Privacy Policy.",
   },
   {
     category: "Demo Requests",

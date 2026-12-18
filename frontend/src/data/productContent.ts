@@ -138,7 +138,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       {
         question: "Can our existing student records be moved into EducationSphere?",
         answer:
-          "Yes. Setup and data migration are part of our implementation process: we help configure the system and move your existing records, then train your team before go-live.",
+          "Yes. Setup and data migration are part of our implementation process: we help configure the system and move your existing records, then train your team before go-live. Student and teacher lists can also be imported from an Excel or CSV file, with every row checked and previewed before anything is saved.",
       },
       {
         question: "How is EducationSphere priced?",
