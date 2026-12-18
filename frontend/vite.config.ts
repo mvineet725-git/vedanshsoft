@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { allPageMeta, DEFAULT_OG_IMAGE, SITE_URL } from './src/lib/pageMeta.ts'
@@ -40,7 +40,13 @@ function pageHtml(): Plugin {
         )
       }
 
-      const template = readFileSync(join(outDir, 'index.html'), 'utf8')
+      // Preload the Latin Inter font on every page so it is ready by first paint. Without it the
+      // swap from the fallback font re-wraps the product hero text (CLS 0.185 on /societysphere,
+      // found by scripts/site-health.mjs).
+      const latinFont = readdirSync(join(outDir, 'assets')).find((file) => /^inter-latin-wght-normal-.+\.woff2$/.test(file))
+      if (!latinFont) throw new Error('page-html: the Latin Inter font is missing from dist/assets')
+      const fontPreload = `<link rel="preload" href="/assets/${latinFont}" as="font" type="font/woff2" crossorigin />`
+      const template = readFileSync(join(outDir, 'index.html'), 'utf8').replace('</head>', `  ${fontPreload}\n  </head>`)
       for (const { path, meta } of pages) {
         const url = `${SITE_URL}${path}`
         const title = escapeAttr(meta.title)

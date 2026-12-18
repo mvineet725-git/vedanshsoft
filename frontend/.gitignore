@@ -26,3 +26,6 @@ dist-ssr
 # Playwright
 playwright-report
 test-results
+
+# Lighthouse reports written by npm run health
+site-health-report

@@ -78,6 +78,10 @@ jobs:
       - name: Build (includes TypeScript type-check)
         run: npm run build
 
+      # Fails when the JavaScript or CSS loaded up front grows past its budget.
+      - name: Performance budget (first-load bundle size)
+        run: npm run check:bundle
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 

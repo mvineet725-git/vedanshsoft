@@ -144,6 +144,7 @@
 
 ### R-10: Uptime monitoring (P1, Reliability)
 * **Status (15 Dec 2026): done.** `.github/workflows/uptime.yml` checks the home page, both product pages, the contact page, the sitemap and `/api/inquiry` every 15 minutes (3 tries each). A failure fails the run, and GitHub emails the account that owns the workflow; check GitHub → Settings → Notifications → Actions. GitHub can start scheduled runs late and pauses them after 60 days without repository activity.
+* **Status (18 Dec 2026): health and performance checks added.** `.github/workflows/site-health.yml` runs `frontend/scripts/site-health.mjs` every day at 08:00 IST (and by hand from the Actions tab, or locally with `npm run health`): every sitemap page (status, title, description, canonical), redirects, security headers, TLS certificate days left, the inquiry function, and Lighthouse mobile scores and Core Web Vitals against budgets (performance 85, accessibility 95, best practices 90, SEO 95, LCP 2.5 s, CLS 0.1). CI also fails when the first-load JS or CSS grows past its budget (`npm run check:bundle`: 120 KB / 12 KB gzip). Its first run found a real layout shift (CLS 0.185 on `/societysphere`, from the font swap), fixed by preloading the Inter font.
 * **Recommendation:** a free monitor checking `https://www.vedanshsoft.com/` every 5 minutes (and `/api/health` once the backend is hosted), alerting by email or SMS. **Effort:** S. **Testing:** a deliberate test alert reaches the owner.
 
 ### R-11: Backend runtime upgrade (P1*, blocking for backend go-live)
