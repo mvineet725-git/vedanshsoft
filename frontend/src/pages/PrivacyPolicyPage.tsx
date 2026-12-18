@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
             <h1>Privacy Policy</h1>
             {/* Update this date whenever the policy text changes. */}
             <p className="text-muted" style={{ marginTop: "var(--space-3)" }}>
-              Last updated: <time dateTime="2026-12-15">15 December 2026</time>
+              Last updated: <time dateTime="2026-12-18">18 December 2026</time>
             </p>
           </div>
 
@@ -84,6 +84,10 @@ export default function PrivacyPolicyPage() {
                 cookie-free website statistics (Vercel Web Analytics);
               </li>
               <li>WhatsApp (Meta), if you send your inquiry by WhatsApp;</li>
+              <li>
+                Google Calendar (Google), if you book a demo time: the booking page is run by Google, and the name,
+                email and any other details you enter there reach us through our calendar;
+              </li>
               <li>
                 Gmail (Google), our business email service, which receives the details you submit through the
                 inquiry form and any email you send us.

@@ -12,6 +12,7 @@ import {
   COMPANY_NAME,
   COMPANY_PHONE_DISPLAY,
   COMPANY_PHONE_TEL,
+  DEMO_BOOKING_URL,
   SITE_URL,
   SOCIETYSPHERE_SOCIAL_LINKS,
   whatsappLink,
@@ -150,6 +151,19 @@ export function ProductEnquiry({ product, source, intro }: { product: ProductKey
                 <Icon name="mail" size={18} />
                 <a href={`mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(`${brand.name} inquiry`)}`}>{COMPANY_EMAIL}</a>
               </li>
+              {DEMO_BOOKING_URL && (
+                <li>
+                  <Icon name="calendar" size={18} />
+                  <a
+                    href={DEMO_BOOKING_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track("demo_booking_click", { product, page: `${product}_product_contact` })}
+                  >
+                    Book a demo time online
+                  </a>
+                </li>
+              )}
             </ul>
             <Link to={brand.pricingEnquiryPath} className="btn btn-secondary btn-sm">
               Request {brand.name} Pricing

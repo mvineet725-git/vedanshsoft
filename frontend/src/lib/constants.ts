@@ -10,9 +10,10 @@ export const COMPANY_PHONE_RAW = "9172476575";
 export const COMPANY_EMAIL = "vedanshsoft@gmail.com";
 export const WHATSAPP_NUMBER = "919172476575";
 
-// Online demo booking page (e.g. a Google Calendar appointment schedule link). While empty,
-// the "Book a demo time" buttons stay hidden. Paste the full https:// link here to show them.
-export const DEMO_BOOKING_URL = "";
+// Online demo booking page: the owner's Google Calendar appointment schedule "Free Demo –
+// SocietySphere / EducationSphere" (added 18 Dec 2026). The "Book a demo time" buttons show
+// only while this is set; set it to "" to hide them everywhere.
+export const DEMO_BOOKING_URL = "https://calendar.app.google/4kXPcC5JfvinYgqFA";
 
 // SocietySphere's official social accounts (links given by the owner, 18 Dec 2026). Shown in the
 // footer and on the Contact page as "Follow SocietySphere", and as sameAs in its structured data.

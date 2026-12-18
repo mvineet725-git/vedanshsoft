@@ -69,6 +69,16 @@ test('mobile menu opens and navigates', async ({ page, isMobile }) => {
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
 })
 
+test('demo booking links open the Google Calendar booking page', async ({ page }) => {
+  const booking = 'https://calendar.app.google/4kXPcC5JfvinYgqFA'
+  await page.goto('/contact')
+  await expect(page.locator(`.contact-channel[href="${booking}"]`)).toContainText('Book a Demo Time')
+  await page.goto('/educationsphere')
+  const productLink = page.locator(`.product-contact-card a[href="${booking}"]`)
+  await expect(productLink).toHaveText('Book a demo time online')
+  await expect(productLink).toHaveAttribute('target', '_blank')
+})
+
 test('footer and contact page link to the SocietySphere social accounts', async ({ page }) => {
   const urls = [
     'https://www.instagram.com/societysphere_india/',
