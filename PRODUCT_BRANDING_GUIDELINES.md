@@ -74,6 +74,10 @@ depend on them.
   website carry a note that availability is confirmed during the demo; keep it.
 - Do not publish customer counts, testimonials, ratings, prices or performance
   figures unless they are real and can be shown to be true.
+- Published starting prices (approved by the owner, Dec 2026): SocietySphere from
+  ₹10,000 per society per year, EducationSphere from ₹15,000 per institute per year,
+  setup and training included. They live in `startingPrice` in
+  `frontend/src/lib/products.ts`; change them only there, and only with the owner's approval.
 - Numbers in screenshots and previews are sample data and must be labeled as such.
 
 ## 5. Visual identity

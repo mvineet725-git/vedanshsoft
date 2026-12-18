@@ -26,6 +26,23 @@ test('old product URL redirects and keeps the query and anchor', async ({ page }
   await expect(page).toHaveURL(/\/societysphere\?utm_source=x#faq$/)
 })
 
+test('pricing page shows both starting prices and preselects the product for a quote', async ({ page }) => {
+  await page.goto('/pricing')
+  await expect(page.locator('.pricing-plan.tone-society')).toContainText('₹10,000')
+  await expect(page.locator('.pricing-plan.tone-society')).toContainText('per society per year')
+  await expect(page.locator('.pricing-plan.tone-education')).toContainText('₹15,000')
+  await expect(page.locator('.pricing-plan.tone-education')).toContainText('per institute per year')
+  await expect(page.locator('.pricing-plan').first()).toContainText('Setup and training included')
+  await page.getByRole('link', { name: 'Get an Exact EducationSphere Quote' }).click()
+  await expect(page).toHaveURL(/\/pricing\?product=education#quote$/)
+  await expect(page.locator('.ms-option-card.is-selected')).toContainText('EducationSphere')
+})
+
+test('product page shows its starting price', async ({ page }) => {
+  await page.goto('/societysphere')
+  await expect(page.locator('.product-hero-price')).toHaveText('From ₹10,000 per society per year · setup and training included')
+})
+
 test('unknown URL shows the 404 page, kept out of search', async ({ page }) => {
   await page.goto('/does-not-exist')
   await expect(page.locator('h1')).toHaveText('404')

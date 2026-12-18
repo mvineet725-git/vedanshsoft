@@ -27,7 +27,7 @@ export const TRUST_TOPICS: TrustTopic[] = [
     icon: "wallet",
     question: "How are pricing and commercial terms confirmed?",
     answer:
-      "Pricing depends on the size of your organization, the modules you need, and your implementation requirements. We don't publish fixed public prices because they vary by scope. Use our Pricing page to describe your requirements, and our team will follow up with a tailored quote and commercial terms.",
+      "SocietySphere starts from ₹10,000 per society per year and EducationSphere from ₹15,000 per institute per year, with setup and training included. Your exact price depends on the size of your organization, the modules you need and any customization. Use our Pricing page to describe your requirements, and our team will follow up with an exact quote and commercial terms.",
   },
   {
     icon: "shield",
@@ -39,6 +39,6 @@ export const TRUST_TOPICS: TrustTopic[] = [
     icon: "phone",
     question: "What support arrangements are available?",
     answer:
-      "Support arrangements, including training and ongoing assistance, are discussed and agreed as part of your implementation plan. Contact our team to understand what's included for your specific requirement — we don't publish unverified response-time guarantees or support-tier claims on this website.",
+      "Setup and training are included with every plan. Ongoing assistance is discussed and agreed as part of your implementation plan. Contact our team to understand what's included for your specific requirement — we don't publish unverified response-time guarantees or support-tier claims on this website.",
   },
 ];

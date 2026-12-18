@@ -54,8 +54,8 @@ export const STATIC_PAGE_META = {
     description: "Contact Vedansh Software Services by phone, email or WhatsApp, or request a free demo of SocietySphere or EducationSphere.",
   },
   "/pricing": {
-    title: "Request Pricing | Vedansh Software Services",
-    description: "Request a quote for SocietySphere or EducationSphere, tailored to your organization's size, the modules you need and your requirements.",
+    title: "Pricing: SocietySphere & EducationSphere",
+    description: "SocietySphere from ₹10,000 per society per year and EducationSphere from ₹15,000 per institute per year, with setup and training included.",
   },
   "/faq": {
     title: "Frequently Asked Questions | Vedansh Software Services",

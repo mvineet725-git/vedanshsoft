@@ -28,6 +28,13 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
+.product-hero-price {
+  margin-top: var(--space-4);
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+
 .product-hero-demo-link {
   display: inline-block;
   margin-top: var(--space-4);

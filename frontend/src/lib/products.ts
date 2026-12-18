@@ -41,8 +41,13 @@ export interface ProductBrand {
   seoTitle: string;
   /** Product page meta description. Also written into the page's static HTML at build time. */
   seoDescription: string;
+  /** Owner-approved starting price per year (Dec 2026). Change only with the owner's approval. */
+  startingPrice: { amount: number; unit: string };
   productInterest: ProductInterest;
 }
+
+/** What every plan includes, shown next to the starting prices. */
+export const PRICE_INCLUDES = "Setup and training included";
 
 export const PRODUCTS: Record<ProductKey, ProductBrand> = {
   society: {
@@ -57,6 +62,7 @@ export const PRODUCTS: Record<ProductKey, ProductBrand> = {
     demoPath: "/demo/society",
     demoEnquiryPath: "/contact?product=society&demo=true",
     pricingEnquiryPath: "/pricing?product=society",
+    startingPrice: { amount: 10000, unit: "society" },
     ogImage: "/og-societysphere.png",
     seoTitle: "SocietySphere: Housing Society Management Software",
     seoDescription:
@@ -75,6 +81,7 @@ export const PRODUCTS: Record<ProductKey, ProductBrand> = {
     demoPath: "/demo/education",
     demoEnquiryPath: "/contact?product=education&demo=true",
     pricingEnquiryPath: "/pricing?product=education",
+    startingPrice: { amount: 15000, unit: "institute" },
     ogImage: "/og-educationsphere.png",
     seoTitle: "EducationSphere: School & Coaching Management Software",
     seoDescription:
@@ -92,6 +99,16 @@ export function productFullName(product: ProductBrand): string {
 }
 
 /** "Request a SocietySphere Demo" / "Request an EducationSphere Demo". */
+/** Indian rupees with Indian digit grouping, e.g. 10000 -> "₹10,000". */
+export function formatInr(amount: number): string {
+  return `₹${amount.toLocaleString("en-IN")}`;
+}
+
+/** e.g. "From ₹10,000 per society per year". */
+export function startingPriceLabel(product: ProductBrand): string {
+  return `From ${formatInr(product.startingPrice.amount)} per ${product.startingPrice.unit} per year`;
+}
+
 export function demoCtaLabel(product: ProductBrand): string {
   const article = /^[AEIOU]/.test(product.name) ? "an" : "a";
   return `Request ${article} ${product.name} Demo`;

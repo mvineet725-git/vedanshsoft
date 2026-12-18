@@ -46,3 +46,72 @@
     grid-template-columns: 1fr;
   }
 }
+
+.pricing-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.pricing-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-top: 4px solid var(--ss-500);
+}
+
+.pricing-plan.tone-education {
+  border-top-color: var(--es-500);
+}
+
+.pricing-plan-category {
+  font-size: var(--fs-sm);
+}
+
+.pricing-plan-from {
+  margin-top: var(--space-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.pricing-plan-price {
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  color: var(--color-navy-900);
+  line-height: 1.1;
+}
+
+.pricing-plan-price span {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.pricing-plan-includes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  color: var(--color-success);
+  margin-bottom: var(--space-2);
+}
+
+.pricing-plans-note {
+  max-width: 720px;
+  margin: var(--space-5) auto 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 760px) {
+  .pricing-plans-grid {
+    grid-template-columns: 1fr;
+  }
+}
