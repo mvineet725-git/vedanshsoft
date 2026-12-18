@@ -56,7 +56,7 @@ export const GENERAL_FAQS: FaqEntry[] = [
     category: "Pricing and Customization",
     question: "How is pricing determined?",
     answer:
-      "SocietySphere starts from ₹10,000 per society per year and EducationSphere from ₹15,000 per institute per year, with setup and training included. The exact price depends on your size, the modules you need and any customization; contact us for an exact quote.",
+      "Pricing is quoted on your requirements: the size of your society or institution, the modules you need and any customization. Setup and training are included. Contact us for a quotation tailored to your needs.",
   },
   {
     category: "Implementation",

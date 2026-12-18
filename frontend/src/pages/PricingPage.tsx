@@ -6,7 +6,7 @@ import { staticPageSeo } from "../lib/pageMeta";
 import Icon from "../components/Icon";
 import ProductLogo from "../components/ProductLogo";
 import MultiStepEnquiryForm from "../components/EnquiryFormLoader";
-import { PRICE_INCLUDES, PRODUCTS, formatInr } from "../lib/products";
+import { PRICE_INCLUDES, PRODUCTS } from "../lib/products";
 import { track } from "../lib/analytics";
 import { EnquirySource } from "../types/enquiry";
 import "./PricingPage.css";
@@ -33,7 +33,7 @@ export default function PricingPage() {
   const [searchParams] = useSearchParams();
   const { hash } = useLocation();
 
-  // "Get an exact quote" links jump to the form below with the product preselected.
+  // "Get your quote" links jump to the form below with the product preselected.
   useEffect(() => {
     if (hash === "#quote") document.getElementById("quote")?.scrollIntoView({ behavior: "smooth" });
   }, [hash, searchParams]);
@@ -45,10 +45,11 @@ export default function PricingPage() {
       <section className="pricing-hero">
         <div className="container">
           <span className="eyebrow">Pricing</span>
-          <h1>Simple Yearly Pricing</h1>
+          <h1>Pricing Built Around Your Organization's Needs</h1>
           <p>
-            Clear starting prices for both products, with setup and training included. Tell us about your
-            organization and our team will send an exact quote for your size and needs.
+            We quote every organization on its requirements: its size, the modules it needs and any
+            customization. Setup and training are included. Tell us about your organization and our team
+            will send a quote tailored to your scope.
           </p>
         </div>
       </section>
@@ -60,10 +61,10 @@ export default function PricingPage() {
               <div className={`card pricing-plan tone-${product.key}`} key={product.key}>
                 <ProductLogo product={product.key} size={40} />
                 <p className="text-muted pricing-plan-category">{product.category}</p>
-                <p className="pricing-plan-from">Starting from</p>
+                <p className="pricing-plan-from">Pricing</p>
                 <p className="pricing-plan-price">
-                  {formatInr(product.startingPrice.amount)}
-                  <span> per {product.startingPrice.unit} per year</span>
+                  Custom Quote
+                  <span>Based on your requirements</span>
                 </p>
                 <p className="pricing-plan-includes">
                   <Icon name="check" size={18} /> {PRICE_INCLUDES}
@@ -73,14 +74,14 @@ export default function PricingPage() {
                   className="btn btn-primary btn-block"
                   onClick={() => track("pricing_cta_click", { product: product.key, page: "pricing_plan_card" })}
                 >
-                  Get an Exact {product.name} Quote
+                  Get Your {product.name} Quote
                 </Link>
               </div>
             ))}
           </div>
           <p className="text-muted pricing-plans-note">
-            Prices are in Indian rupees. The final price depends on your organization&rsquo;s size, the modules you
-            need and any customization; our team confirms it in your quote.
+            We don&rsquo;t publish fixed price lists, because the price depends on your organization&rsquo;s size,
+            the modules you need and any customization. Share your requirements and our team will send your quote.
           </p>
         </div>
       </section>
@@ -91,7 +92,7 @@ export default function PricingPage() {
             <span className="eyebrow">How Pricing Works</span>
             <h2>What Affects Your Quote</h2>
             <p className="text-muted" style={{ marginTop: "var(--space-4)" }}>
-              The starting prices cover a standard setup. Here&rsquo;s what can change your exact quote.
+              Pricing depends on the agreed product scope and commercial terms. Here&rsquo;s what typically factors into a quote.
             </p>
           </div>
           <div className="pricing-factors-grid">
@@ -111,17 +112,17 @@ export default function PricingPage() {
       <section id="quote" className="section pricing-cta-section" style={{ background: "var(--color-bg-alt)" }}>
         <div className="container pricing-cta-grid">
           <div>
-            <h2>Get an Exact Quote for Your Organization</h2>
+            <h2>Get a Quote for Your Organization</h2>
             <p className="text-muted" style={{ marginTop: "var(--space-3)", maxWidth: "480px" }}>
-              Share a few details about your organization and requirements, and our team will send an exact
-              quote. Any seasonal offer that applies is confirmed with you directly.
+              Share a few details about your organization and requirements, and our team will follow up
+              with a quote tailored to your scope. Any seasonal offer that applies is confirmed with you directly.
             </p>
           </div>
           <MultiStepEnquiryForm
             key={searchParams.get("product") ?? "any"}
             source={EnquirySource.Other}
             title="Request Pricing"
-            subtitle="A few quick steps and our team will follow up with an exact quote."
+            subtitle="A few quick steps and our team will follow up with a tailored quote."
           />
         </div>
       </section>

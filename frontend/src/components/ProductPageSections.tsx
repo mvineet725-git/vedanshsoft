@@ -6,7 +6,7 @@ import FaqAccordion from "./FaqAccordion";
 import ProductLogo from "./ProductLogo";
 import MultiStepEnquiryForm from "./EnquiryFormLoader";
 import { PRODUCT_CONTENT } from "../data/productContent";
-import { PRICE_INCLUDES, PRODUCTS, demoCtaLabel, productFullName, startingPriceLabel, type ProductKey } from "../lib/products";
+import { PRICE_INCLUDES, PRODUCTS, demoCtaLabel, productFullName, type ProductKey } from "../lib/products";
 import {
   COMPANY_EMAIL,
   COMPANY_NAME,
@@ -47,7 +47,7 @@ export function ProductHero({ product, intro, visual }: { product: ProductKey; i
             </Link>
           </div>
           <p className="product-hero-price">
-            {startingPriceLabel(brand)} &middot; {PRICE_INCLUDES.toLowerCase()}
+            Pricing quoted on your requirements &middot; {PRICE_INCLUDES.toLowerCase()}
           </p>
           <Link to={brand.demoPath} className="product-hero-demo-link">
             Or explore the interactive {brand.name} demo &rarr;
@@ -168,7 +168,7 @@ export function ProductEnquiry({ product, source, intro }: { product: ProductKey
   );
 }
 
-/** schema.org SoftwareApplication for a product page, with the published starting price. No ratings: none exist yet. */
+/** schema.org SoftwareApplication for a product page. No ratings or prices: none are published (prices are quoted per requirement). */
 export function ProductJsonLd({ product }: { product: ProductKey }) {
   const brand = PRODUCTS[product];
   return (
@@ -185,13 +185,6 @@ export function ProductJsonLd({ product }: { product: ProductKey }) {
         url: `${SITE_URL}${brand.path}`,
         image: `${SITE_URL}${brand.ogImage}`,
         publisher: { "@type": "Organization", name: COMPANY_NAME, url: `${SITE_URL}/` },
-        offers: {
-          "@type": "Offer",
-          price: brand.startingPrice.amount,
-          priceCurrency: "INR",
-          description: `${startingPriceLabel(brand)}. ${PRICE_INCLUDES}.`,
-          url: `${SITE_URL}/pricing`,
-        },
       })}
     </script>
   );

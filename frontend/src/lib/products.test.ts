@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EDUCATION, PRICE_INCLUDES, PRODUCTS, SOCIETY, demoCtaLabel, formatInr, productForInterest, productFromParam, startingPriceLabel } from "./products";
+import { EDUCATION, PRICE_INCLUDES, PRODUCTS, SOCIETY, demoCtaLabel, productForInterest, productFromParam } from "./products";
 import { whatsappLink } from "./constants";
 import { ProductInterest } from "../types/enquiry";
 
@@ -9,11 +9,9 @@ describe("product branding", () => {
     expect([EDUCATION.name, EDUCATION.category, EDUCATION.path]).toEqual(["EducationSphere", "Education Management System", "/educationsphere"]);
   });
 
-  it("shows the owner-approved starting prices", () => {
-    expect(startingPriceLabel(SOCIETY)).toBe("From ₹10,000 per society per year");
-    expect(startingPriceLabel(EDUCATION)).toBe("From ₹15,000 per institute per year");
-    expect(formatInr(150000)).toBe("₹1,50,000");
+  it("publishes no prices, only what every quote includes", () => {
     expect(PRICE_INCLUDES).toBe("Setup and training included");
+    expect(Object.values(PRODUCTS).some((p) => "startingPrice" in p)).toBe(false);
   });
 
   it("uses a/an correctly in demo buttons", () => {

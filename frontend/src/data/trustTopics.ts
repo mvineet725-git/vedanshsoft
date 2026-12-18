@@ -27,7 +27,7 @@ export const TRUST_TOPICS: TrustTopic[] = [
     icon: "wallet",
     question: "How are pricing and commercial terms confirmed?",
     answer:
-      "SocietySphere starts from ₹10,000 per society per year and EducationSphere from ₹15,000 per institute per year, with setup and training included. Your exact price depends on the size of your organization, the modules you need and any customization. Use our Pricing page to describe your requirements, and our team will follow up with an exact quote and commercial terms.",
+      "Pricing depends on the size of your organization, the modules you need and any customization, so we quote each requirement individually rather than publishing fixed prices. Setup and training are included. Use our Pricing page to describe your requirements, and our team will follow up with a tailored quote and commercial terms.",
   },
   {
     icon: "shield",

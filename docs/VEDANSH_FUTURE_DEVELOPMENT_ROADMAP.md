@@ -40,7 +40,7 @@
 | R-19 | P2* | Technical/Business | Lead model improvements: closing reason, UTM, status history, data checks (**done**) | M | Medium | R-11 |
 | R-20 | P2 | Security/Privacy | Privacy Policy update: analytics, fonts, retention and deletion | S | Low | R-02, R-03, R-15 |
 | R-21 | P2 | SEO | Content plan: 2 articles a month + Apartment and Tuition landing pages | M (ongoing) | Low | R-09 |
-| R-22 | P2 | Business | Indicative pricing on `/pricing` (**done**) | S | Low | Owner pricing |
+| R-22 | P2 | Business | Indicative pricing on `/pricing` (**on hold: owner chose quote-only pricing**) | S | Low | Owner pricing |
 | R-23 | P2 | Security | Dependency vulnerability scans in CI (**done**) | S | Low | — |
 | R-24 | P2 | Technical | Component tests for the inquiry form and branding helpers (**done**) | M | Low | — |
 | R-25 | P2 | Business | WhatsApp Business, reply templates, response-time target (**Owner**) | S | Low | — |
@@ -226,6 +226,7 @@
 ### R-22: Indicative pricing (P2, Owner decision)
 * **Status (15 Dec 2026):** the owner approved showing indicative prices. Waiting for the actual starting prices per product; none will be invented.
 * **Status (18 Dec 2026): done.** Owner-approved prices: SocietySphere from ₹10,000 per society per year, EducationSphere from ₹15,000 per institute per year, setup and training included. Shown as price cards on `/pricing` (each with an "exact quote" button that preselects the product), under the product page heroes, in the product and general FAQs and on How We Work, and as an `Offer` in each product's structured data. The "we don't publish prices" wording was removed. Single source: `startingPrice` in `src/lib/products.ts`.
+* **Status (18 Dec 2026, later): withdrawn for now at the owner's request.** All prices removed from the site (pricing cards, product heroes, FAQs, How We Work, structured data, page description). The site now says pricing is quoted on each organization's requirements, with setup and training included. The price version is in commit 9b4e157 if the owner wants it back.
 * **Recommendation:** if the owner decides on real starting prices, show "from ₹…" ranges on `/pricing` and the product pages. **Nothing is invented here.** **Effort:** S after the decision.
 
 ### R-23: Dependency scans in CI (P2, Security)

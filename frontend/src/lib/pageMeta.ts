@@ -55,7 +55,7 @@ export const STATIC_PAGE_META = {
   },
   "/pricing": {
     title: "Pricing: SocietySphere & EducationSphere",
-    description: "SocietySphere from ₹10,000 per society per year and EducationSphere from ₹15,000 per institute per year, with setup and training included.",
+    description: "Get a quote for SocietySphere or EducationSphere based on your size, the modules you need and your requirements. Setup and training included.",
   },
   "/faq": {
     title: "Frequently Asked Questions | Vedansh Software Services",

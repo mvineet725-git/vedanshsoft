@@ -78,7 +78,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       {
         question: "How is SocietySphere priced?",
         answer:
-          "SocietySphere starts from ₹10,000 per society per year, with setup and training included. The exact price depends on the size of your society and the modules you need; request pricing and our team will send an exact quote.",
+          "Pricing is quoted on your requirements: the size of your society, the modules you need and any customization. Setup and training are included. Request pricing and our team will send a quote tailored to your society.",
       },
       {
         question: "Can SocietySphere be used on a mobile phone?",
@@ -143,7 +143,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       {
         question: "How is EducationSphere priced?",
         answer:
-          "EducationSphere starts from ₹15,000 per institute per year, with setup and training included. The exact price depends on the size of your institution and the modules you need; request pricing and our team will send an exact quote.",
+          "Pricing is quoted on your requirements: the size of your institution, the modules you need and any customization. Setup and training are included. Request pricing and our team will send a quote tailored to your institution.",
       },
       {
         question: "Can EducationSphere be used on a mobile phone?",
