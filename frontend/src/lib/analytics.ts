@@ -28,6 +28,8 @@ export type AnalyticsEvent =
   | "demo_booking_click"
   | "phone_click"
   | "social_click"
+  | "product_screen_open"
+  | "demo_video_click"
   | "demo_interaction"
   | "solution_finder_completed"
   | "requirements_checklist_submitted";

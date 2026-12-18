@@ -25,7 +25,7 @@
 | R-04 | P1 | Security | Upgrade React Router to ≥ 7.18.5 (**done**) | S | Low | — |
 | R-05 | P1 | SEO | Submit the sitemap and request indexing in Search Console (**Owner**) | S | Low | — |
 | R-06 | P1 | SEO/Performance | Pre-render page-specific HTML heads for every sitemap route (**done**) | M | Low | — |
-| R-07 | P1 | Business/UI | Real product screenshots and 2 short demo videos (**approved; waiting for screenshots/video or product access**) | M | Low | R-09; access to the products |
+| R-07 | P1 | Business/UI | Real product screenshots and 2 short demo videos (**done 18 Dec 2026**: 6 screens per product and the SocietySphere YouTube demos; EducationSphere has no public video yet) | M | Low | R-09; access to the products |
 | R-08 | P1 | SEO/Business | Google Business Profile and consistent directory listings (**Owner**) | S | Low | — |
 | R-09 | P1 | Business | Confirm every advertised feature against the real products (**Owner**) | S | Low | — |
 | R-10 | P1 | Reliability | Free uptime monitoring with alerts (**done**) | S | Low | — |
@@ -124,7 +124,7 @@
 * **Testing:** `curl` each sitemap URL and check its unique `<title>`, canonical and `og:url`; Facebook Sharing Debugger on 3 URLs; no double tags after React hydrates.
 
 ### R-07: Real product visuals (P1, Business/UI)
-* **Status (15 Dec 2026):** approved. Needs the owner to share real screenshots or recordings (demo data only), or access to the products; nothing can be shown until then.
+* **Status (18 Dec 2026): done.** Each product page has a "See … in Action" gallery of 6 real screens (`frontend/public/screens/`, data in `src/data/productScreens.ts`), labelled as a fictional demo society or school with no customer data. SocietySphere screens come from the owner's English demo recording, cropped so the app's internal working name in its sidebar is not shown (renaming it in the app itself is recommended); EducationSphere screens were taken from the running app, signed in as the demo school's admin. Screens that list phone numbers or email addresses were left out. Thumbnails (720px, about 20 KB) load lazily with fixed sizes, and each opens the 1440px image. SocietySphere also links its four YouTube demos (5-minute and full, English and Hindi); they open on YouTube rather than being embedded, so the CSP is unchanged. Open: an EducationSphere walkthrough video, once one is published. Covered by the e2e test 'product pages show real screens…'.
 * **Current state:** only hand-built mockups with sample data.
 * **Gap:** buyers cannot see the actual software.
 * **Recommendation:** 4–6 screenshots per product and one 2–3 minute walkthrough video each, recorded **with demo data only**. Embed with a lightweight "click to play" pattern so performance is unaffected. Label them as demo data.

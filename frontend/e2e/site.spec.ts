@@ -95,3 +95,34 @@ test('footer and contact page link to the SocietySphere social accounts', async 
     }
   }
 })
+
+test('product pages show real screens, labelled as demo data, and SocietySphere links its YouTube demos', async ({ page, request }) => {
+  for (const [path, school] of [['/societysphere', 'Green Valley Residency'], ['/educationsphere', 'Riverdale Public School']]) {
+    await page.goto(path)
+    const section = page.locator('#screens')
+    await expect(section).toContainText(`${school}, a fictional demo`)
+    await expect(section).toContainText('No customer data is shown')
+    const images = section.locator('.product-screen img')
+    await expect(images).toHaveCount(6)
+    for (const img of await images.all()) {
+      await expect(img).toHaveAttribute('loading', 'lazy')
+      await expect(img).toHaveAttribute('alt', /with demo data$/)
+      await img.scrollIntoViewIfNeeded()
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBe(720)
+    }
+    for (const link of await section.locator('.product-screen a').all()) {
+      const response = await request.get((await link.getAttribute('href'))!)
+      expect(response.status()).toBe(200)
+      expect(response.headers()['content-type']).toContain('image/webp')
+    }
+  }
+  const videos = page.locator('#screens .product-screens-videos')
+  await expect(videos).toHaveCount(0)
+  await page.goto('/societysphere')
+  const videoLinks = page.locator('#screens .product-screens-videos a')
+  await expect(videoLinks).toHaveCount(4)
+  for (const link of await videoLinks.all()) {
+    await expect(link).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/)
+    await expect(link).toHaveAttribute('target', '_blank')
+  }
+})

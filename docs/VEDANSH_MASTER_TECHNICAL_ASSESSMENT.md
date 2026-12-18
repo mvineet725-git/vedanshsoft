@@ -48,7 +48,7 @@ There is **one P0 item**: confirm the Vercel plan allows commercial use. That is
 |---|---|---|---|
 | 1 | Architecture and maintainability | **Good** | Small, layered, typed code; branding centralized; CI. Debt: .NET 8 end of support, no frontend tests, deploys not gated by CI ([Architecture §10](VEDANSH_CURRENT_ARCHITECTURE.md#10-technical-debt-and-architectural-weaknesses)) |
 | 2 | Functional completeness | **Good** | 29 pages crawled with 0 errors; all journeys and negative cases pass; the backend lead workflow is complete in code (28/28 tests) but not live |
-| 3 | Product positioning | **Good** | Clear names, categories and audiences, with role-based sections and demos. Gaps: no real screenshots or video; claims unverified (R-07, R-09) |
+| 3 | Product positioning | **Good** | Clear names, categories and audiences, with role-based sections and demos. Real product screens and the SocietySphere demo videos are now shown (R-07, done 18 Dec 2026); claims verified (R-09) |
 | 4 | UI/UX quality | **Good** | Consistent design system; 9 contrast and layout issues fixed and verified on 14 Dec; home page length deferred by the owner |
 | 5 | Security | **Good** | Strict CSP, HSTS, no secrets, no raw SQL or XSS sinks; 0 critical. Backend needs S-01 to S-04 before go-live; a React Router patch is pending (low exposure) |
 | 6 | SEO | **Needs Improvement** | Technical basics are all correct (sitemap, canonicals, structured data, redirects). Gaps: metadata needs JavaScript on 24 URLs; long titles; Search Console not yet confirmed; 8 articles |

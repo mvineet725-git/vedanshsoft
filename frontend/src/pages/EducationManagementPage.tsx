@@ -3,6 +3,7 @@ import Seo from "../components/Seo";
 import DashboardMockup from "../components/DashboardMockup";
 import { EDUCATION_SAMPLE_METRICS } from "../data/siteContent";
 import FeatureExplorer from "../components/FeatureExplorer";
+import ProductScreens from "../components/ProductScreens";
 import InstitutionTypeSelector from "../components/InstitutionTypeSelector";
 import PersonaMessaging from "../components/PersonaMessaging";
 import {
@@ -86,6 +87,8 @@ export default function EducationManagementPage() {
           </div>
         </div>
       </section>
+
+      <ProductScreens product="education" />
 
       <ProductBenefits product="education" />
 

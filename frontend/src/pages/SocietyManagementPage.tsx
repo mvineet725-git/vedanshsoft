@@ -3,6 +3,7 @@ import Seo from "../components/Seo";
 import DashboardMockup from "../components/DashboardMockup";
 import { SOCIETY_SAMPLE_METRICS } from "../data/siteContent";
 import FeatureExplorer from "../components/FeatureExplorer";
+import ProductScreens from "../components/ProductScreens";
 import PersonaMessaging from "../components/PersonaMessaging";
 import {
   ProductAudience,
@@ -72,6 +73,8 @@ export default function SocietyManagementPage() {
           </div>
         </div>
       </section>
+
+      <ProductScreens product="society" />
 
       <ProductBenefits product="society" />
 
