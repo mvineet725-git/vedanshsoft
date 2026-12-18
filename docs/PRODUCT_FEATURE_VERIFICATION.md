@@ -4,6 +4,12 @@ The owner checked every feature claimed on the website against the real SocietyS
 EducationSphere software on **18 Dec 2026**. Website copy must stay within this list: before
 adding a new claim, confirm it here first (and record the date and the answer).
 
+**Used on the website (18 Dec 2026):** the product feature sections, benefits and requirements checklist
+now describe these confirmed details (for example online payments, QR visitor passes, SLA, budgets,
+installments, concessions, timetable clash detection, 19 reports), and add three confirmed features:
+SocietySphere **Resident Login** (S14) and **Polls and Resolutions** (S10, S11), and EducationSphere
+**Parent Portal** (E11). Email notifications to parents are not mentioned, because they need email setup.
+
 Legend: **Yes** = available · **Partly** = available with limits (the website wording was narrowed) ·
 **Pending** = waiting for the owner's details.
 

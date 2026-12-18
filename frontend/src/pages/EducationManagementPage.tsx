@@ -74,7 +74,7 @@ export default function EducationManagementPage() {
           <FeatureExplorer
             features={EDUCATION_EXPLORER_FEATURES}
             demoLink={EDUCATION.demoPath}
-            demoLabel="Try This in the Interactive Demo"
+            demoLabel="Explore the Interactive Demo"
           />
           <div className="feature-note">
             <span>&#9432;</span>

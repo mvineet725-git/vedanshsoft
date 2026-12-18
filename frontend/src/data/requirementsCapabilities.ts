@@ -12,6 +12,9 @@ export const SOCIETY_CAPABILITIES: CapabilityOption[] = [
   { id: "notices", label: "Notices & announcements" },
   { id: "visitor-mgmt", label: "Visitor management" },
   { id: "staff-committee", label: "Staff & committee management" },
+  { id: "online-payments", label: "Online maintenance payments" },
+  { id: "resident-login", label: "Resident login" },
+  { id: "polls", label: "Polls & resolutions" },
   { id: "reports", label: "Reports & dashboards" },
 ];
 
@@ -24,5 +27,6 @@ export const EDUCATION_CAPABILITIES: CapabilityOption[] = [
   { id: "staff", label: "Teacher & staff management" },
   { id: "timetable", label: "Timetable management" },
   { id: "exams", label: "Examination & results" },
+  { id: "parent-portal", label: "Parent portal" },
   { id: "reports", label: "Reports & dashboards" },
 ];

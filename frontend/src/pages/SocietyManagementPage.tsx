@@ -60,7 +60,7 @@ export default function SocietyManagementPage() {
           <FeatureExplorer
             features={SOCIETY_EXPLORER_FEATURES}
             demoLink={SOCIETY.demoPath}
-            demoLabel="Try This in the Interactive Demo"
+            demoLabel="Explore the Interactive Demo"
           />
           <div className="feature-note">
             <span>&#9432;</span>

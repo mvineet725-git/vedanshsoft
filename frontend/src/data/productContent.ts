@@ -36,7 +36,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       {
         icon: "wallet",
         title: "Dues Visible at a Glance",
-        description: "Generate maintenance bills and track payment status so dues are easy to see.",
+        description: "Run maintenance bills, collect payments online with receipts, and see defaulters at a glance.",
       },
       {
         icon: "clipboard",
@@ -101,7 +101,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       {
         icon: "wallet",
         title: "Fees and Dues Made Visible",
-        description: "Record fee structures and collections so dues are visible without manual reconciliation.",
+        description: "Fee structures with installments, concessions and refunds, so every due is visible without manual reconciliation.",
       },
       {
         icon: "users",
