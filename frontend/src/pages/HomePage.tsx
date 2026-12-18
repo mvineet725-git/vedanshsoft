@@ -18,6 +18,7 @@ import Icon from "../components/Icon";
 import { GENERAL_FAQS } from "../data/faqs";
 import { EnquirySource, ProductInterest } from "../types/enquiry";
 import { track } from "../lib/analytics";
+import { PRODUCTS } from "../lib/products";
 import {
   COMPANY_ADDRESS_CITY,
   COMPANY_ADDRESS_COUNTRY,
@@ -25,6 +26,10 @@ import {
   COMPANY_ADDRESS_LINE2,
   COMPANY_ADDRESS_POSTAL_CODE,
   COMPANY_ADDRESS_STATE,
+  COMPANY_EMAIL,
+  COMPANY_NAME,
+  COMPANY_PHONE_TEL,
+  SITE_URL,
 } from "../lib/constants";
 import "./HomePage.css";
 
@@ -77,16 +82,12 @@ export default function HomePage() {
         {JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
-          name: "Vedansh Software Services",
-          url: "https://www.vedanshsoft.com/",
-          email: "mailto:vedanshsoft@gmail.com",
-          telephone: "+91-9172476575",
-          description:
-            "Vedansh Software Services builds SocietySphere, a society management system for Indian housing societies, and EducationSphere, an education management system for educational institutions.",
-          brand: [
-            { "@type": "Brand", name: "SocietySphere", url: "https://www.vedanshsoft.com/societysphere" },
-            { "@type": "Brand", name: "EducationSphere", url: "https://www.vedanshsoft.com/educationsphere" },
-          ],
+          name: COMPANY_NAME,
+          url: `${SITE_URL}/`,
+          email: `mailto:${COMPANY_EMAIL}`,
+          telephone: COMPANY_PHONE_TEL,
+          description: `${COMPANY_NAME} builds SocietySphere, a society management system for Indian housing societies, and EducationSphere, an education management system for educational institutions.`,
+          brand: Object.values(PRODUCTS).map((product) => ({ "@type": "Brand", name: product.name, url: `${SITE_URL}${product.path}` })),
           address: {
             "@type": "PostalAddress",
             streetAddress: `${COMPANY_ADDRESS_LINE1}, ${COMPANY_ADDRESS_LINE2}`,
@@ -224,7 +225,7 @@ export default function HomePage() {
       <section className="section why-choose-section">
         <div className="container why-choose-grid">
           <div>
-            <span className="eyebrow">Why Choose Vedansh Software Services</span>
+            <span className="eyebrow">Why Choose {COMPANY_NAME}</span>
             <h2>Practical Software, Built Around How You Actually Work</h2>
             <p className="text-muted" style={{ marginTop: "var(--space-4)", maxWidth: "560px" }}>
               We focus on two specific problem areas instead of trying to do everything. That means

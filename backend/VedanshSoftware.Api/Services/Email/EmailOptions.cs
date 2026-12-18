@@ -1,3 +1,5 @@
+using VedanshSoftware.Api.Common;
+
 namespace VedanshSoftware.Api.Services.Email;
 
 public class EmailOptions
@@ -10,6 +12,10 @@ public class EmailOptions
     public string SmtpUser { get; set; } = string.Empty;
     public string SmtpPassword { get; set; } = string.Empty;
     public string FromAddress { get; set; } = string.Empty;
-    public string FromName { get; set; } = "Vedansh Software Services";
-    public string OwnerNotificationAddress { get; set; } = "vedanshsoft@gmail.com";
+    public string FromName { get; set; } = ProductBranding.CompanyName;
+    /// <summary>Where new-inquiry notifications go. Set in configuration (Email:OwnerNotificationAddress).</summary>
+    public string OwnerNotificationAddress { get; set; } = string.Empty;
+    /// <summary>Phone and email shown to visitors in the confirmation email; a blank value is left out.</summary>
+    public string ContactPhone { get; set; } = string.Empty;
+    public string ContactEmail { get; set; } = string.Empty;
 }

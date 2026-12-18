@@ -1,4 +1,5 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { RESOLVED_COLORS } from "../lib/chartColors";
 import "./DonutBreakdownChart.css";
 
 export interface BreakdownDatum {
@@ -17,8 +18,7 @@ const CHART_COLORS = [
 
 // Recharts reads inline style/fill as literal strings, not resolved CSS
 // custom properties, so the var(...) tokens above are for the HTML legend
-// swatches only; the chart itself needs resolved colors.
-const RESOLVED_COLORS = ["#2563c7", "#12a58d", "#d98c2b", "#7a5fd6", "#c62c3a", "#2b8fd9"];
+// swatches only; the chart itself uses RESOLVED_COLORS from lib/chartColors.
 
 interface DonutBreakdownChartProps {
   title: string;

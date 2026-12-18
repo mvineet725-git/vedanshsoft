@@ -40,6 +40,11 @@
   justify-content: center;
 }
 
+.contact-channel-icon.is-whatsapp {
+  background: #e8f9ef;
+  color: #178a4c;
+}
+
 @media (max-width: 900px) {
   .contact-grid {
     grid-template-columns: 1fr;

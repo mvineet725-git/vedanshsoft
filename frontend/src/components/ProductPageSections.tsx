@@ -12,14 +12,13 @@ import {
   COMPANY_NAME,
   COMPANY_PHONE_DISPLAY,
   COMPANY_PHONE_TEL,
+  SITE_URL,
   SOCIETYSPHERE_SOCIAL_LINKS,
   whatsappLink,
 } from "../lib/constants";
 import { track } from "../lib/analytics";
 import type { EnquirySource } from "../types/enquiry";
 import "./ProductPageSections.css";
-
-const SITE_URL = "https://www.vedanshsoft.com";
 
 export function ProductHero({ product, intro, visual }: { product: ProductKey; intro: ReactNode; visual: ReactNode }) {
   const brand = PRODUCTS[product];

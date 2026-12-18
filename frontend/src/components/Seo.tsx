@@ -1,4 +1,5 @@
 import { useLayoutEffect } from "react";
+import { COMPANY_NAME, SITE_URL } from "../lib/constants";
 
 interface SeoProps {
   title: string;
@@ -8,12 +9,6 @@ interface SeoProps {
   /** Keep the page out of search results (e.g. the 404 page). */
   noindex?: boolean;
 }
-
-// The real domain (connected to the Vercel project on 2026-12-12; the bare
-// vedanshsoft.com redirects here). Canonical URLs and link-preview images use it,
-// so search engines treat it, not the old vercel.app host, as the site.
-// Keep in step with the static tags in index.html and public/robots.txt + sitemap.xml.
-const SITE_URL = "https://www.vedanshsoft.com";
 
 // PNG, not SVG: WhatsApp, Facebook, LinkedIn and X do not render SVG preview images.
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.png`;
@@ -41,7 +36,7 @@ export default function Seo({ title, description, canonicalPath, ogImage, noinde
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={image} />
-      <meta property="og:site_name" content="Vedansh Software Services" />
+      <meta property="og:site_name" content={COMPANY_NAME} />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />

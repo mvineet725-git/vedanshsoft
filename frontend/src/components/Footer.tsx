@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Logo from "./Logo";
 import SocialLinks from "./SocialLinks";
 import {
+  COMPANY_NAME,
   COMPANY_ADDRESS_FULL,
   COMPANY_ADDRESS_MAPS_QUERY,
   COMPANY_EMAIL,
@@ -78,7 +79,7 @@ export default function Footer() {
       </div>
 
       <div className="container footer-bottom">
-        <p>&copy; {year} Vedansh Software Services. All rights reserved.</p>
+        <p>&copy; {year} {COMPANY_NAME}. All rights reserved.</p>
       </div>
     </footer>
   );

@@ -1,4 +1,9 @@
 export const COMPANY_NAME = "Vedansh Software Services";
+
+// The live domain (the bare vedanshsoft.com redirects here). Canonical URLs, link-preview
+// images and structured data use it. Keep in step with index.html, public/robots.txt and
+// public/sitemap.xml. This file has no imports so vite.config.ts can load it in Node.
+export const SITE_URL = "https://www.vedanshsoft.com";
 export const COMPANY_PHONE_DISPLAY = "+91 91724 76575";
 export const COMPANY_PHONE_TEL = "+919172476575";
 export const COMPANY_PHONE_RAW = "9172476575";

@@ -80,6 +80,8 @@ Set these **Application Settings** (environment variables) on the host — see
 - `Jwt__Issuer`, `Jwt__Audience`
 - `Cors__AllowedOrigins__0=https://www.vedanshsoft.com`
 - `Email__Enabled=true`, `Email__SmtpUser`, `Email__SmtpPassword` (Gmail App Password)
+- `Email__ContactPhone=+91 91724 76575`, `Email__ContactEmail=vedanshsoft@gmail.com`: the
+  contact details printed in the visitor's confirmation email (left out when blank)
 - `ASPNETCORE_ENVIRONMENT=Production`
 
 Enable HTTPS-only / "Require HTTPS" at the platform level in addition to the
@@ -134,6 +136,7 @@ Three more things the host must do (all already set up for Vercel in
 - [ ] `ConnectionStrings__SqlServer` — production database, not local SQLite
 - [ ] `Cors__AllowedOrigins__0` — your real production domain only
 - [ ] `Email__Enabled=true` with a valid Gmail App Password
+- [ ] `Email__ContactPhone` and `Email__ContactEmail` — shown to visitors in the confirmation email
 - [ ] `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` — set for first deploy only,
       then removed (see [ADMIN_PROVISIONING.md](ADMIN_PROVISIONING.md))
 - [ ] `ASPNETCORE_ENVIRONMENT=Production` (disables Swagger UI, enables HSTS)

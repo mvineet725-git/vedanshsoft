@@ -16,6 +16,7 @@ import { SOCIETY_EXPLORER_FEATURES } from "../data/societyFeatures";
 import { SOCIETY_PERSONAS } from "../data/personas";
 import { EnquirySource } from "../types/enquiry";
 import { SOCIETY } from "../lib/products";
+import { SITE_URL } from "../lib/constants";
 import { useTrackPageView } from "../lib/useTrackPageView";
 import "./SolutionPage.css";
 
@@ -30,7 +31,7 @@ export default function SocietyManagementPage() {
         title={SOCIETY.seoTitle}
         description={SOCIETY.seoDescription}
         canonicalPath={SOCIETY.path}
-        ogImage={`https://www.vedanshsoft.com${SOCIETY.ogImage}`}
+        ogImage={`${SITE_URL}${SOCIETY.ogImage}`}
       />
       <ProductJsonLd product="society" />
 

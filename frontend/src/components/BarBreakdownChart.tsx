@@ -1,8 +1,7 @@
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { BreakdownDatum } from "./DonutBreakdownChart";
+import { RESOLVED_COLORS } from "../lib/chartColors";
 import "./BarBreakdownChart.css";
-
-const RESOLVED_COLORS = ["#2563c7", "#12a58d", "#d98c2b", "#7a5fd6", "#c62c3a", "#2b8fd9"];
 
 interface BarBreakdownChartProps {
   title: string;

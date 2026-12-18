@@ -1,4 +1,5 @@
 import type { ProductKey } from "../lib/products";
+import { COMPANY_NAME } from "../lib/constants";
 import { PRODUCTS } from "../lib/products";
 import "./ProductLogo.css";
 
@@ -72,7 +73,7 @@ export default function ProductLogo({ product, variant = "dark", size = 40, show
           {first}
           <span className="product-logo-accent">Sphere</span>
         </span>
-        {showCompany && <span className="product-logo-company">by Vedansh Software Services</span>}
+        {showCompany && <span className="product-logo-company">by {COMPANY_NAME}</span>}
       </span>
     </span>
   );

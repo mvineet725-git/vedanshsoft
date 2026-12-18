@@ -17,6 +17,7 @@ import { EDUCATION_EXPLORER_FEATURES } from "../data/educationFeatures";
 import { EDUCATION_PERSONAS } from "../data/personas";
 import { EnquirySource } from "../types/enquiry";
 import { EDUCATION } from "../lib/products";
+import { SITE_URL } from "../lib/constants";
 import { useTrackPageView } from "../lib/useTrackPageView";
 import "./SolutionPage.css";
 
@@ -31,7 +32,7 @@ export default function EducationManagementPage() {
         title={EDUCATION.seoTitle}
         description={EDUCATION.seoDescription}
         canonicalPath={EDUCATION.path}
-        ogImage={`https://www.vedanshsoft.com${EDUCATION.ogImage}`}
+        ogImage={`${SITE_URL}${EDUCATION.ogImage}`}
       />
       <ProductJsonLd product="education" />
 

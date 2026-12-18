@@ -4,6 +4,7 @@ import Seo from "../components/Seo";
 import { ARTICLES } from "../data/articles/content";
 import { EDUCATION, SOCIETY, demoCtaLabel } from "../lib/products";
 import { articleMeta } from "../lib/pageMeta";
+import { COMPANY_NAME } from "../lib/constants";
 import "./ArticlePage.css";
 
 export default function ArticlePage() {
@@ -32,7 +33,7 @@ export default function ArticlePage() {
           headline: article.title,
           description: article.metaDescription,
           datePublished: article.publishedDate,
-          author: { "@type": "Organization", name: "Vedansh Software Services" },
+          author: { "@type": "Organization", name: COMPANY_NAME },
         })}
       </script>
 

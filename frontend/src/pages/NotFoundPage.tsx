@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
+import { COMPANY_NAME } from "../lib/constants";
 
 export default function NotFoundPage() {
   return (
     <Layout>
       <Seo
-        title="Page Not Found | Vedansh Software Services"
+        title={`Page Not Found | ${COMPANY_NAME}`}
         description="The page you are looking for could not be found."
         canonicalPath="/404"
         noindex

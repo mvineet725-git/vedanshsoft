@@ -1,6 +1,9 @@
 import { ARTICLES } from "../data/articles/content.ts";
 import type { Article } from "../data/articles/types.ts";
 import { PRODUCTS } from "./products.ts";
+import { COMPANY_NAME, SITE_URL } from "./constants.ts";
+
+export { SITE_URL };
 
 /**
  * Title, description and link-preview image of every public page, in one place.
@@ -19,14 +22,12 @@ export interface PageMeta {
   ogImage?: string;
 }
 
-// Keep in step with SITE_URL in src/components/Seo.tsx.
-export const SITE_URL = "https://www.vedanshsoft.com";
 export const DEFAULT_OG_IMAGE = "/og-default.png";
 
 /** Pages whose metadata lives only here. Product pages use products.ts; articles use their content. */
 export const STATIC_PAGE_META = {
   "/": {
-    title: "SocietySphere & EducationSphere | Vedansh Software Services",
+    title: `SocietySphere & EducationSphere | ${COMPANY_NAME}`,
     description: "Vedansh Software Services makes SocietySphere for housing societies and EducationSphere for schools and coaching classes. Request a free demo.",
   },
   "/solutions": {
@@ -34,7 +35,7 @@ export const STATIC_PAGE_META = {
     description: "Compare our two products: SocietySphere for housing societies and EducationSphere for schools, colleges and coaching institutes.",
   },
   "/industries": {
-    title: "Industries We Serve | Vedansh Software Services",
+    title: `Industries We Serve | ${COMPANY_NAME}`,
     description: "Software for housing societies, cooperative societies, schools, colleges, coaching institutes, tuition classes and training institutes.",
   },
   "/demo/society": {
@@ -46,11 +47,11 @@ export const STATIC_PAGE_META = {
     description: "A read-only demo of EducationSphere with fictional data: student records, batches, fees and exam results. Then request a live demo.",
   },
   "/about": {
-    title: "About Us | Vedansh Software Services",
+    title: `About Us | ${COMPANY_NAME}`,
     description: "Vedansh Software Services builds practical software for housing societies and educational institutions, focused on simplifying everyday operations.",
   },
   "/contact": {
-    title: "Contact Us | Vedansh Software Services",
+    title: `Contact Us | ${COMPANY_NAME}`,
     description: "Contact Vedansh Software Services by phone, email or WhatsApp, or request a free demo of SocietySphere or EducationSphere.",
   },
   "/pricing": {
@@ -58,27 +59,27 @@ export const STATIC_PAGE_META = {
     description: "Get a quote for SocietySphere or EducationSphere based on your size, the modules you need and your requirements. Setup and training included.",
   },
   "/faq": {
-    title: "Frequently Asked Questions | Vedansh Software Services",
+    title: `Frequently Asked Questions | ${COMPANY_NAME}`,
     description: "Answers to common questions about SocietySphere and EducationSphere: demos, customization, pricing, data handling and security.",
   },
   "/how-we-work": {
-    title: "How We Work | Vedansh Software Services",
+    title: `How We Work | ${COMPANY_NAME}`,
     description: "How demos, customization requests, pricing, data handling and support work at Vedansh Software Services, explained honestly.",
   },
   "/resources": {
-    title: "Resources & Tools | Vedansh Software Services",
+    title: `Resources & Tools | ${COMPANY_NAME}`,
     description: "Interactive tools to help you decide which software fits your organization: a requirements checklist and an implementation readiness checklist.",
   },
   "/articles": {
-    title: "Articles & Guides | Vedansh Software Services",
+    title: `Articles & Guides | ${COMPANY_NAME}`,
     description: "Practical guides on digitizing housing society management and education institution administration — written to help, not to sell.",
   },
   "/privacy-policy": {
-    title: "Privacy Policy | Vedansh Software Services",
+    title: `Privacy Policy | ${COMPANY_NAME}`,
     description: "How Vedansh Software Services collects, uses and protects inquiry information, and how you can request correction or deletion.",
   },
   "/terms-of-use": {
-    title: "Terms of Use | Vedansh Software Services",
+    title: `Terms of Use | ${COMPANY_NAME}`,
     description: "Terms of Use for the Vedansh Software Services website, covering acceptable use, inquiry submissions, and intellectual property.",
   },
   "/solutions/cooperative-housing-society-software": {
@@ -111,7 +112,7 @@ export function staticPageSeo(path: StaticPagePath) {
 /** Metadata of an article page. */
 export function articleMeta(article: Article): PageMeta {
   // Keep the company suffix only while the title still fits in a search result (about 60 characters).
-  const withCompany = `${article.title} | Vedansh Software Services`;
+  const withCompany = `${article.title} | ${COMPANY_NAME}`;
   return { title: withCompany.length <= 60 ? withCompany : article.title, description: article.metaDescription };
 }
 

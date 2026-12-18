@@ -58,6 +58,12 @@ public class SmtpEmailService : IEmailService
         var thanks = product.IsProduct()
             ? $"Thank you for your interest in {product.BrandName()} by {ProductBranding.CompanyName}."
             : $"Thank you for your interest in {ProductBranding.CompanyName}.";
+        var contactLines = new List<string>();
+        if (!string.IsNullOrWhiteSpace(_options.ContactPhone)) contactLines.Add($"Phone: {_options.ContactPhone}");
+        if (!string.IsNullOrWhiteSpace(_options.ContactEmail)) contactLines.Add($"Email: {_options.ContactEmail}");
+        var contactBlock = contactLines.Count == 0
+            ? string.Empty
+            : "If you have any urgent questions, you can reach us at:\n" + string.Join("\n", contactLines) + "\n\n";
         var body = $"""
             Dear {enquiry.FullName},
 
@@ -66,12 +72,8 @@ public class SmtpEmailService : IEmailService
 
             Your inquiry reference number is: {enquiry.EnquiryReferenceNumber}
 
-            If you have any urgent questions, you can reach us at:
-            Phone: 9172476575
-            Email: vedanshsoft@gmail.com
-
-            Regards,
-            Vedansh Software Services
+            {contactBlock}Regards,
+            {ProductBranding.CompanyName}
             """;
 
         return SendAsync(enquiry.Email, subject, body, ct);
@@ -79,7 +81,8 @@ public class SmtpEmailService : IEmailService
 
     private async Task SendAsync(string toAddress, string subject, string body, CancellationToken ct)
     {
-        if (!_options.Enabled || string.IsNullOrWhiteSpace(_options.SmtpPassword) || string.IsNullOrWhiteSpace(_options.SmtpUser))
+        if (!_options.Enabled || string.IsNullOrWhiteSpace(_options.SmtpPassword) || string.IsNullOrWhiteSpace(_options.SmtpUser)
+            || string.IsNullOrWhiteSpace(toAddress))
         {
             _logger.LogWarning(
                 "Email sending is not configured (Email:Enabled={Enabled}). Would have sent to {To}: {Subject}",

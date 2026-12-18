@@ -6,6 +6,7 @@ import Icon from "../components/Icon";
 import MultiStepEnquiryForm from "../components/EnquiryFormLoader";
 import SocialLinks from "../components/SocialLinks";
 import {
+  COMPANY_NAME,
   COMPANY_ADDRESS_FULL,
   COMPANY_ADDRESS_MAPS_QUERY,
   COMPANY_EMAIL,
@@ -26,7 +27,7 @@ export default function ContactPage() {
 
   const product = productFromParam(productParam);
   const defaultProduct: ProductInterest | undefined = product?.productInterest;
-  const productLabel = product ? `${product.name} by Vedansh Software Services` : null;
+  const productLabel = product ? `${product.name} by ${COMPANY_NAME}` : null;
 
   const whatsappMessage = [
     "Hi, I would like to inquire about your software solutions.",
@@ -77,7 +78,7 @@ export default function ContactPage() {
                 className="contact-channel"
                 onClick={() => track("whatsapp_click", { page: "contact" })}
               >
-                <span className="contact-channel-icon" style={{ background: "#e8f9ef", color: "#178a4c" }}>
+                <span className="contact-channel-icon is-whatsapp">
                   <Icon name="whatsapp" />
                 </span>
                 <span>
