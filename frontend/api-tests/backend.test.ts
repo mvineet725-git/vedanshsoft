@@ -94,7 +94,9 @@ describe("what a request may contain", () => {
   it("accepts only JSON of a reasonable size", async () => {
     const send = (body: string, type = "application/json") =>
       readBody(new Request("http://localhost/", { method: "POST", body, headers: { "content-type": type } }), enquirySchema).catch((e: HttpError) => e.status);
-    expect(await send(JSON.stringify(VALID), "text/plain")).toBe(415);
+    expect(await send(JSON.stringify(VALID), "application/json; charset=utf-8")).toMatchObject({ fullName: "Test Visitor" });
+    // A browser sends "text/plain" to another website without asking it first, whatever follows it.
+    for (const type of ["text/plain", "text/plain; application/json", "application/jsonp"]) expect(await send(JSON.stringify(VALID), type)).toBe(415);
     expect(await send("{")).toBe(400);
     expect(await send(JSON.stringify({ ...VALID, message: "x".repeat(20_000) }))).toBe(413);
   });
@@ -111,6 +113,11 @@ describe("texts", () => {
     expect(ownerEmail(enquiry).text).toContain("23 Dec 2026, 1:30 am IST");
     expect(visitorEmail(enquiry).subject).toBe("We received your SocietySphere inquiry - Reference VSS-20261222-ABCDEFGHJ");
     expect(visitorEmail({ ...enquiry, product: 3 }).subject).toBe("We received your inquiry - Reference VSS-20261222-ABCDEFGHJ");
+  });
+
+  it("repeats nothing in the visitor's email that someone typed in the form", () => {
+    const typed = { fullName: "You won http://scam.example", organizationName: "You won", city: "You won", message: "You won", email: "victim@example.com" };
+    expect(visitorEmail({ ...enquiry, ...typed })).toEqual(visitorEmail(enquiry));
   });
 
   it("makes references that cannot be guessed or misread", () => {

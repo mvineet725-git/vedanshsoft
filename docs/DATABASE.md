@@ -32,7 +32,7 @@ date and keeps its data.
 | NextFollowUpDate | datetime2, nullable | A calendar date in India, stored as midnight UTC |
 | ClosedReason | int (enum), nullable | Set only with Status `Closed` |
 | UtmSource / UtmMedium / UtmCampaign | nvarchar(100), nullable | Campaign the visitor came from |
-| OwnerNotifiedAt / VisitorConfirmedAt | datetime2, nullable | Email outbox: when each email went out |
+| OwnerNotifiedAt / VisitorConfirmedAt | datetime2, nullable | Email outbox: when each email went out, or for the visitor when no second one was due that day |
 | NotificationAttempts | int, default 0 | Failed email attempts (the worker stops at 5) |
 | LastNotificationAttemptAt | datetime2, nullable | |
 | NextNotificationAttemptAt | datetime2, nullable | When the next email attempt is due |
@@ -79,8 +79,10 @@ format of ASP.NET Core Identity ([passwords.js](../frontend/server/passwords.js)
 
 ### `RateLimits`
 
-How often an address used the form or the sign-in page lately. Holds a hash of the address, never the
-address itself. Expired rows are deleted by `/api/jobs`.
+How often something happened lately: inquiries and sign-in attempts of an address, attempts for an account,
+and emails ([rateLimit.js](../frontend/server/rateLimit.js) lists the limits). Also remembers for 90 days from
+which addresses an account signed in. Holds only a hash, never an address or email itself. Expired rows
+are deleted by `/api/jobs`.
 
 ## Enum Reference
 

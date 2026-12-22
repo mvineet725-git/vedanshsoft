@@ -24,10 +24,10 @@ function answer(/** @type {boolean} */ ok) {
   });
 }
 
-export async function GET() {
-  const now = Date.now();
-  if (last && now < last.until) return answer(last.ok);
+/** @type {Promise<boolean> | null} The check that runs now. Everybody who asks meanwhile gets its result. */
+let running = null;
 
+async function check() {
   const settings = mailSettings();
   let ok = false;
   if (settings) {
@@ -38,6 +38,14 @@ export async function GET() {
       console.error("Inquiry email check failed:", error instanceof Error ? error.message : String(error));
     }
   }
-  last = { ok, until: now + (ok ? REUSE_OK_MS : REUSE_FAILED_MS) };
-  return answer(ok);
+  last = { ok, until: Date.now() + (ok ? REUSE_OK_MS : REUSE_FAILED_MS) };
+  return ok;
+}
+
+export async function GET() {
+  if (last && Date.now() < last.until) return answer(last.ok);
+  running ??= check().finally(() => {
+    running = null;
+  });
+  return answer(await running);
 }

@@ -15,7 +15,7 @@ import {
   updateStatus,
 } from "./enquiries.js";
 import { exportCsv } from "./export.js";
-import { HttpError, check, json, noContent, notFound, readBody } from "./http.js";
+import { HttpError, check, clientIp, json, noContent, notFound, readBody } from "./http.js";
 import { runJobs } from "./jobs.js";
 import { sendDueEmails } from "./outbox.js";
 import { limit } from "./rateLimit.js";
@@ -51,7 +51,7 @@ const ROUTES = [
   ["GET", "/api/jobs", jobs],
   ["POST", "/api/enquiries", createEnquiry],
   ["GET", "/api/enquiries/confirmation/([A-Za-z0-9-]{1,30})", async ({ request, id }) => (await limit(request, "confirmation"), json(await getConfirmation(id)))],
-  ["POST", "/api/auth/login", async ({ request }) => (await limit(request, "signIn"), json(await signIn(await readBody(request, loginSchema))))],
+  ["POST", "/api/auth/login", async ({ request }) => (await limit(request, "signIn"), json(await signIn(await readBody(request, loginSchema), clientIp(request))))],
 
   // For signed-in users
   ["GET", "/api/auth/me", async ({ request }) => json(publicUser(await requireUser(request)))],
@@ -108,6 +108,7 @@ const COMPILED = ROUTES.map(([method, address, handler]) => ({ method, pattern: 
 /** @type {Handler} */
 async function createEnquiry({ request, later }) {
   await limit(request, "enquiry");
+  await limit(request, "enquiriesPerDay");
   const enquiry = await readBody(request, enquirySchema);
   if (enquiry.websiteUrl?.trim()) return json(pretendSaved(enquiry)); // a bot; do not let it know
   const saved = await saveEnquiry(enquiry);

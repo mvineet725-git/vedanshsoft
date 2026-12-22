@@ -4,12 +4,11 @@ import { SignJWT, jwtVerify } from "jose";
 import { query } from "./db.js";
 import { HttpError, invalid } from "./http.js";
 import { hashPassword, passwordProblems, verifyPassword } from "./passwords.js";
+import { countUse, forgetUses, isCounted, limitFor } from "./rateLimit.js";
 
 const ISSUER = "VedanshSoftwareServices";
 const AUDIENCE = "VedanshSoftwareServicesAdmin";
 const SESSION_MINUTES = 60;
-const MAX_WRONG_PASSWORDS = 5;
-const LOCK_MINUTES = 15;
 
 /** @typedef {{ id: string, email: string, displayName: string | null, roles: string[], securityStamp: string | null, disabledAt: Date | null }} User */
 
@@ -73,35 +72,34 @@ export async function requireUser(request, role) {
   return user;
 }
 
-/** @param {{ email: string, password: string }} credentials */
-export async function signIn({ email, password }) {
+/**
+ * Only the address that keeps guessing has to wait, so nobody can lock the owner of an account out.
+ * Guesses from many addresses together have a limit too, except where the account signed in before.
+ * @param {{ email: string, password: string }} credentials
+ * @param {string} address where the request comes from
+ */
+export async function signIn({ email, password }, address) {
+  // Counted before the password is checked, so guesses sent at the same moment count too.
+  const account = normalized(email);
+  const here = `${account}|${address}`;
+  await limitFor("password", here);
+  if (!(await isCounted("knownAddress", here))) await limitFor("passwordElsewhere", account);
+
+  // Compared exactly as well: for SQL Server some different letters are the same, such as a full-width A
+  // and A, so other spellings of an email would find the account but have counts of their own.
   const [row] = await query(
-    `SELECT ${USER_COLUMNS}, u.PasswordHash AS passwordHash,
-       CASE WHEN u.LockoutEnd > SYSDATETIMEOFFSET() THEN 1 ELSE 0 END AS locked
-     FROM AspNetUsers u WHERE u.NormalizedUserName = @email;`,
-    { email: normalized(email) }
+    `SELECT ${USER_COLUMNS}, u.PasswordHash AS passwordHash FROM AspNetUsers u
+     WHERE u.NormalizedUserName = @account AND u.NormalizedUserName = @account COLLATE Latin1_General_BIN2;`,
+    { account }
   );
   const correct = await verifyPassword(password, row?.passwordHash);
-  // One answer for every failure, so nobody can find out which accounts exist or are locked.
-  const refused = new HttpError(401, { message: "Invalid email or password." });
-  if (!row || row.locked) throw refused;
-  if (!correct) {
-    // Several wrong passwords in a row lock the account for a while.
-    await query(
-      `UPDATE AspNetUsers
-       SET LockoutEnd = CASE WHEN AccessFailedCount + 1 >= @max THEN DATEADD(minute, @minutes, SYSDATETIMEOFFSET()) ELSE LockoutEnd END,
-           AccessFailedCount = CASE WHEN AccessFailedCount + 1 >= @max THEN 0 ELSE AccessFailedCount + 1 END
-       WHERE Id = @id AND LockoutEnabled = 1;`,
-      { id: row.id, max: MAX_WRONG_PASSWORDS, minutes: LOCK_MINUTES }
-    );
-    console.warn(`Wrong password for user ${row.id}.`);
-    throw refused;
+  if (!row || !correct || row.disabledAt) {
+    if (row) console.warn(`Sign-in refused for user ${row.id}: ${correct ? "disabled" : "wrong password"}.`);
+    // One answer after the same work for every failure, so nobody can find out which accounts exist.
+    throw new HttpError(401, { message: "Invalid email or password." });
   }
-  if (row.disabledAt) {
-    console.warn(`Disabled user ${row.id} tried to sign in.`);
-    throw refused;
-  }
-  await query("UPDATE AspNetUsers SET AccessFailedCount = 0 WHERE Id = @id AND AccessFailedCount <> 0;", { id: row.id });
+  await forgetUses("password", here);
+  await countUse("knownAddress", here);
   return session(toUser(row));
 }
 

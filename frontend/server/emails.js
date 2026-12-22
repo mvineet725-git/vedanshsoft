@@ -49,7 +49,8 @@ export function visitorEmail(enquiry) {
   const product = PRODUCTS[enquiry.product];
   return {
     subject: `We received your ${product.branded ? `${product.name} ` : ""}inquiry - Reference ${enquiry.reference}`,
-    text: `Dear ${enquiry.fullName},
+    // Never repeat what was typed in the form: someone else may have entered this address.
+    text: `Hello,
 
 Thank you for your interest in ${product.branded ? `${product.name} by ${COMPANY}` : COMPANY}. We have received your inquiry
 regarding ${product.fullName} and our team will contact you shortly.

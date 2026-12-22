@@ -32,6 +32,10 @@ export function clientIp(/** @type {Request} */ request) {
   return request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 }
 
+/** The content type without its options, for example "application/json". */
+export const mediaType = (/** @type {Request} */ request) =>
+  (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+
 /**
  * Reads the JSON body and checks it.
  * @template {import("zod").ZodType} T
@@ -40,8 +44,8 @@ export function clientIp(/** @type {Request} */ request) {
  * @returns {Promise<import("zod").output<T>>}
  */
 export async function readBody(request, schema) {
-  // Another website cannot send this content type without permission, so it cannot use a visitor's browser.
-  if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+  // Another website cannot send exactly this type without permission, so it cannot use a visitor's browser.
+  if (mediaType(request) !== "application/json") {
     throw new HttpError(415, { message: "Send the request as JSON." });
   }
   const raw = await request.text();

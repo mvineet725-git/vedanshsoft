@@ -29,8 +29,8 @@ const valid = {
 };
 
 let ip = 0;
-function post(body: unknown, headers: Record<string, string> = {}) {
-  return POST(
+function post(body: unknown, headers: Record<string, string> = {}, handler = POST) {
+  return handler(
     new Request("https://www.vedanshsoft.com/api/inquiry", {
       method: "POST",
       headers: {
@@ -134,6 +134,7 @@ describe("POST /api/inquiry", () => {
     ["no Origin", { origin: "" }, 403],
     ["another site's Origin", { origin: "https://evil.example" }, 403],
     ["a non-JSON body type", { "content-type": "text/plain" }, 415],
+    ["a non-JSON body type that names JSON", { "content-type": "text/plain; application/json" }, 415],
   ])("rejects %s", async (_name, headers, status) => {
     const response = await post(valid, headers);
     expect(response.status).toBe(status);
@@ -175,6 +176,36 @@ describe("POST /api/inquiry", () => {
     for (let i = 0; i < 6; i++) statuses.push((await post("{bad", { "x-real-ip": "10.9.9.9" })).status);
     expect(statuses).toEqual([400, 400, 400, 400, 400, 429]);
   });
+
+  describe("in 24 hours", () => {
+    const start = new Date("2026-12-22T06:00:00Z").getTime();
+    beforeEach(() => vi.useFakeTimers({ toFake: ["Date"], now: start }));
+    afterEach(() => vi.useRealTimers());
+
+    it("limits one IP to 20 requests", async () => {
+      const send = async () => (await post("{bad", { "x-real-ip": "10.8.8.8" })).status;
+      for (let i = 0; i < 20; i++) {
+        vi.setSystemTime(start + i * 5 * 60_000);
+        expect(await send()).toBe(400);
+      }
+      vi.setSystemTime(start + 12 * 60 * 60_000);
+      expect(await send()).toBe(429);
+      vi.setSystemTime(start + 24 * 60 * 60_000);
+      expect(await send()).toBe(400);
+    });
+
+    it("sends at most 100 emails for all visitors together", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.resetModules();
+      const fresh = await import("../api/inquiry.js");
+      const send = async (from: number) => (await post(valid, { "x-real-ip": `10.7.7.${from}` }, fresh.POST)).status;
+      for (let i = 0; i < 100; i++) expect(await send(i)).toBe(200);
+      expect(await send(100)).toBe(429);
+      expect(sendMail).toHaveBeenCalledTimes(100);
+      vi.setSystemTime(start + 24 * 60 * 60_000);
+      expect(await send(101)).toBe(200);
+    });
+  });
 });
 
 describe("GET /api/inquiry", () => {
@@ -194,6 +225,13 @@ describe("GET /api/inquiry-health", () => {
     await check();
     expect(verify).toHaveBeenCalledTimes(1);
     expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it("signs in once for everybody who asks at the same time", async () => {
+    const check = await freshHealthCheck();
+    const answers = await Promise.all(Array.from({ length: 50 }, () => check()));
+    expect(answers.every((answer) => answer.status === 200)).toBe(true);
+    expect(verify).toHaveBeenCalledTimes(1);
   });
 
   it("answers 503 without details when the login fails or no password is set", async () => {

@@ -22,8 +22,8 @@ An account that already exists is never changed, so running it again is safe.
 
 ## Password rules
 
-At least 10 characters with a capital letter, a small letter, a digit and a symbol. Five wrong passwords
-lock the account for 15 minutes.
+At least 10 characters with a capital letter, a small letter, a digit and a symbol. After five wrong
+passwords that place must wait 15 minutes; the account still works from anywhere else.
 
 ## Adding and removing people
 
@@ -34,5 +34,5 @@ An Admin does this under **Users** in the dashboard:
 - **Reset password** for someone who forgot it.
 - **Disable** someone who leaves. They are signed out at once.
 
-If the only Admin is locked out, run `npm run db:migrate` with a **new** `ADMIN_SEED_EMAIL` and an
+If the only Admin cannot sign in any more, run `npm run db:migrate` with a **new** `ADMIN_SEED_EMAIL` and an
 `ADMIN_SEED_PASSWORD`, sign in, reset the old account, then remove both lines.

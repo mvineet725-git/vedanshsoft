@@ -13,7 +13,7 @@ or `errors` with a list of messages for each field. While no database is connect
 
 ### `POST /api/enquiries`
 
-Submit a new inquiry. Rate limited to 5 requests per 10 minutes per IP address.
+Submit a new inquiry. Rate limited to 5 requests per 10 minutes and 20 per day per IP address.
 
 **Body:**
 
@@ -49,6 +49,8 @@ Submit a new inquiry. Rate limited to 5 requests per 10 minutes per IP address.
   number with the name from the new request (never the stored name).
 - The owner notification and visitor confirmation emails are sent in the background with retries,
   so the response never waits for the mail server.
+- The confirmation repeats nothing from the form, and one email address gets at most one a day.
+- After 150 inquiries in a day, emails about new ones wait until the next day. The inquiries are saved.
 
 - `productInterestedIn`: 0 = Society Management, 1 = Education Management, 2 = Custom Development, 3 = Other
 - `preferredContactMethod`: 0 = Phone, 1 = Email, 2 = WhatsApp (optional)
@@ -89,8 +91,12 @@ submission date, never the name, mobile, email or message.
 ```
 
 Returns `{ token, expiresAt, email, displayName, roles }`. Tokens last 60 minutes. Rate limited to
-10 attempts per 15 minutes per IP. Account lockout after 5 failed attempts
-(15 minutes) works independently of the rate limiter.
+10 attempts per 15 minutes per IP. Two more limits protect each account, and both answer `429`:
+
+- After 5 wrong passwords, that IP address waits 15 minutes for this account. Other addresses are not
+  affected, so nobody can lock the owner out.
+- After 100 attempts in a day from addresses where the account has not signed in during the last 90 days,
+  only the addresses where it has can still sign in.
 
 ### `GET /api/auth/me`
 

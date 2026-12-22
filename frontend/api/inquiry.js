@@ -19,6 +19,7 @@
  * endpoint cannot be used to send email to anyone else. Visitor details are never logged.
  */
 import { z } from "zod";
+import { mediaType } from "../server/http.js";
 import { createMailer, mailSettings, sendWithRetry } from "../server/mail.js";
 
 // Display names, matching src/lib/products.ts and src/types/enquiry.ts. The product names
@@ -36,6 +37,9 @@ const MAX_BODY_CHARS = 16_000;
 const MAX_CAMPAIGN_CHARS = 200;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 5;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const RATE_MAX_PER_DAY = 20;
+const TOTAL_MAX_PER_DAY = 100; // for all visitors together: Gmail blocks the mailbox at about 500 a day
 
 // Same rules as the form (src/lib/validation.ts).
 const INDIAN_MOBILE = /^(\+?91)?[6-9]\d{9}$/;
@@ -91,16 +95,27 @@ const inquirySchema = z.object({
 const recentByIp = new Map();
 
 /**
- * Best-effort limit of RATE_MAX inquiries per IP per window. It only counts within one
- * function instance, so it slows down floods without being a hard guarantee.
+ * Best-effort limit of RATE_MAX inquiries per IP per window, and RATE_MAX_PER_DAY per day. It only
+ * counts within one function instance, so it slows down floods without being a hard guarantee.
  */
 function isRateLimited(/** @type {string} */ ip, /** @type {number} */ now) {
-  const recent = (recentByIp.get(ip) ?? []).filter((time) => now - time < RATE_WINDOW_MS);
-  const limited = recent.length >= RATE_MAX;
-  if (!limited) recent.push(now);
+  const today = (recentByIp.get(ip) ?? []).filter((time) => now - time < DAY_MS);
+  const limited = today.length >= RATE_MAX_PER_DAY || today.filter((time) => now - time < RATE_WINDOW_MS).length >= RATE_MAX;
+  if (!limited) today.push(now);
   if (recentByIp.size > 5_000) recentByIp.clear();
-  recentByIp.set(ip, recent);
+  recentByIp.set(ip, today);
   return limited;
+}
+
+/** @type {number[]} When this function instance sent its emails of the last 24 hours. */
+let sentEmails = [];
+
+/** Counts one more email, unless this function instance has sent TOTAL_MAX_PER_DAY already. */
+function isDailyTotalReached(/** @type {number} */ now) {
+  sentEmails = sentEmails.filter((time) => now - time < DAY_MS);
+  if (sentEmails.length >= TOTAL_MAX_PER_DAY) return true;
+  sentEmails.push(now);
+  return false;
 }
 
 function json(/** @type {number} */ status, /** @type {Record<string, unknown>} */ body, extraHeaders = {}) {
@@ -186,7 +201,7 @@ function composeEmail(inquiry, receivedAt = new Date()) {
 /** @param {Request} request */
 export async function POST(request) {
   if (!isSameOrigin(request)) return json(403, { ok: false, error: "forbidden" });
-  if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+  if (mediaType(request) !== "application/json") {
     return json(415, { ok: false, error: "unsupported_media_type" });
   }
 
@@ -220,6 +235,11 @@ export async function POST(request) {
 
   const settings = mailSettings();
   if (!settings) return json(503, { ok: false, error: "not_configured" });
+
+  if (isDailyTotalReached(Date.now())) {
+    console.error(`CRITICAL: ${TOTAL_MAX_PER_DAY} inquiry emails in 24 hours, so no more are sent. Someone may be flooding the form.`);
+    return json(429, { ok: false, error: "too_many_requests" }, { "Retry-After": "3600" });
+  }
 
   const { subject, text } = composeEmail(parsed.data);
   try {

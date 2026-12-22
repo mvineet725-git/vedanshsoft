@@ -55,6 +55,9 @@ const settle = async () => {
   later = [];
 };
 const recipients = () => sendMail.mock.calls.map(([message]) => message.to);
+/** Lets every limit run out, or only those that last less than an hour. */
+const timePasses = (only = "") => query(`UPDATE RateLimits SET ExpiresAt = DATEADD(minute, -1, SYSUTCDATETIME()) ${only};`);
+const ONLY_SHORT = "WHERE ExpiresAt < DATEADD(hour, 1, SYSUTCDATETIME())";
 
 describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
   let admin = "";
@@ -80,7 +83,7 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     sendMail.mockReset().mockResolvedValue({});
     process.env.GMAIL_APP_PASSWORD = "for tests";
     delete process.env.RETENTION_MONTHS;
-    await query("DELETE FROM ContactEnquiries;");
+    await query("DELETE FROM ContactEnquiries; DELETE FROM RateLimits;");
   });
 
   afterAll(async () => {
@@ -163,11 +166,23 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     expect(Number(answers.find((a) => a.status === 429)!.headers.get("retry-after"))).toBeGreaterThan(500);
     expect((await submit({}, { ip: "203.0.113.8" })).status).toBe(200);
 
-    for (let i = 0; i < 10; i++) expect((await call("POST", "/api/auth/login", { email: "nobody@example.com", password: "x" }, { ip })).status).toBe(401);
+    for (let i = 0; i < 10; i++) expect((await call("POST", "/api/auth/login", { email: `nobody${i}@example.com`, password: "x" }, { ip })).status).toBe(401);
     expect((await call("POST", "/api/auth/login", ADMIN, { ip })).status).toBe(429);
 
-    await query("UPDATE RateLimits SET ExpiresAt = DATEADD(minute, -1, SYSUTCDATETIME());");
+    await timePasses();
     expect((await submit({ mobileNumber: "9000000009" }, { ip })).status).toBe(200); // the time is over
+  });
+
+  it("limits how many inquiries one address may send in a day", async () => {
+    const ip = "203.0.113.9";
+    for (let i = 0; i < 20; i++) {
+      if (i % 5 === 0) await timePasses(ONLY_SHORT);
+      expect((await submit({ mobileNumber: `90000000${10 + i}` }, { ip })).status).toBe(200);
+    }
+    await timePasses(ONLY_SHORT);
+    const refused = await submit({}, { ip });
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(80_000);
   });
 
   it("searches, filters and pages", async () => {
@@ -214,21 +229,45 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     expect(lines[4]).toMatch(/^VSS-[^,]+,\t=1\+1,\t\+919000000010,visitor@example\.com,,,SocietyManagementSoftware,New,\d{4}-\d\d-\d\d \d\d:\d\d:\d\dZ,,,,$/);
   });
 
-  it("signs in only valid users and locks after five wrong passwords", async () => {
+  it("signs in only valid users and stops an address that keeps guessing, not the owner", async () => {
     const user = await newUser("Staff", admin);
     expect((await call("GET", "/api/auth/me", undefined, { token: user.token })).data).toEqual({ email: user.email, displayName: "Staff", roles: ["Staff"] });
     for (const token of [undefined, "abc", `${user.token.slice(0, -3)}abc`]) expect((await call("GET", "/api/auth/me", undefined, { token })).status).toBe(401);
     expect((await call("GET", "/api/enquiries")).status).toBe(401);
 
-    const login = async (password: string) => {
-      const { status, data } = await call("POST", "/api/auth/login", { email: user.email.toUpperCase(), password });
-      return status === 200 ? 200 : data.message;
+    const login = async (password: string, ip?: string, email = user.email.toUpperCase()) => (await call("POST", "/api/auth/login", { email, password }, { ip })).status;
+    const [office, guesser, crowd] = ["203.0.113.20", "203.0.113.21", "203.0.113.22"];
+    expect(await login(user.password, office)).toBe(200);
+    for (let i = 0; i < 5; i++) expect(await login("wrong", guesser)).toBe(401);
+    expect(await login(user.password, guesser)).toBe(429);
+    expect(await login(user.password, office)).toBe(200);
+    expect(await login(user.password, "203.0.113.23")).toBe(200);
+    // SQL Server finds the account for a full-width "e" too, but it would have counts of its own.
+    const spelling = user.email.replace("@e", "@\uff45");
+    expect(await query("SELECT Id FROM AspNetUsers WHERE NormalizedUserName = @name;", { name: spelling.toUpperCase() })).toHaveLength(1);
+    expect(await login(user.password, undefined, spelling)).toBe(401);
+    await timePasses(ONLY_SHORT);
+    expect(await login(user.password, guesser)).toBe(200);
+
+    // Guesses sent at the same moment count too.
+    const together = await Promise.all(Array.from({ length: 12 }, () => login("wrong", crowd)));
+    expect(together.filter((status) => status === 401)).toHaveLength(5);
+  });
+
+  it("limits guesses from many addresses together, except where the account signed in before", async () => {
+    const user = await newUser("Staff", admin);
+    const login = async (email: string, password: string, ip: string) => {
+      const { status, data } = await call("POST", "/api/auth/login", { email, password }, { ip });
+      return [status, data.message];
     };
-    expect(await login(user.password)).toBe(200);
-    for (let i = 0; i < 5; i++) expect(await login("wrong")).toBe("Invalid email or password.");
-    expect(await login(user.password)).toBe("Invalid email or password."); // locked
-    await query("UPDATE AspNetUsers SET LockoutEnd = DATEADD(minute, -1, SYSDATETIMEOFFSET()) WHERE Id = @id;", { id: user.id });
-    expect(await login(user.password)).toBe(200);
+    const [office, elsewhere] = ["203.0.113.30", "203.0.113.31"];
+    expect((await login(user.email, user.password, office))[0]).toBe(200);
+    for (const email of [user.email, "nobody@example.com"]) expect(await login(email, "wrong", "203.0.113.32")).toEqual([401, "Invalid email or password."]);
+    await query("UPDATE RateLimits SET Hits = 100 WHERE ExpiresAt BETWEEN DATEADD(hour, 23, SYSUTCDATETIME()) AND DATEADD(hour, 25, SYSUTCDATETIME());");
+    expect((await login(user.email, user.password, elsewhere))[0]).toBe(429);
+    expect((await login(user.email, user.password, office))[0]).toBe(200);
+    // An account that does not exist gives the same answer.
+    expect(await login("nobody@example.com", "wrong", elsewhere)).toEqual(await login(user.email, "wrong", elsewhere));
   });
 
   it("accepts an account made by the .NET backend", async () => {
@@ -300,6 +339,46 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     }
     expect(sendMail).toHaveBeenCalledTimes(5);
     expect(await state()).toMatchObject({ attempts: 5, owner: null });
+  });
+
+  it("confirms once a day for each email address and tells us about every inquiry", async () => {
+    await submit();
+    await settle();
+    await submit({ productInterestedIn: 1, email: VISITOR.email.toUpperCase(), fullName: "Someone else" });
+    await settle();
+    expect(recipients().sort()).toEqual(["vedanshsoft@gmail.com", "vedanshsoft@gmail.com", VISITOR.email].sort());
+    await sendDueEmails(); // nothing is left to do
+    expect(sendMail).toHaveBeenCalledTimes(3);
+    await timePasses();
+    await submit({ productInterestedIn: 2 });
+    await settle();
+    expect(recipients().filter((to) => to === VISITOR.email)).toHaveLength(2);
+  });
+
+  it("keeps emails about new inquiries waiting after too many in a day", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await submit({ email: "" });
+    await settle();
+    await query("UPDATE RateLimits SET Hits = 150;");
+    expect((await submit({ email: "", mobileNumber: "9000000002" })).status).toBe(200); // saved all the same
+    await settle();
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    expect(log).toHaveBeenCalledWith(expect.stringMatching(/^CRITICAL: too many inquiries/));
+    await timePasses();
+    await query("UPDATE ContactEnquiries SET NextNotificationAttemptAt = NULL;");
+    await sendDueEmails();
+    expect(sendMail).toHaveBeenCalledTimes(2);
+    log.mockRestore();
+  });
+
+  it("never writes a visitor's email address to the log", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    sendMail.mockResolvedValueOnce({}).mockRejectedValue(Object.assign(new Error(`550 <${VISITOR.email}> is unknown`), { code: "EENVELOPE", responseCode: 550 }));
+    await submit();
+    await settle();
+    expect(log.mock.calls.flat().join()).toMatch(/failed \(attempt 1\); it will be tried again\. EENVELOPE 550$/);
+    expect(log.mock.calls.flat().join()).not.toContain(VISITOR.email);
+    log.mockRestore();
   });
 
   it("saves the inquiry when email is not set up, and does not email old ones", async () => {
