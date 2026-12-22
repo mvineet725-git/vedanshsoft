@@ -16,6 +16,14 @@ A push to `main` puts the website and the API live together. The root folder of 
 1. Get a SQL Server 2017 or later (or Azure SQL) with **automatic backups**, and create an empty
    database. To move an existing database, restore its backup there instead: the tables and passwords
    stay valid.
+
+   On your own SQL Server, also turn on the setting below. The admin area then never waits for an
+   inquiry that is being saved. Azure SQL has it on already.
+
+   ```sql
+   ALTER DATABASE [your-database] SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE;
+   ```
+
 2. Make two logins, each with its own long random password:
    - one for the API, with only `db_datareader` and `db_datawriter` on this database;
    - one for database changes, with `db_owner`. Keep it off Vercel.

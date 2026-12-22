@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import sql from "mssql";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -17,7 +18,7 @@ process.env.JWT_SECRET = "only-for-tests-".padEnd(48, "x");
 if (CONNECTION) process.env.SQLSERVER_CONNECTION = CONNECTION;
 const { handle } = await import("../server/router.js");
 const { migrate, seedAdmin } = await import("../server/migrate.js");
-const { closeDatabase, query } = await import("../server/db.js");
+const { closeDatabase, query, runScript } = await import("../server/db.js");
 const { sendDueEmails } = await import("../server/outbox.js");
 
 const ADMIN = { email: "admin@example.com", password: "First-Admin-Pass-1" };
@@ -326,5 +327,33 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
 
   it("reports whether it is healthy", async () => {
     expect((await call("GET", "/api/health")).data.status).toBe("healthy");
+  });
+
+  it("links notes and status changes to the user who made them, and refuses wrong links and reasons", async () => {
+    const { enquiryId } = await find((await submit()).data.enquiryReferenceNumber, admin);
+    expect((await call("PATCH", `/api/enquiries/${enquiryId}/status`, { status: 5, closedReason: 1 }, { token: admin })).status).toBe(200);
+    expect((await call("POST", `/api/enquiries/${enquiryId}/notes`, { note: "Too expensive." }, { token: admin })).status).toBe(200);
+    const [links] = await query(`SELECT (SELECT u.Email FROM EnquiryNotes n JOIN AspNetUsers u ON u.Id = n.CreatedByUserId) AS note,
+      (SELECT u.Email FROM EnquiryStatusHistory h JOIN AspNetUsers u ON u.Id = h.ChangedByUserId) AS statusChange;`);
+    expect(links).toEqual({ note: ADMIN.email, statusChange: ADMIN.email });
+    await expect(query("UPDATE ContactEnquiries SET AssignedTo = N'nobody';")).rejects.toThrow("FK_ContactEnquiries_AspNetUsers_AssignedTo");
+    await expect(query("UPDATE EnquiryStatusHistory SET ToStatus = 1;")).rejects.toThrow("CK_EnquiryStatusHistory_ReasonNeedsClosed");
+  });
+
+  // Keep this one last: it makes all tables again.
+  it("brings a database of the first .NET version up to date and keeps what is in it", async () => {
+    await query(`DROP TABLE IF EXISTS EnquiryStatusHistory, EnquiryNotes, ContactEnquiries, AspNetRoleClaims, AspNetUserClaims, AspNetUserLogins,
+                   AspNetUserRoles, AspNetUserTokens, AspNetUsers, AspNetRoles, RateLimits, __EFMigrationsHistory;`);
+    const base = await readFile(new URL("../server/database/001-base.sql", import.meta.url), "utf8");
+    await runScript(base.split(/^GO\s*$/m).slice(0, 3)); // the tables as they were in October 2026
+    await query(`INSERT INTO AspNetUsers (Id, UserName, NormalizedUserName, Email, NormalizedEmail, CreatedAt, EmailConfirmed, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount)
+        VALUES (N'old-user', N'old@example.com', N'OLD@EXAMPLE.COM', N'old@example.com', N'OLD@EXAMPLE.COM', '2026-10-17', 1, 0, 0, 1, 0);
+      INSERT INTO ContactEnquiries (EnquiryReferenceNumber, FullName, MobileNumber, Email, ProductInterestedIn, ConsentAccepted, EnquirySource, Status, UpdatedAt)
+        VALUES (N'VSS-20261017-ABCDEFGHJ', N'Early Visitor', N'+919876543210', N'early@example.com', 1, 1, 0, 1, '2026-10-17');
+      INSERT INTO EnquiryNotes (EnquiryId, Note, CreatedBy, CreatedAt) SELECT EnquiryId, N'First call', N'old@example.com', '2026-10-17' FROM ContactEnquiries;`);
+    await migrate();
+    const rows = await query(`SELECT c.FullName AS name, c.Status AS status, c.Version AS version, IIF(c.OwnerNotifiedAt IS NULL, 0, 1) AS emailed, n.Note AS note, n.CreatedByUserId AS writer
+      FROM ContactEnquiries c JOIN EnquiryNotes n ON n.EnquiryId = c.EnquiryId;`);
+    expect(rows).toEqual([{ name: "Early Visitor", status: 1, version: 0, emailed: 1, note: "First call", writer: "old-user" }]);
   });
 });

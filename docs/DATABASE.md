@@ -4,7 +4,8 @@
 
 SQL Server 2017 or later. The scripts in [frontend/server/database/](../frontend/server/database/)
 create it from nothing and are the only place where its structure is defined. `001-base.sql` was made
-from the migrations of the earlier .NET backend, so a database made by that backend works unchanged.
+from the migrations of the earlier .NET backend, so a database made by that backend is brought up to
+date and keeps its data.
 
 ### `ContactEnquiries`
 
@@ -18,7 +19,7 @@ from the migrations of the earlier .NET backend, so a database made by that back
 | OrganizationName | nvarchar(150), nullable | |
 | OrganizationType | nvarchar(80), nullable | |
 | City | nvarchar(100), nullable | |
-| ProductInterestedIn | int (enum) | Indexed |
+| ProductInterestedIn | int (enum) | Indexed with `CreatedAt` |
 | PreferredContactMethod | int (enum), nullable | |
 | Message | nvarchar(2000), nullable | |
 | ConsentAccepted | bit, required | |
@@ -26,22 +27,22 @@ from the migrations of the earlier .NET backend, so a database made by that back
 | PrivacyPolicyVersion | nvarchar(20), nullable | Date of the privacy policy the visitor agreed to |
 | SubmissionKey | nullable, unique | One per filled-in form, so a double click or retry is saved once |
 | EnquirySource | int (enum) | |
-| Status | int (enum) | Indexed; default `New` |
-| AssignedTo | nvarchar(450), nullable | Not used yet: no screen or API sets it |
+| Status | int (enum) | Indexed with `CreatedAt`; starts as `New` |
+| AssignedTo | nvarchar(450), FK → AspNetUsers, nullable | Not used yet: no screen or API sets it |
 | NextFollowUpDate | datetime2, nullable | A calendar date in India, stored as midnight UTC |
 | ClosedReason | int (enum), nullable | Set only with Status `Closed` |
 | UtmSource / UtmMedium / UtmCampaign | nvarchar(100), nullable | Campaign the visitor came from |
-| OwnerNotifiedAt / VisitorConfirmedAt | datetime2, nullable | Email outbox: when each email went out (`OwnerNotifiedAt` indexed) |
+| OwnerNotifiedAt / VisitorConfirmedAt | datetime2, nullable | Email outbox: when each email went out |
 | NotificationAttempts | int, default 0 | Failed email attempts (the worker stops at 5) |
 | LastNotificationAttemptAt | datetime2, nullable | |
 | NextNotificationAttemptAt | datetime2, nullable | When the next email attempt is due |
-| CreatedAt | datetime2 | Indexed; default `CURRENT_TIMESTAMP` (SQLite) / `GETUTCDATE()` (SQL Server) |
+| CreatedAt | datetime2 | Indexed together with the searched columns; default `GETUTCDATE()` |
 | UpdatedAt | datetime2 | |
 | AnonymisedAt | datetime2, nullable | When the personal details were removed |
 | Version | concurrency token | Changes with every edit; an edit based on an older version gets 409 |
 
 CHECK constraints refuse unknown enum numbers and a closing reason on an inquiry that is not closed;
-see `AppDbContext` for the exact rules.
+see the scripts for the exact rules.
 
 ### `EnquiryNotes`
 
@@ -50,7 +51,8 @@ see `AppDbContext` for the exact rules.
 | EnquiryNoteId | int, PK, identity | |
 | EnquiryId | int, FK → ContactEnquiries, cascade delete | Indexed |
 | Note | nvarchar(2000) | |
-| CreatedBy | nvarchar(450) | Admin email |
+| CreatedBy | nvarchar(450) | Email address of the writer at that time |
+| CreatedByUserId | nvarchar(450), FK → AspNetUsers, nullable | The writer; empty only on old rows without a matching user |
 | CreatedAt | datetime2 | |
 
 ### `EnquiryStatusHistory`
@@ -60,8 +62,9 @@ see `AppDbContext` for the exact rules.
 | EnquiryStatusHistoryId | int, PK, identity | |
 | EnquiryId | int, FK → ContactEnquiries, cascade delete | Indexed |
 | FromStatus / ToStatus | int (enum) | |
-| ClosedReason | int (enum), nullable | |
-| ChangedBy | nvarchar(450) | Admin email |
+| ClosedReason | int (enum), nullable | Set only when `ToStatus` is `Closed` |
+| ChangedBy | nvarchar(450) | Email address of the user at that time |
+| ChangedByUserId | nvarchar(450), FK → AspNetUsers, nullable | The user; empty only on old rows without a matching user |
 | ChangedAt | datetime2 | |
 
 All timestamps are stored in UTC and read as UTC, so the API
@@ -86,7 +89,7 @@ See [docs/API.md](API.md) for the integer values of `ProductInterestedIn`,
 
 ## Changing the structure
 
-1. Add a new file with the next number, for example `003-lead-owner.sql`. Never edit an earlier file.
+1. Add a new file with the next number, for example `004-lead-owner.sql`. Never edit an earlier file.
 2. Every script runs each time, so write it to be harmless when repeated, for example
    `IF COL_LENGTH('ContactEnquiries', 'Owner') IS NULL ALTER TABLE ...`. Put `GO` on a line of its own
    before a statement that uses a column added just above it.

@@ -65,7 +65,7 @@ const ROUTES = [
   ["GET", `/api/enquiries/${ID}`, async ({ request, id }) => (await requireUser(request), json(await getEnquiry(Number(id))))],
   ["PATCH", `/api/enquiries/${ID}/status`, async ({ request, id }) => {
     const user = await requireUser(request);
-    return json(await updateStatus(Number(id), await readBody(request, statusSchema), user.email));
+    return json(await updateStatus(Number(id), await readBody(request, statusSchema), user));
   }],
   ["PUT", `/api/enquiries/${ID}/follow-up`, async ({ request, id }) => {
     await requireUser(request);
@@ -73,7 +73,7 @@ const ROUTES = [
   }],
   ["POST", `/api/enquiries/${ID}/notes`, async ({ request, id }) => {
     const user = await requireUser(request);
-    return json(await addNote(Number(id), (await readBody(request, noteSchema)).note, user.email));
+    return json(await addNote(Number(id), (await readBody(request, noteSchema)).note, user));
   }],
 
   // For administrators

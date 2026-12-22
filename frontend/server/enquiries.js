@@ -170,9 +170,9 @@ async function refuseChange(/** @type {number} */ id) {
 /**
  * @param {number} id
  * @param {{ status: number, closedReason?: number | null, version?: number | null }} change
- * @param {string} changedBy
+ * @param {{ id: string, email: string }} user who made the change
  */
-export async function updateStatus(id, change, changedBy) {
+export async function updateStatus(id, change, user) {
   const [[{ changed }]] = await queryAll(
     `SET XACT_ABORT ON;
      DECLARE @before TABLE (Status int NOT NULL, ClosedReason int NULL);
@@ -181,8 +181,8 @@ export async function updateStatus(id, change, changedBy) {
      SET Status = @status, ClosedReason = @closedReason, UpdatedAt = @now, Version = Version + 1
      OUTPUT deleted.Status, deleted.ClosedReason INTO @before
      WHERE EnquiryId = @id AND (@version IS NULL OR Version = @version);
-     INSERT INTO EnquiryStatusHistory (EnquiryId, FromStatus, ToStatus, ClosedReason, ChangedBy, ChangedAt)
-     SELECT @id, Status, @status, @closedReason, @changedBy, @now FROM @before
+     INSERT INTO EnquiryStatusHistory (EnquiryId, FromStatus, ToStatus, ClosedReason, ChangedBy, ChangedByUserId, ChangedAt)
+     SELECT @id, Status, @status, @closedReason, @email, @userId, @now FROM @before
      WHERE Status <> @status OR ISNULL(ClosedReason, -1) <> ISNULL(@closedReason, -1);
      COMMIT TRANSACTION;
      SELECT COUNT(*) AS changed FROM @before;`,
@@ -191,7 +191,8 @@ export async function updateStatus(id, change, changedBy) {
       status: change.status,
       closedReason: int(change.status === STATUS_CLOSED ? change.closedReason : null), // only a closed lead has one
       version: int(change.version),
-      changedBy,
+      email: user.email,
+      userId: user.id,
       now: new Date(),
     }
   );
@@ -215,19 +216,19 @@ export async function updateFollowUp(id, change) {
   return getEnquiry(id);
 }
 
-/** @param {number} id @param {string} note @param {string} createdBy */
-export async function addNote(id, note, createdBy) {
+/** @param {number} id @param {string} note @param {{ id: string, email: string }} user who wrote it */
+export async function addNote(id, note, user) {
   // No notes after the details were removed: they could name the person again.
   const [saved] = await query(
     `SET XACT_ABORT ON;
      BEGIN TRANSACTION;
      UPDATE ContactEnquiries SET UpdatedAt = @now WHERE EnquiryId = @id AND AnonymisedAt IS NULL;
      IF @@ROWCOUNT = 1
-       INSERT INTO EnquiryNotes (EnquiryId, Note, CreatedBy, CreatedAt)
+       INSERT INTO EnquiryNotes (EnquiryId, Note, CreatedBy, CreatedByUserId, CreatedAt)
        OUTPUT inserted.EnquiryNoteId AS enquiryNoteId, inserted.Note AS note, inserted.CreatedBy AS createdBy, inserted.CreatedAt AS createdAt
-       VALUES (@id, @note, @createdBy, @now);
+       VALUES (@id, @note, @email, @userId, @now);
      COMMIT TRANSACTION;`,
-    { id, note, createdBy, now: new Date() }
+    { id, note, email: user.email, userId: user.id, now: new Date() }
   );
   if (!saved) throw notFound();
   return saved;
