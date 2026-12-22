@@ -12,12 +12,17 @@ export function cleanMobile(value: string): string {
   return value.replace(/[\s().\-\u2010-\u2015\u200e\u200f\u202a-\u202e]/g, "").replace(/^0(?=[6-9]\d{9}$)/, "");
 }
 
+/** Longest text the form accepts. The same limits apply in api/inquiry.js and the backend. */
+export const MAX_LENGTH = { fullName: 120, organizationName: 150, city: 100, message: 2000 } as const;
+
+const tooLong = (max: number) => `Please shorten this to ${max} characters or fewer.`;
+
 export const enquiryFormSchema = z.object({
   fullName: z
     .string()
     .trim()
     .min(2, "Please enter your full name.")
-    .max(120, "Name is too long."),
+    .max(MAX_LENGTH.fullName, tooLong(MAX_LENGTH.fullName)),
   mobileNumber: z
     .string()
     .trim()
@@ -34,12 +39,12 @@ export const enquiryFormSchema = z.object({
     .max(254)
     .optional()
     .or(z.literal("")),
-  organizationName: z.string().trim().max(150).optional().or(z.literal("")),
+  organizationName: z.string().trim().max(MAX_LENGTH.organizationName, tooLong(MAX_LENGTH.organizationName)).optional().or(z.literal("")),
   organizationType: z.string().trim().max(80).optional().or(z.literal("")),
-  city: z.string().trim().max(100).optional().or(z.literal("")),
+  city: z.string().trim().max(MAX_LENGTH.city, tooLong(MAX_LENGTH.city)).optional().or(z.literal("")),
   productInterestedIn: z.string().min(1, "Please select a product."),
   preferredContactMethod: z.string().optional().or(z.literal("")),
-  message: z.string().trim().max(2000).optional().or(z.literal("")),
+  message: z.string().trim().max(MAX_LENGTH.message, tooLong(MAX_LENGTH.message)).optional().or(z.literal("")),
   consentAccepted: z.literal(true, {
     message: "You must accept the privacy policy to continue.",
   }),

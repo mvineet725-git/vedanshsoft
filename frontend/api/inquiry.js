@@ -13,11 +13,13 @@
  *   SMTP_HOST/SMTP_PORT Optional. Default smtp.gmail.com:465. Only for testing against another server.
  * Without GMAIL_APP_PASSWORD the function answers 503 and sends nothing.
  *
+ * A temporary mail failure is tried once more. inquiry-health.js reports when email is broken.
+ *
  * Only the business inbox is ever emailed, never an address the visitor typed in, so this
  * endpoint cannot be used to send email to anyone else. Visitor details are never logged.
  */
-import { createTransport } from "nodemailer";
 import { z } from "zod";
+import { createMailer, mailSettings, sendWithRetry } from "./_mail.js";
 
 // Display names, matching src/lib/products.ts and src/types/enquiry.ts. The product names
 // are final (see PRODUCT_BRANDING_GUIDELINES.md); the numbers are the stored enum values.
@@ -216,25 +218,14 @@ export async function POST(request) {
     return json(400, { ok: false, error: "invalid", fields });
   }
 
-  const password = (process.env.GMAIL_APP_PASSWORD ?? "").replace(/\s+/g, "");
-  if (!password) return json(503, { ok: false, error: "not_configured" });
-  const user = process.env.GMAIL_USER || "vedanshsoft@gmail.com";
-  const port = Number(process.env.SMTP_PORT || 465);
+  const settings = mailSettings();
+  if (!settings) return json(503, { ok: false, error: "not_configured" });
 
   const { subject, text } = composeEmail(parsed.data);
   try {
-    const transport = createTransport({
-      host: process.env.SMTP_HOST || "smtp.gmail.com",
-      port,
-      secure: port === 465,
-      auth: { user, pass: password },
-      connectionTimeout: 5_000,
-      greetingTimeout: 5_000,
-      socketTimeout: 8_000,
-    });
-    await transport.sendMail({
-      from: { name: "Vedansh Software Services Website", address: user },
-      to: process.env.INQUIRY_NOTIFY_TO || user,
+    await sendWithRetry(createMailer(settings), {
+      from: { name: "Vedansh Software Services Website", address: settings.user },
+      to: settings.notifyTo,
       replyTo: parsed.data.email || undefined,
       subject,
       text,

@@ -1,3 +1,4 @@
+// The site's content security policy must allow this address: vite.config.ts checks that at build time.
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5280";
 
 export class ApiError extends Error {
@@ -37,11 +38,24 @@ export const authStorage = {
   },
 };
 
+let onSessionEnded: (() => void) | null = null;
+
+/** Called when the API no longer accepts the saved session, so the app can return to sign-in. */
+export function setSessionEndedHandler(handler: (() => void) | null) {
+  onSessionEnded = handler;
+}
+
+/** What to tell the admin about a failed request. */
+export function errorText(error: unknown, fallback: string): string {
+  if (!(error instanceof ApiError)) return fallback;
+  return error.fieldErrors ? Object.values(error.fieldErrors).flat().join(" ") : error.message;
+}
+
 interface RequestOptions extends RequestInit {
   auth?: boolean;
 }
 
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function send(path: string, options: RequestOptions): Promise<Response> {
   const { auth, headers, ...rest } = options;
 
   const finalHeaders: Record<string, string> = {
@@ -61,31 +75,36 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     headers: finalHeaders,
   });
 
-  if (response.status === 204) {
-    return undefined as T;
+  // Only this answer means the session is over; a network error or a busy server does not.
+  if (auth && response.status === 401) {
+    authStorage.clearToken();
+    onSessionEnded?.();
   }
+  if (response.ok) return response;
 
   // Includes "application/problem+json", which the API uses for validation errors.
   const isJson = response.headers.get("content-type")?.includes("json");
   const data = isJson ? await response.json().catch(() => null) : null;
 
-  if (!response.ok) {
-    if (response.status === 400 && data?.errors) {
-      throw new ApiError("Please correct the errors below.", 400, data.errors);
-    }
-    const message = data?.message || data?.title || "Something went wrong. Please try again.";
-    throw new ApiError(message, response.status);
+  if (response.status === 400 && data?.errors) {
+    throw new ApiError("Please correct the errors below.", 400, data.errors);
   }
+  throw new ApiError(data?.message || data?.title || "Something went wrong. Please try again.", response.status);
+}
 
-  return data as T;
+async function request<T>(path: string, options: RequestOptions): Promise<T> {
+  const response = await send(path, options);
+  const isJson = response.headers.get("content-type")?.includes("json");
+  return (isJson ? await response.json() : undefined) as T;
 }
 
 export const api = {
-  get: <T>(path: string, auth = false) => request<T>(path, { method: "GET", auth }),
-  post: <T>(path: string, body?: unknown, auth = false) =>
-    request<T>(path, { method: "POST", body: body ? JSON.stringify(body) : undefined, auth }),
+  get: <T>(path: string, auth = false, options: RequestInit = {}) => request<T>(path, { ...options, method: "GET", auth }),
+  post: <T>(path: string, body?: unknown, auth = false, options: RequestInit = {}) =>
+    request<T>(path, { ...options, method: "POST", body: body ? JSON.stringify(body) : undefined, auth }),
+  put: <T>(path: string, body: unknown, auth = false) => request<T>(path, { method: "PUT", body: JSON.stringify(body), auth }),
   patch: <T>(path: string, body?: unknown, auth = false) =>
     request<T>(path, { method: "PATCH", body: body ? JSON.stringify(body) : undefined, auth }),
+  /** A file for the signed-in admin. Fails like the others, so an error is never saved as the file. */
+  download: async (path: string) => (await send(path, { method: "GET", auth: true })).blob(),
 };
-
-export { API_BASE_URL };

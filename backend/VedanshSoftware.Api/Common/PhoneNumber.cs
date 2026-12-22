@@ -12,18 +12,32 @@ public static partial class PhoneNumber
     [GeneratedRegex(@"^(?:\+?91)?([6-9]\d{9})$")]
     private static partial Regex IndianMobile();
 
+    [GeneratedRegex(@"^\+[1-9]\d{7,14}$")]
+    private static partial Regex InternationalMobile();
+
+    [GeneratedRegex(@"[\s().\-\u2010-\u2015\u200e\u200f\u202a-\u202e]")]
+    private static partial Regex Separators();
+
+    [GeneratedRegex(@"^0(?=[6-9]\d{9}$)")]
+    private static partial Regex LeadingZero();
+
+    /// <summary>
+    /// The number without separators or a leading 0. Same rules as cleanMobile in the website's
+    /// src/lib/validation.ts and api/inquiry.js.
+    /// </summary>
+    private static string Clean(string raw) =>
+        LeadingZero().Replace(Separators().Replace(raw, string.Empty), string.Empty);
+
+    public static bool IsValid(string raw)
+    {
+        var cleaned = Clean(raw);
+        return IndianMobile().IsMatch(cleaned) || InternationalMobile().IsMatch(cleaned);
+    }
+
     public static string Normalize(string raw)
     {
-        var trimmed = raw.Trim();
-        var digits = new string(trimmed.Where(char.IsDigit).ToArray());
-        var hasPlus = trimmed.StartsWith('+');
-
-        var indian = IndianMobile().Match((hasPlus ? "+" : string.Empty) + digits);
-        if (indian.Success)
-        {
-            return "+91" + indian.Groups[1].Value;
-        }
-
-        return hasPlus ? "+" + digits : digits;
+        var cleaned = Clean(raw);
+        var indian = IndianMobile().Match(cleaned);
+        return indian.Success ? "+91" + indian.Groups[1].Value : cleaned;
     }
 }

@@ -19,7 +19,7 @@ column:
 | Column | Type | Notes |
 |---|---|---|
 | EnquiryId | int, PK, identity | |
-| EnquiryReferenceNumber | nvarchar(20) | Unique index, format `VSS-YYYYMMDD-XXXXXXXXX` |
+| EnquiryReferenceNumber | nvarchar(30) | Unique index, format `VSS-YYYYMMDD-XXXXXXXXX` |
 | FullName | nvarchar(120) | |
 | MobileNumber | nvarchar(20) | Indexed; stored as `+91XXXXXXXXXX` (or `+<digits>`) since 18 Dec 2026 |
 | Email | nvarchar(254), nullable | |
@@ -30,16 +30,26 @@ column:
 | PreferredContactMethod | int (enum), nullable | |
 | Message | nvarchar(2000), nullable | |
 | ConsentAccepted | bit, required | |
+| ConsentAcceptedAt | datetime2, nullable | When consent was given |
+| PrivacyPolicyVersion | nvarchar(20), nullable | Date of the privacy policy the visitor agreed to |
+| SubmissionKey | nullable, unique | One per filled-in form, so a double click or retry is saved once |
 | EnquirySource | int (enum) | |
 | Status | int (enum) | Indexed; default `New` |
-| AssignedTo | nvarchar(450), nullable | |
+| AssignedTo | nvarchar(450), nullable | Not used yet: no screen or API sets it |
+| NextFollowUpDate | datetime2, nullable | A calendar date in India, stored as midnight UTC |
 | ClosedReason | int (enum), nullable | Set only with Status `Closed` |
 | UtmSource / UtmMedium / UtmCampaign | nvarchar(100), nullable | Campaign the visitor came from |
 | OwnerNotifiedAt / VisitorConfirmedAt | datetime2, nullable | Email outbox: when each email went out (`OwnerNotifiedAt` indexed) |
 | NotificationAttempts | int, default 0 | Failed email attempts (the worker stops at 5) |
-| LastNotificationAttemptAt | datetime2, nullable | For the retry delay |
+| LastNotificationAttemptAt | datetime2, nullable | |
+| NextNotificationAttemptAt | datetime2, nullable | When the next email attempt is due |
 | CreatedAt | datetime2 | Indexed; default `CURRENT_TIMESTAMP` (SQLite) / `GETUTCDATE()` (SQL Server) |
 | UpdatedAt | datetime2 | |
+| AnonymisedAt | datetime2, nullable | When the personal details were removed |
+| Version | concurrency token | Changes with every edit; an edit based on an older version gets 409 |
+
+CHECK constraints refuse unknown enum numbers and a closing reason on an inquiry that is not closed;
+see `AppDbContext` for the exact rules.
 
 ### `EnquiryNotes`
 
@@ -69,7 +79,7 @@ returns them with a `Z` suffix.
 
 Standard ASP.NET Core Identity tables (`AspNetUsers`, `AspNetRoles`,
 `AspNetUserRoles`, etc.) store admin/staff accounts. `AspNetUsers` is extended
-with `DisplayName` and `CreatedAt` via the `AdminUser` entity
+with `DisplayName`, `CreatedAt` and `DisabledAt` via the `AdminUser` entity
 ([Models/AdminUser.cs](../backend/VedanshSoftware.Api/Models/AdminUser.cs)).
 Passwords are hashed by ASP.NET Core Identity's `PasswordHasher` — never
 stored in plaintext or reversibly encrypted.
@@ -81,55 +91,23 @@ See [docs/API.md](API.md) for the integer values of `ProductInterestedIn`,
 
 ## Migrations
 
+A model change needs one migration for each database. `--context` chooses which:
+
 ```bash
 cd backend/VedanshSoftware.Api
 
-# SQLite (default DbContext; local dev)
-dotnet ef migrations add <Name> --output-dir Migrations/Sqlite
-dotnet ef database update
-dotnet ef migrations remove
+# SQLite (local development)
+dotnet ef migrations add <Name> --context AppDbContext --output-dir Migrations/Sqlite
 
-# SQL Server (separate context so migration names/history don't collide with SQLite)
+# SQL Server (production)
 dotnet ef migrations add <Name> --context SqlServerAppDbContext --output-dir Migrations/SqlServer
-dotnet ef database update --context SqlServerAppDbContext
-dotnet ef migrations remove --context SqlServerAppDbContext
 ```
 
-`dotnet ef migrations remove --context SqlServerAppDbContext` connects to the
-database to check applied-migration state, using the placeholder connection
-string in `SqlServerAppDbContextFactory`— set a real one there (or via
-environment) if you need to run it against an actual server.
+No server is contacted to create a migration. Commands that do need a database
+(`database update`, `migrations remove`) take `--connection "<connection string>"`.
 
-**Gotcha:** `dotnet ef migrations add --context <AnyContext>` currently
-always resolves to `SqlServerAppDbContextFactory`, ignoring `--context`,
-because EF Core's tooling uses the single `IDesignTimeDbContextFactory`
-implementation found in the assembly unconditionally once exactly one
-exists — it does not fall back to `--context`-based DI resolution in that
-case. In practice this means **every `migrations add` invocation today
-produces a SQL-Server-tagged migration**, regardless of `--output-dir` or
-`--context`; verify the generated file's `[DbContext(typeof(...))]`
-attribute and the model snapshot that actually got touched before trusting
-either flag. (A `--output-dir Migrations/Sqlite` migration generated this
-way will still be tagged for `SqlServerAppDbContext`, which is wrong — this
-bit a real column-width fix during the 2026-10-17 production push.)
-
-**Workaround (used for `AddLeadTrackingAndEmailOutbox`, 18 Dec 2026):** the SQL Server factory
-implements the covariant `IDesignTimeDbContextFactory<out TContext>`, so EF also uses it for
-`AppDbContext`. To create or check a **SQLite** migration, move
-`Data/SqlServerAppDbContextFactory.cs` out of the project for that one command, and force SQLite
-(developer user-secrets may select SQL Server):
-
-```bash
-mv Data/SqlServerAppDbContextFactory.cs ../factory.hold
-DatabaseProvider=Sqlite Jwt__Secret=<any 32+ char value> \
-  dotnet ef migrations add <Name> --context VedanshSoftware.Api.Data.AppDbContext --output-dir Migrations/Sqlite
-mv ../factory.hold Data/SqlServerAppDbContextFactory.cs
-```
-
-Then create the SQL Server migration normally with `--context VedanshSoftware.Api.Data.SqlServerAppDbContext`,
-and check both generated files' `[DbContext(typeof(...))]` attributes. In a SQL Server migration,
-wrap any `migrationBuilder.Sql(...)` that uses a column added in the same migration in `EXEC(N'...')`,
-so the idempotent script also works as one batch.
+In a SQL Server migration, wrap any `migrationBuilder.Sql(...)` that uses a column added in the same
+migration in `EXEC(N'...')`, so the idempotent script also works as one batch.
 
 In normal operation, migrations are applied automatically at application
 startup (see `Program.cs`), so a manual `database update` is only needed for
@@ -179,9 +157,13 @@ procedure periodically against a non-production instance.
 
 ## Data Retention
 
-Per the draft Privacy Policy ([frontend privacy policy page](../frontend/src/pages/PrivacyPolicyPage.tsx)),
-inquiry data should be retained only as long as reasonably necessary. No
-automated deletion job exists yet; implementing one (e.g. a scheduled task
-that anonymizes or deletes `Closed` inquiries older than N months) is a
-recommended follow-up once a specific retention period is decided by the
-business owner.
+Personal details can be removed in two ways. Both are permanent and keep the row itself (product,
+status, dates, campaign), so the reports stay correct:
+
+- **On request:** an Admin opens the inquiry and chooses "Remove personal details". Name, mobile,
+  email, organization, city, message and notes are cleared.
+- **Automatically:** `Retention__AnonymiseClosedAfterMonths` does the same for inquiries that have
+  been `Closed` for that many months. It is **off (0) until the business owner chooses a period**.
+
+Backups still hold the removed details until they expire, so keep backup retention short enough to
+honour a deletion request, and remove the details again after restoring an older backup.

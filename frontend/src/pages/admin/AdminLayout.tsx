@@ -7,6 +7,7 @@ import "./AdminLayout.css";
 const NAV_ITEMS = [
   { to: "/admin", label: "Dashboard", end: true },
   { to: "/admin/enquiries", label: "Inquiries", end: false },
+  { to: "/admin/users", label: "Users", end: true, adminOnly: true },
   { to: "/admin/change-password", label: "Change Password", end: true },
 ];
 
@@ -27,7 +28,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </div>
         <nav aria-label="Admin">
           <ul>
-            {NAV_ITEMS.map((item) => (
+            {NAV_ITEMS.filter((item) => !item.adminOnly || user?.roles.includes("Admin")).map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}

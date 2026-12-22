@@ -47,8 +47,7 @@ on your hosting platform (see [DEPLOYMENT.md](DEPLOYMENT.md) for provider-specif
 instructions) for the first deploy only. After confirming you can log in:
 
 1. Log into the admin dashboard with the seeded credentials.
-2. Change the password immediately (via your identity provider's normal flow,
-   or by resetting the password in the database if no self-service UI exists yet).
+2. Change the password immediately under **Change Password**.
 3. Remove the `ADMIN_SEED_PASSWORD` environment variable from your hosting
    configuration so it cannot be reused or leaked via environment dumps.
 
@@ -60,12 +59,14 @@ Enforced by ASP.NET Core Identity (`Program.cs`):
 - Requires uppercase, digit, and a non-alphanumeric character
 - Account lockout after 5 failed attempts for 15 minutes
 
-## Adding additional admins
+## Adding and removing people
 
-There is no self-service "invite user" UI in this phase. To add another admin or
-staff account, a developer with database access should either:
+An Admin does this under **Users** in the dashboard:
 
-- Temporarily set `ADMIN_SEED_EMAIL`/`ADMIN_SEED_PASSWORD` to the new user's details,
-  restart the app once, then unset the variables again; or
-- Insert the user directly via a small one-off script using `UserManager<AdminUser>`,
-  which correctly hashes the password (never insert password hashes by hand).
+- **Add a user** with a first password and a role. `Staff` can view and update inquiries; `Admin` can
+  also export, remove personal details and manage users. Ask them to change the password.
+- **Reset password** for someone who forgot it.
+- **Disable** someone who leaves. They are signed out at once.
+
+If the only Admin is locked out, set `ADMIN_SEED_EMAIL` to a **new** address with
+`ADMIN_SEED_PASSWORD`, restart once, sign in, reset the old account, then remove both variables.

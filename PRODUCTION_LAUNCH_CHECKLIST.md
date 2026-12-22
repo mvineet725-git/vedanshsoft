@@ -15,11 +15,13 @@ not when it seems likely to be fine.
   - [ ] `ASPNETCORE_ENVIRONMENT=Production`
 - [ ] Gmail App Password obtained and `Email__Enabled=true` + `Email__SmtpPassword` set, **then actually tested** by submitting a real inquiry and confirming both the owner-notification and visitor-confirmation emails arrive
 - [ ] Privacy Policy and Terms of Use reviewed and approved by a qualified legal professional
-- [ ] `frontend/vercel.json`'s CSP `connect-src` updated from the placeholder to the real backend domain
+- [ ] `frontend/vercel.json`'s CSP `connect-src` lists the real backend domain (`https://api.vedanshsoft.com` is already there; the build fails if another one is used)
+- [ ] `VITE_ENQUIRY_API=true` set in Vercel so inquiries are saved in the database
 - [ ] `VITE_ENABLE_ADMIN=true` set in Vercel so the `/admin` dashboard is reachable (it is hidden until then)
 - [ ] `VITE_API_BASE_URL` set in Vercel's Production environment variables to the real backend domain, and a new frontend build triggered
 - [ ] `dotnet test` passes locally and in CI
 - [ ] `npm run lint` and `npm run build` pass locally and in CI
+- [ ] Retention period chosen by the business owner (`Retention__AnonymiseClosedAfterMonths`), or left off on purpose
 - [ ] Database backup approach selected and configured (see `DATABASE_BACKUP_AND_RECOVERY.md`) — Azure SQL automated backups, or a scheduled self-managed backup job
 - [ ] SQL Server is **not** exposed to the public internet (verify from an external network that port 1433 is unreachable)
 
@@ -52,12 +54,12 @@ Run every one of these for real against the live URLs — not assumed from local
 - [ ] Click the phone number link → confirm it opens the device's dialer with `9172476575`
 - [ ] Click the email link → confirm it opens a mail client addressed to `vedanshsoft@gmail.com`
 - [ ] Click the WhatsApp button → confirm it opens a chat with `+919172476575` and a pre-filled, context-correct message
-- [ ] Open browser dev tools Network/Console tab and confirm **no CSP violation errors** (this is the specific failure mode if `connect-src` was left pointing at the placeholder domain)
+- [ ] Open browser dev tools Network/Console tab and confirm **no CSP violation errors** (this is the specific failure mode if `connect-src` does not list the API domain)
 - [ ] Attempt to open `/admin` while logged out → confirm redirect to `/admin/login`, not the dashboard
 - [ ] Attempt `GET /api/enquiries` with no auth token (e.g. via curl) → confirm `401`
 - [ ] Log in as a non-Admin (`Staff`) user and attempt the CSV export → confirm `403`
 - [ ] Confirm `/swagger` is **not** reachable on the production backend (should only exist when `ASPNETCORE_ENVIRONMENT=Development`)
-- [ ] Delete the two test inquiries created above (or clearly label them as test data) so they don't pollute real business reporting
+- [ ] Close the two test inquiries created above and choose "Remove personal details" so they don't pollute real business reporting
 
 ## SEO / Discoverability
 

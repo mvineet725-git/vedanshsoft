@@ -146,7 +146,12 @@ export interface CreateEnquiryRequest {
   preferredContactMethod?: PreferredContactMethod;
   message?: string;
   consentAccepted: boolean;
+  privacyPolicyVersion?: string;
   enquirySource: EnquirySource;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  submissionKey?: string;
   websiteUrl?: string;
 }
 
@@ -189,6 +194,9 @@ export interface EnquiryDetail extends EnquiryListItem {
   utmMedium?: string | null;
   utmCampaign?: string | null;
   updatedAt: string;
+  anonymisedAt?: string | null;
+  /** Sent back with a change, so it is refused if someone else changed the inquiry meanwhile. */
+  version: number;
   notes: EnquiryNote[];
   statusHistory: EnquiryStatusChange[];
 }

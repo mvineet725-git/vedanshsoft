@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import AdminLayout from "./AdminLayout";
-import { api, ApiError } from "../../lib/api";
+import { api, errorText } from "../../lib/api";
+import { useAuth } from "../../lib/AuthContext";
+import { formatFollowUp } from "../../lib/followUp";
 import {
   CLOSED_REASON_LABELS,
   ClosedReason,
@@ -15,6 +17,7 @@ import {
 
 export default function AdminEnquiryDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [enquiry, setEnquiry] = useState<EnquiryDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -25,6 +28,7 @@ export default function AdminEnquiryDetailPage() {
   const [isChoosingCloseReason, setIsChoosingCloseReason] = useState(false);
   const [followUpDraft, setFollowUpDraft] = useState("");
   const [isSavingFollowUp, setIsSavingFollowUp] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
 
   const loadEnquiry = () => {
     setIsLoading(true);
@@ -49,37 +53,52 @@ export default function AdminEnquiryDetailPage() {
     try {
       const updated = await api.patch<EnquiryDetail>(
         `/api/enquiries/${enquiry.enquiryId}/status`,
-        { status, closedReason: status === EnquiryStatus.Closed ? closedReason : null },
+        { status, closedReason: status === EnquiryStatus.Closed ? closedReason : null, version: enquiry.version },
         true
       );
       setEnquiry(updated);
+      setError(null);
       setIsChoosingCloseReason(false);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Unable to update status.");
+      setError(errorText(err, "Unable to update status."));
     } finally {
       setIsUpdatingStatus(false);
     }
   };
 
-  const onSaveFollowUp = async () => {
+  /** Saves the date, or clears it when empty. */
+  const onSaveFollowUp = async (date: string) => {
     if (!enquiry) return;
     setIsSavingFollowUp(true);
     try {
-      const updated = await api.patch<EnquiryDetail>(
-        `/api/enquiries/${enquiry.enquiryId}/status`,
-        {
-          status: enquiry.status,
-          // Send the closing reason back unchanged, or saving a date would clear it.
-          closedReason: enquiry.closedReason ?? null,
-          nextFollowUpDate: followUpDraft ? new Date(followUpDraft).toISOString() : null,
-        },
+      const updated = await api.put<EnquiryDetail>(
+        `/api/enquiries/${enquiry.enquiryId}/follow-up`,
+        { nextFollowUpDate: date || null, version: enquiry.version },
         true
       );
       setEnquiry(updated);
+      setFollowUpDraft(date);
+      setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Unable to update follow-up date.");
+      setError(errorText(err, "Unable to update follow-up date."));
     } finally {
       setIsSavingFollowUp(false);
+    }
+  };
+
+  const onRemoveDetails = async () => {
+    if (!enquiry) return;
+    const question = `Permanently remove the personal details and notes of ${enquiry.fullName}? This cannot be undone.`;
+    if (!window.confirm(question)) return;
+    setIsRemoving(true);
+    try {
+      setEnquiry(await api.post<EnquiryDetail>(`/api/enquiries/${enquiry.enquiryId}/anonymise`, undefined, true));
+      setFollowUpDraft("");
+      setError(null);
+    } catch (err) {
+      setError(errorText(err, "Unable to remove the details."));
+    } finally {
+      setIsRemoving(false);
     }
   };
 
@@ -91,7 +110,7 @@ export default function AdminEnquiryDetailPage() {
       setNewNote("");
       loadEnquiry();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Unable to save note.");
+      setError(errorText(err, "Unable to save note."));
     } finally {
       setIsSavingNote(false);
     }
@@ -139,13 +158,13 @@ export default function AdminEnquiryDetailPage() {
         </span>
       </div>
 
-      {error && <div className="alert alert-error" style={{ marginBottom: "var(--space-5)" }}>{error}</div>}
+      {error && <div className="alert alert-error" role="alert" style={{ marginBottom: "var(--space-5)" }}>{error}</div>}
 
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <div className="card">
           <h3 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Inquiry Details</h3>
           <dl className="detail-list">
-            <div><dt>Mobile</dt><dd>{enquiry.mobileNumber}</dd></div>
+            <div><dt>Mobile</dt><dd>{enquiry.mobileNumber || "-"}</dd></div>
             <div><dt>Email</dt><dd>{enquiry.email ?? "-"}</dd></div>
             <div><dt>Organization</dt><dd>{enquiry.organizationName ?? "-"}</dd></div>
             <div><dt>Organization Type</dt><dd>{enquiry.organizationType ?? "-"}</dd></div>
@@ -163,9 +182,21 @@ export default function AdminEnquiryDetailPage() {
             <div><dt>Last Updated</dt><dd>{new Date(enquiry.updatedAt).toLocaleString("en-IN")}</dd></div>
             <div>
               <dt>Next Follow-up</dt>
-              <dd>{enquiry.nextFollowUpDate ? new Date(enquiry.nextFollowUpDate).toLocaleDateString("en-IN") : "Not scheduled"}</dd>
+              <dd>{enquiry.nextFollowUpDate ? formatFollowUp(enquiry.nextFollowUpDate) : "Not scheduled"}</dd>
             </div>
           </dl>
+          {enquiry.anonymisedAt ? (
+            <p className="text-muted" style={{ marginTop: "var(--space-4)" }}>
+              The personal details were removed on {new Date(enquiry.anonymisedAt).toLocaleDateString("en-IN")}.
+            </p>
+          ) : (
+            user?.roles.includes("Admin") && (
+              <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: "var(--space-4)", color: "var(--color-danger)" }}
+                onClick={onRemoveDetails} disabled={isRemoving}>
+                Remove personal details
+              </button>
+            )
+          )}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
@@ -233,13 +264,19 @@ export default function AdminEnquiryDetailPage() {
             <div style={{ display: "flex", gap: "var(--space-3)" }}>
               <input
                 type="date"
+                aria-label="Next follow-up date"
                 className="form-input"
                 value={followUpDraft}
                 onChange={(e) => setFollowUpDraft(e.target.value)}
               />
-              <button className="btn btn-secondary btn-sm" onClick={onSaveFollowUp} disabled={isSavingFollowUp}>
+              <button className="btn btn-secondary btn-sm" onClick={() => onSaveFollowUp(followUpDraft)} disabled={isSavingFollowUp || !followUpDraft}>
                 {isSavingFollowUp ? <span className="spinner spinner-dark" /> : "Save"}
               </button>
+              {enquiry.nextFollowUpDate && (
+                <button className="btn btn-ghost btn-sm" onClick={() => onSaveFollowUp("")} disabled={isSavingFollowUp}>
+                  Clear
+                </button>
+              )}
             </div>
           </div>
 
@@ -256,6 +293,7 @@ export default function AdminEnquiryDetailPage() {
                 </div>
               ))}
             </div>
+            {!enquiry.anonymisedAt && <>
             <textarea
               className="form-textarea"
               placeholder="Add a follow-up note..."
@@ -266,6 +304,7 @@ export default function AdminEnquiryDetailPage() {
             <button className="btn btn-primary btn-sm" onClick={onAddNote} disabled={isSavingNote || !newNote.trim()}>
               {isSavingNote ? <span className="spinner" /> : "Add Note"}
             </button>
+            </>}
           </div>
         </div>
       </div>

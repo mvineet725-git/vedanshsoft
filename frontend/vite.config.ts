@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { allPageMeta, DEFAULT_OG_IMAGE, SITE_URL } from './src/lib/pageMeta.ts'
 
 const escapeAttr = (value: string) =>
@@ -77,9 +77,31 @@ function pageHtml(): Plugin {
   }
 }
 
+/**
+ * The browser blocks calls to an API address that the content security policy in vercel.json
+ * does not list, which would quietly break the form and the admin area. So the build fails when
+ * either is switched on for an address that is missing there. Local addresses are not checked.
+ */
+function apiAddressAllowed(): Plugin {
+  return {
+    name: 'api-address-allowed',
+    apply: 'build',
+    configResolved({ mode, envDir }) {
+      const env = loadEnv(mode, envDir || process.cwd())
+      if (env.VITE_ENQUIRY_API !== 'true' && env.VITE_ENABLE_ADMIN !== 'true') return
+      const { origin, hostname } = new URL(env.VITE_API_BASE_URL || 'http://localhost:5280')
+      if (hostname === 'localhost') return
+      const connect = /connect-src ([^;]+);/.exec(readFileSync('vercel.json', 'utf8'))?.[1].split(' ') ?? []
+      if (!connect.includes(origin)) {
+        throw new Error(`api-address-allowed: add ${origin} to connect-src in vercel.json, or the browser will block the API`)
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), pageHtml()],
+  plugins: [react(), pageHtml(), apiAddressAllowed()],
   server: {
     port: 5275,
   },

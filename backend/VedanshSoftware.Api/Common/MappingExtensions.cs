@@ -5,11 +5,11 @@ namespace VedanshSoftware.Api.Common;
 
 public static class MappingExtensions
 {
-    public static EnquiryConfirmationResponse ToConfirmationResponse(this ContactEnquiry enquiry) => new()
+    public static EnquiryConfirmationResponse ToConfirmationResponse(this ContactEnquiry enquiry, string? submittedName = null) => new()
     {
         EnquiryReferenceNumber = enquiry.EnquiryReferenceNumber,
         SubmittedAt = enquiry.CreatedAt,
-        FullName = enquiry.FullName,
+        FullName = submittedName,
         ProductInterestedIn = enquiry.ProductInterestedIn
     };
 
@@ -36,6 +36,8 @@ public static class MappingExtensions
         NextFollowUpDate = enquiry.NextFollowUpDate,
         CreatedAt = enquiry.CreatedAt,
         UpdatedAt = enquiry.UpdatedAt,
+        AnonymisedAt = enquiry.AnonymisedAt,
+        Version = enquiry.Version,
         Notes = enquiry.Notes.Select(n => new EnquiryNoteResponse
         {
             EnquiryNoteId = n.EnquiryNoteId,

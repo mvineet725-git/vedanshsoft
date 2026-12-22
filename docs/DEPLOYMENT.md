@@ -140,19 +140,23 @@ Three more things the host must do (all already set up for Vercel in
 - [ ] `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` — set for first deploy only,
       then removed (see [ADMIN_PROVISIONING.md](ADMIN_PROVISIONING.md))
 - [ ] `ASPNETCORE_ENVIRONMENT=Production` (disables Swagger UI, enables HSTS)
-- [ ] Frontend `VITE_API_BASE_URL` points to the production API domain
+- [ ] Frontend `VITE_API_BASE_URL` points to the production API domain, with `VITE_ENQUIRY_API=true`
+      (save inquiries) and `VITE_ENABLE_ADMIN=true` (dashboard). The build stops with a clear message
+      if that domain is missing from `connect-src` in `frontend/vercel.json`
 
 ## 6. Database Migrations in Production
 
-Migrations run automatically on startup. For a safer rollout on an existing
-production database, you can instead run them as an explicit release step:
+**Back up the database before every deploy that contains a migration.**
+
+Migrations run automatically at startup, which is fine for a single instance. To run them as a
+separate step (required when more than one instance runs), set `Database__MigrateOnStartup=false`
+and, with the same environment variables as the app, run this once before starting the new version:
 
 ```bash
-dotnet ef database update --context SqlServerAppDbContext --connection "<production connection string>"
+dotnet VedanshSoftware.Api.dll --migrate
 ```
 
-and disable the automatic `Migrate()` call in `Program.cs` once you prefer
-manual control.
+It updates the database, creates the first admin if configured, and exits.
 
 ## 7. Secure Initial Admin Creation
 
@@ -202,11 +206,12 @@ After deploying, verify:
 
 ## 12. Rollback Procedure
 
+- **Backend trouble only:** set `VITE_ENQUIRY_API` to `false` in Vercel and redeploy; inquiries are then
+  emailed through `/api/inquiry` as before. (The form also does this by itself when the API is down.)
 - **Frontend:** redeploy the previous build artifact/static files — most
   static hosts keep prior deployments and support one-click rollback.
-- **Backend:** redeploy the previous published build. If a migration was part
-  of the release, confirm whether it needs a corresponding down-migration
-  (`dotnet ef migrations remove` locally, then regenerate and redeploy) before
-  rolling back the app code, to avoid schema/code mismatches.
+- **Backend:** redeploy the previous published build. If the release contained a migration that
+  the old version cannot work with, first back up, then go back to the previous migration:
+  `dotnet ef database update <PreviousMigration> --context SqlServerAppDbContext --connection "..."`.
 - **Database:** restore from the most recent pre-deployment backup only as a
   last resort, since this loses any inquiries submitted after that backup.

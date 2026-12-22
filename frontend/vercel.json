@@ -1,4 +1,8 @@
 {
+  "functions": {
+    "api/inquiry.js": { "maxDuration": 30 },
+    "api/inquiry-health.js": { "maxDuration": 30 }
+  },
   "redirects": [
     {
       "source": "/solutions/society-management",
@@ -39,7 +43,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.vedanshsoft.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         }
       ]
     }

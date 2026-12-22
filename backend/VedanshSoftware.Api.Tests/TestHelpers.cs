@@ -1,3 +1,6 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using VedanshSoftware.Api.Models;
@@ -47,6 +50,19 @@ public static class TestHelpers
         await userManager.AddToRoleAsync(user, role);
     }
 
+    /// <summary>A client signed in as the seeded admin (or the given user).</summary>
+    public static async Task<HttpClient> SignInAsync(BehindProxyFactory factory,
+        string email = TestAdminEmail, string password = TestAdminPassword)
+    {
+        await SeedAdminAndStaffAsync(factory);
+        var client = factory.CreateClientWithNewVisitorPerRequest();
+        var login = await client.PostAsJsonAsync("/api/auth/login", new { email, password });
+        login.EnsureSuccessStatusCode();
+        var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
+    }
+
     public static EnquiryPayload ValidEnquiryPayload(string mobileSuffix) => new()
     {
         FullName = "Test Visitor",
@@ -79,4 +95,6 @@ public record EnquiryPayload
     public bool ConsentAccepted { get; init; }
     public int EnquirySource { get; init; }
     public string? WebsiteUrl { get; init; }
+    public Guid? SubmissionKey { get; init; }
+    public string? PrivacyPolicyVersion { get; init; }
 }

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AdminLayout from "./AdminLayout";
-import { api, API_BASE_URL, authStorage } from "../../lib/api";
+import { api, errorText } from "../../lib/api";
+import { useAuth } from "../../lib/AuthContext";
+import { formatFollowUp, isOverdue } from "../../lib/followUp";
 import {
   ENQUIRY_STATUS_BADGE_CLASS,
   ENQUIRY_STATUS_LABELS,
@@ -13,7 +15,18 @@ import {
   type PagedResult,
 } from "../../types/enquiry";
 
+/** The value once it has stopped changing for a moment, so typing does not search on every key. */
+function useSettled(value: string): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), 300);
+    return () => clearTimeout(timer);
+  }, [value]);
+  return settled;
+}
+
 export default function AdminEnquiriesPage() {
+  const { user } = useAuth();
   const [search, setSearch] = useState("");
   const [product, setProduct] = useState<string>("");
   const [status, setStatus] = useState<string>("");
@@ -23,46 +36,61 @@ export default function AdminEnquiriesPage() {
   const [result, setResult] = useState<PagedResult<EnquiryListItem> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const searchText = useSettled(search);
+  const cityText = useSettled(city);
 
   useEffect(() => {
+    const request = new AbortController();
     setIsLoading(true);
     const params = new URLSearchParams();
-    if (search) params.set("search", search);
+    if (searchText) params.set("search", searchText);
     if (product) params.set("product", product);
     if (status) params.set("status", status);
     if (source) params.set("source", source);
-    if (city) params.set("city", city);
+    if (cityText) params.set("city", cityText);
     params.set("page", String(page));
     params.set("pageSize", "20");
 
     api
-      .get<PagedResult<EnquiryListItem>>(`/api/enquiries?${params.toString()}`, true)
-      .then(setResult)
-      .catch(() => setError("Unable to load inquiries."))
-      .finally(() => setIsLoading(false));
-  }, [search, product, status, source, city, page]);
-
-  const onExport = () => {
-    const token = authStorage.getToken();
-    fetch(`${API_BASE_URL}/api/admin/enquiries/export`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => res.blob())
-      .then((blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `enquiries-export-${new Date().toISOString().slice(0, 10)}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
+      .get<PagedResult<EnquiryListItem>>(`/api/enquiries?${params.toString()}`, true, { signal: request.signal })
+      .then((data) => {
+        setResult(data);
+        setError(null);
+        setIsLoading(false);
+      })
+      .catch((err) => {
+        if (request.signal.aborted) return; // a newer search has replaced this one
+        setError(errorText(err, "Unable to load inquiries."));
+        setIsLoading(false);
       });
+    return () => request.abort();
+  }, [searchText, product, status, source, cityText, page]);
+
+  const onExport = async () => {
+    setIsExporting(true);
+    try {
+      const url = URL.createObjectURL(await api.download("/api/admin/enquiries/export"));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `enquiries-export-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setError(null);
+    } catch (err) {
+      setError(errorText(err, "Unable to export the inquiries."));
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
     <AdminLayout>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-6)" }}>
         <h1 style={{ fontSize: "var(--fs-2xl)" }}>Inquiries</h1>
-        <button className="btn btn-secondary btn-sm" onClick={onExport}>Export CSV</button>
+        {user?.roles.includes("Admin") && (
+          <button className="btn btn-secondary btn-sm" onClick={onExport} disabled={isExporting}>Export CSV</button>
+        )}
       </div>
 
       <div className="card" style={{ marginBottom: "var(--space-6)" }}>
@@ -95,6 +123,7 @@ export default function AdminEnquiriesPage() {
               <option value={EnquiryStatus.Contacted}>Contacted</option>
               <option value={EnquiryStatus.Qualified}>Qualified</option>
               <option value={EnquiryStatus.DemoScheduled}>Demo Scheduled</option>
+              <option value={EnquiryStatus.DemoCompleted}>Demo Completed</option>
               <option value={EnquiryStatus.Proposal}>Proposal/Quotation</option>
               <option value={EnquiryStatus.FollowUpRequired}>Follow-up Required</option>
               <option value={EnquiryStatus.Converted}>Converted</option>
@@ -122,7 +151,7 @@ export default function AdminEnquiriesPage() {
         </div>
       </div>
 
-      {error && <div className="alert alert-error">{error}</div>}
+      {error && <div className="alert alert-error" role="alert">{error}</div>}
 
       <div className="card" style={{ padding: 0 }}>
         <div className="data-table-wrap" style={{ border: "none" }}>
@@ -148,11 +177,6 @@ export default function AdminEnquiriesPage() {
                 <tr><td colSpan={9} className="empty-state">No inquiries match your filters.</td></tr>
               )}
               {!isLoading && result?.items.map((enquiry) => {
-                const isOverdue =
-                  !!enquiry.nextFollowUpDate &&
-                  new Date(enquiry.nextFollowUpDate) < new Date() &&
-                  enquiry.status !== EnquiryStatus.Converted &&
-                  enquiry.status !== EnquiryStatus.Closed;
                 return (
                   <tr key={enquiry.enquiryId}>
                     <td><Link to={`/admin/enquiries/${enquiry.enquiryId}`}>{enquiry.enquiryReferenceNumber}</Link></td>
@@ -162,8 +186,8 @@ export default function AdminEnquiriesPage() {
                     <td>{enquiry.city ?? "-"}</td>
                     <td>{PRODUCT_INTEREST_LABELS[enquiry.productInterestedIn]}</td>
                     <td><span className={`badge ${ENQUIRY_STATUS_BADGE_CLASS[enquiry.status]}`}>{ENQUIRY_STATUS_LABELS[enquiry.status]}</span></td>
-                    <td style={isOverdue ? { color: "var(--color-danger)", fontWeight: 600 } : undefined}>
-                      {enquiry.nextFollowUpDate ? new Date(enquiry.nextFollowUpDate).toLocaleDateString("en-IN") : "-"}
+                    <td style={isOverdue(enquiry) ? { color: "var(--color-danger)", fontWeight: 600 } : undefined}>
+                      {enquiry.nextFollowUpDate ? formatFollowUp(enquiry.nextFollowUpDate) : "-"}
                     </td>
                     <td>{new Date(enquiry.createdAt).toLocaleDateString("en-IN")}</td>
                   </tr>

@@ -6,9 +6,8 @@ using VedanshSoftware.Api.Models;
 namespace VedanshSoftware.Api.Services.Email;
 
 /// <summary>
-/// Sends enquiry emails via SMTP (configured for Gmail by default). When no credentials
-/// are configured (Email:Enabled=false or SmtpPassword empty), emails are logged instead
-/// of sent so the app keeps working in development without fake "delivered" claims.
+/// Sends enquiry emails via SMTP (configured for Gmail by default). Throws when an email could
+/// not be sent, or when email is not configured, so that the caller never records it as sent.
 /// </summary>
 public class SmtpEmailService : IEmailService
 {
@@ -40,7 +39,7 @@ public class SmtpEmailService : IEmailService
             Source: {enquiry.EnquirySource}
             """;
 
-        return SendAsync(_options.OwnerNotificationAddress, subject, body, ct);
+        return SendAsync(_options.OwnerNotificationAddress, subject, body, enquiry.EnquiryReferenceNumber, ct);
     }
 
     public Task SendEnquiryConfirmationToVisitorAsync(ContactEnquiry enquiry, CancellationToken ct = default)
@@ -76,39 +75,37 @@ public class SmtpEmailService : IEmailService
             {ProductBranding.CompanyName}
             """;
 
-        return SendAsync(enquiry.Email, subject, body, ct);
+        return SendAsync(enquiry.Email, subject, body, enquiry.EnquiryReferenceNumber, ct);
     }
 
-    private async Task SendAsync(string toAddress, string subject, string body, CancellationToken ct)
+    private async Task SendAsync(string toAddress, string subject, string body, string reference, CancellationToken ct)
     {
-        if (!_options.Enabled || string.IsNullOrWhiteSpace(_options.SmtpPassword) || string.IsNullOrWhiteSpace(_options.SmtpUser)
-            || string.IsNullOrWhiteSpace(toAddress))
+        if (!_options.IsConfigured)
         {
-            _logger.LogWarning(
-                "Email sending is not configured (Email:Enabled={Enabled}). Would have sent to {To}: {Subject}",
-                _options.Enabled, toAddress, subject);
-            return;
+            throw new InvalidOperationException("Email is not configured (see the Email settings).");
         }
 
+        var message = new MimeMessage();
+        message.From.Add(new MailboxAddress(_options.FromName, _options.FromAddress));
+        message.To.Add(MailboxAddress.Parse(toAddress));
+        message.Subject = subject;
+        message.Body = new TextPart("plain") { Text = body };
+
+        using var client = new MailKit.Net.Smtp.SmtpClient { Timeout = 20_000 };
+        await client.ConnectAsync(_options.SmtpHost, _options.SmtpPort, MailKit.Security.SecureSocketOptions.StartTls, ct);
+        await client.AuthenticateAsync(_options.SmtpUser, _options.SmtpPassword, ct);
+        await client.SendAsync(message, ct);
+        // The email has gone out: a failed goodbye must not make it look unsent and be sent again.
         try
         {
-            var message = new MimeMessage();
-            message.From.Add(new MailboxAddress(_options.FromName, _options.FromAddress));
-            message.To.Add(MailboxAddress.Parse(toAddress));
-            message.Subject = subject;
-            message.Body = new TextPart("plain") { Text = body };
-
-            using var client = new MailKit.Net.Smtp.SmtpClient();
-            await client.ConnectAsync(_options.SmtpHost, _options.SmtpPort, MailKit.Security.SecureSocketOptions.StartTls, ct);
-            await client.AuthenticateAsync(_options.SmtpUser, _options.SmtpPassword, ct);
-            await client.SendAsync(message, ct);
             await client.DisconnectAsync(true, ct);
-
-            _logger.LogInformation("Email sent to {To}: {Subject}", toAddress, subject);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send email to {To}: {Subject}", toAddress, subject);
+            _logger.LogDebug(ex, "The mail server closed the connection early.");
         }
+
+        // Never log addresses or other visitor details: the reference is enough to find the enquiry.
+        _logger.LogInformation("Email sent for enquiry {Reference}.", reference);
     }
 }

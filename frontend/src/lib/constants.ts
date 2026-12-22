@@ -6,9 +6,12 @@ export const COMPANY_NAME = "Vedansh Software Services";
 export const SITE_URL = "https://www.vedanshsoft.com";
 export const COMPANY_PHONE_DISPLAY = "+91 91724 76575";
 export const COMPANY_PHONE_TEL = "+919172476575";
-export const COMPANY_PHONE_RAW = "9172476575";
 export const COMPANY_EMAIL = "vedanshsoft@gmail.com";
 export const WHATSAPP_NUMBER = "919172476575";
+
+// Date of the current privacy policy text. Change it whenever the text changes: it is shown on the
+// page and saved with every inquiry as the version the visitor agreed to.
+export const PRIVACY_POLICY_DATE = "2026-12-18";
 
 // Online demo booking page: the owner's Google Calendar appointment schedule "Free Demo –
 // SocietySphere / EducationSphere" (added 18 Dec 2026). The "Book a demo time" buttons show

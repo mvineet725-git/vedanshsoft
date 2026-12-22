@@ -87,6 +87,18 @@ public class ContactEnquiry
 
     public bool ConsentAccepted { get; set; }
 
+    /// <summary>When consent was given, and to which version (date) of the privacy policy.</summary>
+    public DateTime? ConsentAcceptedAt { get; set; }
+
+    [MaxLength(20)]
+    public string? PrivacyPolicyVersion { get; set; }
+
+    /// <summary>
+    /// Made by the form once per filled-in form, so a double click or a repeated request is
+    /// saved only once (unique index). Empty for callers that do not send one.
+    /// </summary>
+    public Guid? SubmissionKey { get; set; }
+
     public EnquirySource EnquirySource { get; set; }
 
     public EnquiryStatus Status { get; set; } = EnquiryStatus.New;
@@ -113,12 +125,21 @@ public class ContactEnquiry
 
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
+    /// <summary>Goes up with every change by an admin, so two people cannot overwrite each other.</summary>
+    [ConcurrencyCheck]
+    public int Version { get; set; }
+
+    /// <summary>When the personal details were removed. The rest is kept for statistics.</summary>
+    public DateTime? AnonymisedAt { get; set; }
+
     // Email outbox: EnquiryNotificationWorker sends the owner notification and the visitor
     // confirmation in the background and records here when each one went out.
     public DateTime? OwnerNotifiedAt { get; set; }
     public DateTime? VisitorConfirmedAt { get; set; }
     public int NotificationAttempts { get; set; }
     public DateTime? LastNotificationAttemptAt { get; set; }
+    /// <summary>After a failure, when to try again.</summary>
+    public DateTime? NextNotificationAttemptAt { get; set; }
 
     public List<EnquiryNote> Notes { get; set; } = new();
     public List<EnquiryStatusHistory> StatusHistory { get; set; } = new();

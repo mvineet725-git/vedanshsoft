@@ -11,6 +11,7 @@ backend/**/publish-stopgap/
 frontend/node_modules/
 frontend/dist/
 frontend/dist-ssr/
+frontend/dist-api/
 *.local
 
 # ---- Environment & secrets ----

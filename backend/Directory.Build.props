@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Exact package versions are kept in packages.lock.json; CI refuses a build that differs. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

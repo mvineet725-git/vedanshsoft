@@ -28,17 +28,13 @@ this file complements it rather than repeating it.
    mandatory/optional status.
 4. **Point a domain/subdomain at the backend** (e.g. `api.vedanshsoft.com`)
    with HTTPS enabled.
-5. **Update `frontend/vercel.json`'s Content-Security-Policy `connect-src`**
-   to the real backend domain — it is currently just `'self'`, because
-   the live site only calls its own `/api/inquiry` Vercel Function on the same domain. **If this is left wrong, the
-   browser will silently block every API call from the deployed frontend**
-   with a CSP violation, which looks like a network failure, not a
-   configuration error, and can be confusing to debug. Verify this in the
-   browser console on the deployed site after cutover.
-6. **Set `VITE_API_BASE_URL`** in Vercel's Production environment variables
-   to that same backend domain, then trigger a new frontend deploy (this
-   value is baked in at build time, so changing it requires a rebuild, not
-   just a config change).
+5. **Check the Content-Security-Policy `connect-src` in `frontend/vercel.json`.**
+   It allows `https://api.vedanshsoft.com`. If the backend gets another
+   address, change it there; the frontend build fails until the two match.
+6. **Set `VITE_API_BASE_URL`, `VITE_ENQUIRY_API=true` and
+   `VITE_ENABLE_ADMIN=true`** in Vercel's Production environment variables,
+   then trigger a new frontend deploy (these values are baked in at build
+   time, so changing them requires a rebuild).
 7. **Run the deployment verification checklist** in `docs/DEPLOYMENT.md`
    section 11 against the live URLs.
 8. **Complete the items in `PRODUCTION_LAUNCH_CHECKLIST.md`** before

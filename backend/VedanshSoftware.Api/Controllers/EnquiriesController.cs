@@ -15,6 +15,7 @@ namespace VedanshSoftware.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/enquiries")]
+[TypeFilter<ConcurrencyConflictFilter>]
 public class EnquiriesController : ControllerBase
 {
     private readonly EnquiryService _enquiryService;
@@ -46,25 +47,18 @@ public class EnquiriesController : ControllerBase
                 EnquiryReferenceNumber = ReferenceNumberGenerator.Generate(),
                 SubmittedAt = DateTime.UtcNow,
                 FullName = request.FullName,
-                ProductInterestedIn = request.ProductInterestedIn
+                ProductInterestedIn = request.ProductInterestedIn!.Value
             });
         }
 
-        var duplicate = await _enquiryService.FindRecentDuplicateAsync(request.MobileNumber, request.ProductInterestedIn, ct);
-        if (duplicate is not null)
-        {
-            // Same reference as the first submission, but never echo back the name stored on
-            // it: whoever submits only knows a mobile number, so show them their own name.
-            var confirmation = duplicate.ToConfirmationResponse();
-            confirmation.FullName = request.FullName.Trim();
-            return Ok(confirmation);
-        }
-
-        var enquiry = await _enquiryService.CreateAsync(request, ct);
-        return Ok(enquiry.ToConfirmationResponse());
+        // A repeat returns the first submission's reference, but never the name stored on it:
+        // whoever submits only knows a mobile number, so show them their own name.
+        var enquiry = await _enquiryService.FindDuplicateAsync(request, ct)
+            ?? await _enquiryService.CreateAsync(request, ct);
+        return Ok(enquiry.ToConfirmationResponse(request.FullName.Trim()));
     }
 
-    /// <summary>Retrieve a public confirmation by reference number (no sensitive data exposed).</summary>
+    /// <summary>Retrieve a public confirmation by reference number (product and date only, no personal details).</summary>
     [HttpGet("confirmation/{referenceNumber}")]
     [AllowAnonymous]
     [EnableRateLimiting("enquiry-confirmation-lookup")]
@@ -112,7 +106,7 @@ public class EnquiriesController : ControllerBase
         return Ok(enquiry.ToDetailResponse());
     }
 
-    /// <summary>Admin: update enquiry status / assignment.</summary>
+    /// <summary>Admin: update enquiry status.</summary>
     [HttpPatch("{id:int}/status")]
     [Authorize]
     public async Task<ActionResult<EnquiryDetailResponse>> UpdateStatus(int id, [FromBody] UpdateEnquiryStatusRequest request, CancellationToken ct)
@@ -129,6 +123,39 @@ public class EnquiriesController : ControllerBase
             return NotFound();
         }
 
+        var detail = await _enquiryService.GetDetailAsync(id, ct);
+        return Ok(detail!.ToDetailResponse());
+    }
+
+    /// <summary>Admin: set the next follow-up date, or clear it with null.</summary>
+    [HttpPut("{id:int}/follow-up")]
+    [Authorize]
+    public async Task<ActionResult<EnquiryDetailResponse>> UpdateFollowUp(int id, [FromBody] UpdateFollowUpRequest request, CancellationToken ct)
+    {
+        if (!await _enquiryService.UpdateFollowUpAsync(id, request, ct))
+        {
+            return NotFound();
+        }
+
+        var detail = await _enquiryService.GetDetailAsync(id, ct);
+        return Ok(detail!.ToDetailResponse());
+    }
+
+    /// <summary>
+    /// Admin role only: permanently remove a person's details and notes (for a deletion request).
+    /// The product, status and dates stay for statistics.
+    /// </summary>
+    [HttpPost("{id:int}/anonymise")]
+    [Authorize(Roles = AdminRoles.Admin)]
+    public async Task<ActionResult<EnquiryDetailResponse>> Anonymise(int id, CancellationToken ct)
+    {
+        if (!await _enquiryService.AnonymiseAsync(id, ct))
+        {
+            return NotFound();
+        }
+
+        var userId = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+        _logger.LogInformation("The personal details of enquiry {EnquiryId} were removed by {AdminId}.", id, userId);
         var detail = await _enquiryService.GetDetailAsync(id, ct);
         return Ok(detail!.ToDetailResponse());
     }

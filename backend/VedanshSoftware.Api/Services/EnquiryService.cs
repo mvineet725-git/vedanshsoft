@@ -18,22 +18,32 @@ public class EnquiryService
     }
 
     /// <summary>
-    /// Returns an existing enquiry if the same mobile number submitted the same product
-    /// interest within the last 2 minutes, to absorb accidental double-submits (e.g. a
-    /// double click or a retried request) without creating duplicate records.
+    /// Returns the enquiry this request already created, so a double click or a retried request
+    /// is saved once. The website sends a submission key; without one, the same mobile number and
+    /// product within 2 minutes count as a repeat.
     /// </summary>
-    public async Task<ContactEnquiry?> FindRecentDuplicateAsync(string mobileNumber, ProductInterest product, CancellationToken ct = default)
+    public async Task<ContactEnquiry?> FindDuplicateAsync(CreateEnquiryRequest request, CancellationToken ct = default)
     {
+        if (request.SubmissionKey is { } key)
+        {
+            return await FindBySubmissionKeyAsync(key, ct);
+        }
+
+        var product = request.ProductInterestedIn!.Value;
         var cutoff = DateTime.UtcNow.AddMinutes(-2);
-        var normalized = PhoneNumber.Normalize(mobileNumber);
+        var normalized = PhoneNumber.Normalize(request.MobileNumber);
         return await _db.ContactEnquiries
             .Where(e => e.MobileNumber == normalized && e.ProductInterestedIn == product && e.CreatedAt >= cutoff)
             .OrderByDescending(e => e.CreatedAt)
             .FirstOrDefaultAsync(ct);
     }
 
+    private Task<ContactEnquiry?> FindBySubmissionKeyAsync(Guid key, CancellationToken ct) =>
+        _db.ContactEnquiries.AsNoTracking().FirstOrDefaultAsync(e => e.SubmissionKey == key, ct);
+
     public async Task<ContactEnquiry> CreateAsync(CreateEnquiryRequest request, CancellationToken ct = default)
     {
+        var now = DateTime.UtcNow;
         var enquiry = new ContactEnquiry
         {
             EnquiryReferenceNumber = await GenerateUniqueReferenceAsync(ct),
@@ -43,21 +53,38 @@ public class EnquiryService
             OrganizationName = string.IsNullOrWhiteSpace(request.OrganizationName) ? null : request.OrganizationName.Trim(),
             OrganizationType = string.IsNullOrWhiteSpace(request.OrganizationType) ? null : request.OrganizationType.Trim(),
             City = string.IsNullOrWhiteSpace(request.City) ? null : request.City.Trim(),
-            ProductInterestedIn = request.ProductInterestedIn,
+            ProductInterestedIn = request.ProductInterestedIn!.Value,
             PreferredContactMethod = request.PreferredContactMethod,
             Message = string.IsNullOrWhiteSpace(request.Message) ? null : request.Message.Trim(),
             ConsentAccepted = request.ConsentAccepted,
+            ConsentAcceptedAt = now,
+            PrivacyPolicyVersion = string.IsNullOrWhiteSpace(request.PrivacyPolicyVersion) ? null : request.PrivacyPolicyVersion.Trim(),
+            SubmissionKey = request.SubmissionKey,
             EnquirySource = request.EnquirySource,
             UtmSource = string.IsNullOrWhiteSpace(request.UtmSource) ? null : request.UtmSource.Trim(),
             UtmMedium = string.IsNullOrWhiteSpace(request.UtmMedium) ? null : request.UtmMedium.Trim(),
             UtmCampaign = string.IsNullOrWhiteSpace(request.UtmCampaign) ? null : request.UtmCampaign.Trim(),
             Status = EnquiryStatus.New,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
+            CreatedAt = now,
+            UpdatedAt = now
         };
 
         _db.ContactEnquiries.Add(enquiry);
-        await _db.SaveChangesAsync(ct);
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException) when (request.SubmissionKey is not null)
+        {
+            // The same form arrived twice at the same moment and the other one was saved first.
+            _db.ChangeTracker.Clear();
+            var saved = await FindBySubmissionKeyAsync(request.SubmissionKey.Value, ct);
+            if (saved is null)
+            {
+                throw;
+            }
+            return saved;
+        }
 
         // Emails go out in the background (EnquiryNotificationWorker), so a slow or failing
         // mail server never delays or breaks the visitor's submission.
@@ -194,40 +221,108 @@ public class EnquiryService
             return null;
         }
 
+        ExpectVersion(enquiry, request.Version);
+
         // A closing reason belongs only to the Closed status.
-        var closedReason = request.Status == EnquiryStatus.Closed ? request.ClosedReason : null;
-        if (enquiry.Status != request.Status || enquiry.ClosedReason != closedReason)
+        var status = request.Status!.Value;
+        var closedReason = status == EnquiryStatus.Closed ? request.ClosedReason : null;
+        if (enquiry.Status != status || enquiry.ClosedReason != closedReason)
         {
             _db.EnquiryStatusHistory.Add(new EnquiryStatusHistory
             {
                 EnquiryId = enquiry.EnquiryId,
                 FromStatus = enquiry.Status,
-                ToStatus = request.Status,
+                ToStatus = status,
                 ClosedReason = closedReason,
                 ChangedBy = changedBy,
                 ChangedAt = DateTime.UtcNow
             });
         }
 
-        enquiry.Status = request.Status;
+        enquiry.Status = status;
         enquiry.ClosedReason = closedReason;
-        if (request.AssignedTo is not null)
-        {
-            enquiry.AssignedTo = request.AssignedTo;
-        }
-        if (request.NextFollowUpDate.HasValue)
-        {
-            enquiry.NextFollowUpDate = request.NextFollowUpDate;
-        }
         enquiry.UpdatedAt = DateTime.UtcNow;
 
         await _db.SaveChangesAsync(ct);
         return enquiry;
     }
 
+    public async Task<bool> UpdateFollowUpAsync(int enquiryId, UpdateFollowUpRequest request, CancellationToken ct = default)
+    {
+        var enquiry = await _db.ContactEnquiries.FirstOrDefaultAsync(e => e.EnquiryId == enquiryId, ct);
+        if (enquiry is null)
+        {
+            return false;
+        }
+
+        ExpectVersion(enquiry, request.Version);
+        enquiry.NextFollowUpDate = request.NextFollowUpDate?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        enquiry.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return true;
+    }
+
+    /// <summary>
+    /// Marks the enquiry as changed. Saving fails with DbUpdateConcurrencyException when someone
+    /// else changed it since <paramref name="expected"/> was read.
+    /// </summary>
+    private void ExpectVersion(ContactEnquiry enquiry, int? expected)
+    {
+        if (expected.HasValue)
+        {
+            _db.Entry(enquiry).Property(e => e.Version).OriginalValue = expected.Value;
+        }
+        enquiry.Version++;
+    }
+
+    /// <summary>Permanently removes everything that identifies the person, including free-text notes.</summary>
+    public async Task<bool> AnonymiseAsync(int enquiryId, CancellationToken ct = default)
+    {
+        var enquiry = await _db.ContactEnquiries.Include(e => e.Notes).FirstOrDefaultAsync(e => e.EnquiryId == enquiryId, ct);
+        if (enquiry is null)
+        {
+            return false;
+        }
+        if (enquiry.AnonymisedAt is not null)
+        {
+            return true;
+        }
+
+        ExpectVersion(enquiry, null);
+        enquiry.FullName = "Details removed";
+        enquiry.MobileNumber = string.Empty;
+        enquiry.Email = null;
+        enquiry.OrganizationName = null;
+        enquiry.City = null;
+        enquiry.Message = null;
+        enquiry.SubmissionKey = null;
+        enquiry.NextFollowUpDate = null;
+        enquiry.AnonymisedAt = DateTime.UtcNow;
+        enquiry.UpdatedAt = enquiry.AnonymisedAt.Value;
+        _db.EnquiryNotes.RemoveRange(enquiry.Notes);
+        await _db.SaveChangesAsync(ct);
+        return true;
+    }
+
+    /// <summary>Removes the personal details of enquiries closed and unchanged since the cutoff.</summary>
+    public async Task<int> AnonymiseClosedBeforeAsync(DateTime cutoffUtc, CancellationToken ct = default)
+    {
+        var ids = await _db.ContactEnquiries
+            .Where(e => e.Status == EnquiryStatus.Closed && e.AnonymisedAt == null && e.UpdatedAt < cutoffUtc)
+            .Select(e => e.EnquiryId)
+            .ToListAsync(ct);
+        foreach (var id in ids)
+        {
+            await AnonymiseAsync(id, ct);
+            _db.ChangeTracker.Clear();
+        }
+        return ids.Count;
+    }
+
     public async Task<EnquiryNote?> AddNoteAsync(int enquiryId, string noteText, string createdBy, CancellationToken ct = default)
     {
-        var exists = await _db.ContactEnquiries.AnyAsync(e => e.EnquiryId == enquiryId, ct);
+        // No notes after the details were removed: they could name the person again.
+        var exists = await _db.ContactEnquiries.AnyAsync(e => e.EnquiryId == enquiryId && e.AnonymisedAt == null, ct);
         if (!exists)
         {
             return null;
@@ -242,11 +337,9 @@ public class EnquiryService
         };
 
         _db.EnquiryNotes.Add(note);
-
-        var enquiry = await _db.ContactEnquiries.FirstAsync(e => e.EnquiryId == enquiryId, ct);
-        enquiry.UpdatedAt = DateTime.UtcNow;
-
         await _db.SaveChangesAsync(ct);
+        await _db.ContactEnquiries.Where(e => e.EnquiryId == enquiryId)
+            .ExecuteUpdateAsync(set => set.SetProperty(e => e.UpdatedAt, note.CreatedAt), ct);
         return note;
     }
 
@@ -255,15 +348,13 @@ public class EnquiryService
         var totalEnquiries = await _db.ContactEnquiries.CountAsync(ct);
         var newEnquiries = await _db.ContactEnquiries.CountAsync(e => e.Status == EnquiryStatus.New, ct);
 
-        var todayUtc = DateTime.UtcNow.Date;
-        var tomorrowUtc = todayUtc.AddDays(1);
-
-        var followUpsDueToday = await _db.ContactEnquiries.CountAsync(
-            e => e.NextFollowUpDate.HasValue && e.NextFollowUpDate.Value >= todayUtc && e.NextFollowUpDate.Value < tomorrowUtc, ct);
-
-        var overdueFollowUps = await _db.ContactEnquiries.CountAsync(
-            e => e.NextFollowUpDate.HasValue && e.NextFollowUpDate.Value < todayUtc
-                && e.Status != EnquiryStatus.Converted && e.Status != EnquiryStatus.Closed, ct);
+        // Same rule as the website's src/lib/followUp.ts: India's date, open leads only.
+        var today = IndiaTime.DateAt(DateTime.UtcNow);
+        var tomorrow = today.AddDays(1);
+        var openFollowUps = _db.ContactEnquiries.Where(e =>
+            e.NextFollowUpDate != null && e.Status != EnquiryStatus.Converted && e.Status != EnquiryStatus.Closed);
+        var followUpsDueToday = await openFollowUps.CountAsync(e => e.NextFollowUpDate >= today && e.NextFollowUpDate < tomorrow, ct);
+        var overdueFollowUps = await openFollowUps.CountAsync(e => e.NextFollowUpDate < today, ct);
 
         var byProduct = await _db.ContactEnquiries
             .GroupBy(e => e.ProductInterestedIn)

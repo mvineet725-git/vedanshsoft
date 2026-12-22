@@ -2,7 +2,7 @@ import { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useSearchParams } from "react-router-dom";
-import { enquiryFormSchema, type EnquiryFormValues } from "../lib/validation";
+import { enquiryFormSchema, MAX_LENGTH, type EnquiryFormValues } from "../lib/validation";
 import {
   CONTACT_METHOD_LABELS,
   EnquirySource,
@@ -13,7 +13,7 @@ import {
 import Icon from "./Icon";
 import { COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE_DISPLAY, COMPANY_PHONE_TEL, DEMO_BOOKING_URL, whatsappLink } from "../lib/constants";
 import { track } from "../lib/analytics";
-import { sendInquiryCopy } from "../lib/inquiryCopy";
+import { campaignText, submitEnquiry, type Campaign } from "../lib/submitEnquiry";
 import { EDUCATION, SOCIETY, productForInterest, productFromParam } from "../lib/products";
 import { enquiryMessage, productAnalyticsKey } from "../lib/inquiryMessage";
 import "./MultiStepEnquiryForm.css";
@@ -64,23 +64,23 @@ export default function MultiStepEnquiryForm({
     (productParam === "custom" ? ProductInterest.CustomSoftwareDevelopment : ProductInterest.SocietyManagementSoftware);
   // Campaign information travels with the enquiry: ?campaign= from our own
   // campaign links, or standard utm_* parameters from ads and shared links.
-  const campaign =
-    [
-      searchParams.get("campaign") ?? searchParams.get("utm_campaign"),
-      searchParams.get("utm_source") && `source: ${searchParams.get("utm_source")}`,
-      searchParams.get("utm_medium") && `medium: ${searchParams.get("utm_medium")}`,
-    ]
-      .filter(Boolean)
-      .join(", ") || undefined;
+  const campaign: Campaign = {
+    campaign: searchParams.get("campaign") ?? searchParams.get("utm_campaign"),
+    source: searchParams.get("utm_source"),
+    medium: searchParams.get("utm_medium"),
+  };
 
   const steps = lockProduct ? STEPS.slice(1) : STEPS;
   const firstStep = lockProduct ? 1 : 0;
 
   const [step, setStep] = useState(firstStep);
   const [sent, setSent] = useState<{ name: string; productName?: string; whatsapp: string; mailto: string } | null>(null);
-  // Whether our inbox confirmed the emailed copy of the latest submission.
-  const [copyReceived, setCopyReceived] = useState(false);
+  // Whether we confirmed that the latest submission arrived, and its reference number if it was saved.
+  const [received, setReceived] = useState(false);
+  const [reference, setReference] = useState<string>();
   const submissionRef = useRef(0);
+  // Stays the same until "Submit another inquiry", so a double click is saved only once.
+  const submissionKeyRef = useRef<string>(undefined);
   const [hasStarted, setHasStarted] = useState(false);
 
   const {
@@ -129,7 +129,7 @@ export default function MultiStepEnquiryForm({
   const goBack = () => setStep((s) => Math.max(s - 1, firstStep));
 
   const onSubmit = (formValues: EnquiryFormValues) => {
-    const text = enquiryMessage(formValues, source, campaign);
+    const text = enquiryMessage(formValues, source, campaignText(campaign));
     const whatsapp = whatsappLink(text);
     const product = productForInterest(Number(formValues.productInterestedIn) as ProductInterest);
     const subject = `${product ? `${product.name} demo inquiry` : "Inquiry"} from ${formValues.fullName.trim()}`;
@@ -137,13 +137,17 @@ export default function MultiStepEnquiryForm({
     const productKey = productAnalyticsKey(Number(formValues.productInterestedIn) as ProductInterest);
     track("enquiry_form_submitted", { product: productKey });
 
-    // Email a copy to our inbox in the background; WhatsApp must not wait for it (pop-up blockers).
+    // Send it to us in the background; WhatsApp must not wait for it (pop-up blockers).
     const submission = ++submissionRef.current;
-    setCopyReceived(false);
-    void sendInquiryCopy(formValues, source, campaign).then(({ received, status }) => {
+    submissionKeyRef.current ??= crypto.randomUUID?.();
+    setReceived(false);
+    setReference(undefined);
+    void submitEnquiry(formValues, source, campaign, submissionKeyRef.current).then((result) => {
       if (submission !== submissionRef.current) return;
-      setCopyReceived(received);
-      if (!received) track("enquiry_form_failed", { product: productKey, step: "email_copy", status: status ?? 0 });
+      setReceived(result.received);
+      setReference(result.reference);
+      if (result.apiFailed) track("enquiry_form_failed", { product: productKey, step: "api" });
+      if (!result.received) track("enquiry_form_failed", { product: productKey, step: "email_copy", status: result.status ?? 0 });
     });
 
     window.open(whatsapp, "_blank", "noopener,noreferrer");  // (if the browser blocks it, the button on the next screen opens it)
@@ -154,12 +158,17 @@ export default function MultiStepEnquiryForm({
     return (
       <div className="enquiry-confirmation" role="status">
         <div className="enquiry-confirmation-icon" aria-hidden="true">&#10003;</div>
-        <h3>{copyReceived ? "All done" : "Almost done"}, {sent.name}!</h3>
+        <h3>{received ? "All done" : "Almost done"}, {sent.name}!</h3>
         <p className="enquiry-confirmation-thanks">
           Thank you for your interest in {sent.productName ? `${sent.productName} by ${COMPANY_NAME}` : COMPANY_NAME}.
         </p>
-        {copyReceived ? (
+        {received ? (
           <>
+            {reference && (
+              <p>
+                Your reference number is <strong>{reference}</strong>.
+              </p>
+            )}
             <p>
               We have received your inquiry and our team will contact you soon. WhatsApp has also opened with your
               inquiry typed in: <strong>press Send</strong> there if you would like to chat with us right away.
@@ -205,7 +214,9 @@ export default function MultiStepEnquiryForm({
           style={{ marginTop: "1.25rem" }}
           onClick={() => {
             submissionRef.current++;
-            setCopyReceived(false);
+            submissionKeyRef.current = undefined;
+            setReceived(false);
+            setReference(undefined);
             setSent(null);
             setStep(firstStep);
             reset();
@@ -279,7 +290,8 @@ export default function MultiStepEnquiryForm({
           <>
             <div className="form-field">
               <label className="form-label" htmlFor="organizationName">Society / Institute Name</label>
-              <input id="organizationName" className="form-input" autoComplete="organization" {...register("organizationName")} />
+              <input id="organizationName" className={`form-input ${errors.organizationName ? "has-error" : ""}`} autoComplete="organization" maxLength={MAX_LENGTH.organizationName} {...register("organizationName")} />
+              {errors.organizationName && <span className="form-error">{errors.organizationName.message}</span>}
             </div>
             <div className="form-grid-2">
               <div className="form-field">
@@ -293,7 +305,8 @@ export default function MultiStepEnquiryForm({
               </div>
               <div className="form-field">
                 <label className="form-label" htmlFor="city">City</label>
-                <input id="city" className="form-input" autoComplete="address-level2" {...register("city")} />
+                <input id="city" className={`form-input ${errors.city ? "has-error" : ""}`} autoComplete="address-level2" maxLength={MAX_LENGTH.city} {...register("city")} />
+                {errors.city && <span className="form-error">{errors.city.message}</span>}
               </div>
             </div>
           </>
@@ -305,7 +318,7 @@ export default function MultiStepEnquiryForm({
               <label className="form-label" htmlFor="fullName">
                 Full Name<span className="required">*</span>
               </label>
-              <input id="fullName" className={`form-input ${errors.fullName ? "has-error" : ""}`} autoComplete="name" {...register("fullName")} />
+              <input id="fullName" className={`form-input ${errors.fullName ? "has-error" : ""}`} autoComplete="name" maxLength={MAX_LENGTH.fullName} {...register("fullName")} />
               {errors.fullName && <span className="form-error">{errors.fullName.message}</span>}
             </div>
             <div className="form-grid-2">
@@ -353,7 +366,8 @@ export default function MultiStepEnquiryForm({
           <>
             <div className="form-field">
               <label className="form-label" htmlFor="message">Your Requirements</label>
-              <textarea id="message" className="form-textarea" {...register("message")} />
+              <textarea id="message" className={`form-textarea ${errors.message ? "has-error" : ""}`} maxLength={MAX_LENGTH.message} {...register("message")} />
+              {errors.message && <span className="form-error">{errors.message.message}</span>}
             </div>
 
             <div className="ms-review-section">

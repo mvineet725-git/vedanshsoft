@@ -111,13 +111,11 @@ SQLite and SQL Server each have their own migration set (see
 ```bash
 cd backend/VedanshSoftware.Api
 
-# SQLite (default, local dev)
-dotnet ef migrations add <Name> --output-dir Migrations/Sqlite
-dotnet ef database update
+# SQLite (local development)
+dotnet ef migrations add <Name> --context AppDbContext --output-dir Migrations/Sqlite
 
 # SQL Server
 dotnet ef migrations add <Name> --context SqlServerAppDbContext --output-dir Migrations/SqlServer
-dotnet ef database update --context SqlServerAppDbContext
 ```
 
 Migrations are applied automatically on application startup
@@ -140,9 +138,9 @@ Once logged in at `/admin/login`, authorized staff can:
 
 - View dashboard KPIs (total/new inquiries, breakdown by product/status)
 - Search, filter, and paginate all inquiries
-- View full inquiry detail and update status
+- View full inquiry detail, update status, and set or clear the follow-up date
 - Add follow-up notes
-- Export all inquiries to CSV (Admin role only)
+- Export to CSV, remove personal details and manage users (Admin role only)
 
 ## Interactive Site Features
 
@@ -162,8 +160,9 @@ Once logged in at `/admin/login`, authorized staff can:
   screen and contact-method buttons on the confirmation screen. On submit it
   opens WhatsApp with the inquiry typed in and emails a copy to our inbox
   through the `/api/inquiry` Vercel Function (`frontend/api/inquiry.js`,
-  configured by `GMAIL_APP_PASSWORD`). It does not use the backend's
-  `/api/enquiries` endpoint while the backend is not hosted.
+  configured by `GMAIL_APP_PASSWORD`). With `VITE_ENQUIRY_API=true`
+  (once the backend is hosted) it saves the inquiry through `/api/enquiries`
+  instead and shows a reference number; the email copy is then the fallback.
 - **Searchable FAQ** (`components/SearchableFaq.tsx`) — keyword search plus
   category filters over `data/faqs.ts`.
 - **Centralized illustrative-data config** (`data/siteContent.ts`,
@@ -178,10 +177,8 @@ Once logged in at `/admin/login`, authorized staff can:
 
 - Legal pages (Privacy Policy, Terms of Use) are drafts and require review by
   a qualified legal professional before production launch.
-- No self-service "invite admin user" UI yet; see
-  [docs/ADMIN_PROVISIONING.md](docs/ADMIN_PROVISIONING.md) for the current process.
-- Email sending requires a Gmail App Password to be configured; until then the
-  app logs intended emails instead of sending them.
+- Email sending requires a Gmail App Password to be configured; until then
+  inquiries are saved but nobody is emailed, and the app logs an error at startup.
 - Frontend: Vitest unit tests (`npm test`) and Playwright browser smoke tests
   (`npm run test:e2e`) run in CI on every push. The backend has full
   integration test coverage (`backend/VedanshSoftware.Api.Tests`).

@@ -98,7 +98,7 @@ public class EmailOutboxTests : IClassFixture<OutboxFactory>
         await worker.SendPendingAsync(CancellationToken.None);
         _factory.Email.Sent.Should().NotContain($"owner:{reference}", "the retry waits a minute after a failure");
 
-        await MoveLastAttemptBackAsync(reference, TimeSpan.FromMinutes(2));
+        await MoveNextAttemptBackAsync(reference, TimeSpan.FromMinutes(2));
         await worker.SendPendingAsync(CancellationToken.None);
         await worker.SendPendingAsync(CancellationToken.None);
 
@@ -162,12 +162,12 @@ public class EmailOutboxTests : IClassFixture<OutboxFactory>
         return await db.ContactEnquiries.AsNoTracking().SingleAsync(e => e.EnquiryReferenceNumber == reference);
     }
 
-    private async Task MoveLastAttemptBackAsync(string reference, TimeSpan by)
+    private async Task MoveNextAttemptBackAsync(string reference, TimeSpan by)
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var enquiry = await db.ContactEnquiries.SingleAsync(e => e.EnquiryReferenceNumber == reference);
-        enquiry.LastNotificationAttemptAt = enquiry.LastNotificationAttemptAt!.Value - by;
+        enquiry.NextNotificationAttemptAt = enquiry.NextNotificationAttemptAt!.Value - by;
         await db.SaveChangesAsync();
     }
 

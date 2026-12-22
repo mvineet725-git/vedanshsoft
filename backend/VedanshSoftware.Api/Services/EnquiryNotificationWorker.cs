@@ -62,17 +62,20 @@ public class EnquiryNotificationWorker : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly EnquiryNotificationSignal _signal;
     private readonly NotificationOptions _options;
+    private readonly EmailOptions _emailOptions;
     private readonly ILogger<EnquiryNotificationWorker> _logger;
 
     public EnquiryNotificationWorker(
         IServiceScopeFactory scopeFactory,
         EnquiryNotificationSignal signal,
         IOptions<NotificationOptions> options,
+        IOptions<EmailOptions> emailOptions,
         ILogger<EnquiryNotificationWorker> logger)
     {
         _scopeFactory = scopeFactory;
         _signal = signal;
         _options = options.Value;
+        _emailOptions = emailOptions.Value;
         _logger = logger;
     }
 
@@ -81,6 +84,14 @@ public class EnquiryNotificationWorker : BackgroundService
         if (!_options.BackgroundSending)
         {
             _logger.LogWarning("Background sending of enquiry emails is switched off (Notifications:BackgroundSending=false).");
+            return;
+        }
+
+        if (!_emailOptions.IsConfigured)
+        {
+            _logger.LogError(
+                "Email is not configured, so nobody is told about new enquiries. They are saved and shown as not notified; " +
+                "set the Email settings and restart to send the ones from the last {Hours} hours.", _options.MaxAgeHours);
             return;
         }
 
@@ -108,24 +119,22 @@ public class EnquiryNotificationWorker : BackgroundService
 
         var now = DateTime.UtcNow;
         var oldest = now.AddHours(-_options.MaxAgeHours);
-        var candidates = await db.ContactEnquiries
+        // Enquiries waiting for a retry are left out here, so they never hold up newer ones.
+        var due = await db.ContactEnquiries
+            .AsNoTracking()
             .Where(e => (e.OwnerNotifiedAt == null || (e.Email != null && e.VisitorConfirmedAt == null))
+                && e.AnonymisedAt == null
                 && e.NotificationAttempts < _options.MaxAttempts
+                && (e.NextNotificationAttemptAt == null || e.NextNotificationAttemptAt <= now)
                 && e.CreatedAt >= oldest)
             .OrderBy(e => e.CreatedAt)
             .Take(20)
             .ToListAsync(ct);
 
-        foreach (var enquiry in candidates)
+        foreach (var enquiry in due)
         {
-            // Back off after a failure: wait attempts² minutes before the next try.
-            if (enquiry.LastNotificationAttemptAt is { } last
-                && now - last < TimeSpan.FromMinutes(enquiry.NotificationAttempts * enquiry.NotificationAttempts))
-            {
-                continue;
-            }
-
             enquiry.LastNotificationAttemptAt = now;
+            enquiry.NextNotificationAttemptAt = null;
             try
             {
                 if (enquiry.OwnerNotifiedAt is null)
@@ -140,9 +149,11 @@ public class EnquiryNotificationWorker : BackgroundService
                     enquiry.VisitorConfirmedAt = DateTime.UtcNow;
                 }
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
+                // Wait attempts² minutes before the next try.
                 enquiry.NotificationAttempts++;
+                enquiry.NextNotificationAttemptAt = now.AddMinutes(enquiry.NotificationAttempts * enquiry.NotificationAttempts);
                 if (enquiry.NotificationAttempts >= _options.MaxAttempts)
                 {
                     _logger.LogCritical(ex,
@@ -155,8 +166,17 @@ public class EnquiryNotificationWorker : BackgroundService
                         enquiry.EnquiryReferenceNumber, enquiry.NotificationAttempts);
                 }
             }
-
-            await db.SaveChangesAsync(ct);
+            finally
+            {
+                // Writes only these columns, so an admin's change made meanwhile is never undone, and
+                // is not cancelled by a shutdown, so an email that went out is never sent again.
+                await db.ContactEnquiries.Where(e => e.EnquiryId == enquiry.EnquiryId).ExecuteUpdateAsync(set => set
+                    .SetProperty(e => e.OwnerNotifiedAt, enquiry.OwnerNotifiedAt)
+                    .SetProperty(e => e.VisitorConfirmedAt, enquiry.VisitorConfirmedAt)
+                    .SetProperty(e => e.NotificationAttempts, enquiry.NotificationAttempts)
+                    .SetProperty(e => e.LastNotificationAttemptAt, enquiry.LastNotificationAttemptAt)
+                    .SetProperty(e => e.NextNotificationAttemptAt, enquiry.NextNotificationAttemptAt), CancellationToken.None);
+            }
         }
     }
 }

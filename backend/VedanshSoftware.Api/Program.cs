@@ -25,6 +25,19 @@ var builder = WebApplication.CreateBuilder(args);
 // instance whose migrations EF Core will actually find at runtime.
 var databaseProvider = builder.Configuration["DatabaseProvider"] ?? "Sqlite";
 var isSqlServer = string.Equals(databaseProvider, "SqlServer", StringComparison.OrdinalIgnoreCase);
+if (!isSqlServer && !string.Equals(databaseProvider, "Sqlite", StringComparison.OrdinalIgnoreCase))
+{
+    throw new InvalidOperationException($"DatabaseProvider must be SqlServer or Sqlite, not '{databaseProvider}'.");
+}
+// A local SQLite file can be thrown away by the host at any restart, taking every enquiry with it.
+if (!isSqlServer && builder.Environment.IsProduction())
+{
+    throw new InvalidOperationException("Set DatabaseProvider=SqlServer in production: SQLite is for development only.");
+}
+if (isSqlServer && string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("SqlServer")))
+{
+    throw new InvalidOperationException("DatabaseProvider is SqlServer, but ConnectionStrings:SqlServer is not set.");
+}
 if (isSqlServer)
 {
     builder.Services.AddDbContext<AppDbContext, SqlServerAppDbContext>(options =>
@@ -56,12 +69,15 @@ builder.Services
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
-    .AddSignInManager();
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
 
 // ---- JWT Auth ----
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
-var jwtSecret = jwtSection["Secret"];
+// Checked with the same settings (and defaults) that JwtTokenService signs with.
+var jwt = jwtSection.Get<JwtOptions>() ?? new JwtOptions();
+var jwtSecret = jwt.Secret;
 if (string.IsNullOrWhiteSpace(jwtSecret))
 {
     throw new InvalidOperationException(
@@ -92,10 +108,24 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = jwtSection["Issuer"],
-        ValidAudience = jwtSection["Audience"],
+        ValidIssuer = jwt.Issuer,
+        ValidAudience = jwt.Audience,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
         ClockSkew = TimeSpan.FromMinutes(1)
+    };
+    // A token alone is not enough: the user must still exist, be enabled, and have the same password.
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<AdminUser>>();
+            var id = context.Principal!.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+            var user = id is null ? null : await users.FindByIdAsync(id);
+            if (!JwtTokenService.IsStillValid(context.Principal, user))
+            {
+                context.Fail("This session has ended.");
+            }
+        }
     };
 });
 
@@ -111,6 +141,10 @@ builder.Services.Configure<NotificationOptions>(builder.Configuration.GetSection
 builder.Services.AddSingleton<EnquiryNotificationSignal>();
 builder.Services.AddSingleton<EnquiryNotificationWorker>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<EnquiryNotificationWorker>());
+
+// Removes the details of old closed enquiries, once the owner has chosen a period.
+builder.Services.Configure<RetentionOptions>(builder.Configuration.GetSection(RetentionOptions.SectionName));
+builder.Services.AddHostedService<RetentionWorker>();
 
 // ---- Client IP behind a proxy (roadmap R-18) ----
 // Rate limits are per client IP. Behind a hosting proxy or load balancer every request
@@ -222,12 +256,24 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// ---- Migrate + seed database on startup ----
+// ---- Migrate + seed database ----
+// By default at startup. To update the database as a separate deploy step instead (needed when
+// more than one copy of the API runs), set Database:MigrateOnStartup=false and run
+// "dotnet VedanshSoftware.Api.dll --migrate" once before the new version starts.
+var migrateOnly = args.Contains("--migrate");
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+    if (migrateOnly || app.Configuration.GetValue("Database:MigrateOnStartup", true))
+    {
+        db.Database.Migrate();
+    }
     await AdminSeeder.SeedAsync(scope.ServiceProvider);
+}
+if (migrateOnly)
+{
+    app.Logger.LogInformation("The database is up to date.");
+    return;
 }
 
 // First, so every later step (HTTPS redirect, rate limits, logs) sees the real client.

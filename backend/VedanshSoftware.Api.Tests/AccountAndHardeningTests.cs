@@ -52,7 +52,14 @@ public class ChangePasswordTests : IClassFixture<CustomWebApplicationFactory>
 
         var changed = await client.PostAsJsonAsync("/api/auth/change-password",
             new { currentPassword = TestHelpers.TestStaffPassword, newPassword = "Brand-New-Passw0rd!" });
-        changed.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        changed.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        (await client.GetAsync("/api/enquiries")).StatusCode
+            .Should().Be(HttpStatusCode.Unauthorized, "sessions from before the change have ended");
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
+            (await changed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString());
+        (await client.GetAsync("/api/enquiries")).StatusCode
+            .Should().Be(HttpStatusCode.OK, "whoever changed the password stays signed in");
 
         var anonymous = _factory.CreateClient();
         (await anonymous.PostAsJsonAsync("/api/auth/login",

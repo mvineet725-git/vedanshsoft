@@ -7,6 +7,16 @@ public class EmailOptions
     public const string SectionName = "Email";
 
     public bool Enabled { get; set; }
+
+    /// <summary>Whether everything needed to send email is set.</summary>
+    public bool IsConfigured =>
+        Enabled
+        && !string.IsNullOrWhiteSpace(SmtpHost)
+        && !string.IsNullOrWhiteSpace(SmtpUser)
+        && !string.IsNullOrWhiteSpace(SmtpPassword)
+        && !string.IsNullOrWhiteSpace(FromAddress)
+        && !string.IsNullOrWhiteSpace(OwnerNotificationAddress);
+
     public string SmtpHost { get; set; } = "smtp.gmail.com";
     public int SmtpPort { get; set; } = 587;
     public string SmtpUser { get; set; } = string.Empty;

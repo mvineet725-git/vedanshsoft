@@ -1,0 +1,52 @@
+// @ts-check
+/**
+ * Mail server access shared by the functions in this folder. The leading underscore keeps
+ * Vercel from publishing this file as a function of its own. Settings: see inquiry.js.
+ */
+import { createTransport } from "nodemailer";
+
+const RETRY_DELAY_MS = 1_000;
+
+/** The mail settings, or null while GMAIL_APP_PASSWORD is not set. */
+export function mailSettings() {
+  const password = (process.env.GMAIL_APP_PASSWORD ?? "").replace(/\s+/g, "");
+  if (!password) return null;
+  const user = process.env.GMAIL_USER || "vedanshsoft@gmail.com";
+  return { user, password, notifyTo: process.env.INQUIRY_NOTIFY_TO || user };
+}
+
+/** @param {{ user: string, password: string }} settings */
+export function createMailer({ user, password }) {
+  const port = Number(process.env.SMTP_PORT || 465);
+  return createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port,
+    secure: port === 465,
+    auth: { user, pass: password },
+    connectionTimeout: 5_000,
+    greetingTimeout: 5_000,
+    socketTimeout: 8_000,
+  });
+}
+
+/** Trying again cannot help: the login is wrong, or the mail server refused for good (5xx). */
+function isPermanent(/** @type {unknown} */ error) {
+  const { code, responseCode } = /** @type {{ code?: string, responseCode?: number }} */ (error ?? {});
+  return code === "EAUTH" || (responseCode !== undefined && responseCode >= 500);
+}
+
+/**
+ * Sends the message, trying once more after a short wait when the failure may be temporary
+ * (a dropped connection, a timeout, a busy server). Throws when it could not be sent.
+ * @param {ReturnType<typeof createMailer>} mailer
+ * @param {import("nodemailer").SendMailOptions} message
+ */
+export async function sendWithRetry(mailer, message) {
+  try {
+    await mailer.sendMail(message);
+  } catch (error) {
+    if (isPermanent(error)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    await mailer.sendMail(message);
+  }
+}

@@ -32,10 +32,15 @@ Submit a new inquiry. Rate limited to 5 requests per 10 minutes per IP address.
   "enquirySource": 1,
   "utmSource": "google",
   "utmMedium": "cpc",
-  "utmCampaign": "new-year"
+  "utmCampaign": "new-year",
+  "privacyPolicyVersion": "2026-12-18",
+  "submissionKey": "3f0f6f9e-6d1c-4c54-9a43-0d7f4d8b8b11"
 }
 ```
 
+- `submissionKey` (optional GUID, one per filled-in form): the same key is saved only once, also when
+  requests arrive at the same moment; repeats get the first reference number.
+- `privacyPolicyVersion` (optional, up to 20 characters): the policy the visitor agreed to.
 - `utmSource`, `utmMedium`, `utmCampaign` (optional, up to 100 characters each): the campaign the visitor came from.
 - Unknown enum numbers (for example `productInterestedIn: 99`) are rejected with 400.
 - The mobile number is stored as `+91XXXXXXXXXX` for Indian numbers (`+<digits>` otherwise), so
@@ -56,7 +61,7 @@ Submit a new inquiry. Rate limited to 5 requests per 10 minutes per IP address.
 
 ```json
 {
-  "enquiryReferenceNumber": "VSS-20261015-AKSP",
+  "enquiryReferenceNumber": "VSS-20261015-AKSPQRTUV",
   "submittedAt": "2026-10-15T07:13:39.71Z",
   "fullName": "Jane Doe",
   "productInterestedIn": 0
@@ -73,8 +78,8 @@ existing inquiry's confirmation instead of creating a duplicate record.
 
 ### `GET /api/enquiries/confirmation/{referenceNumber}`
 
-Look up a public confirmation by reference number. Returns only non-sensitive
-summary fields (name, product, submission date) — never mobile/email/message.
+Look up a public confirmation by reference number. Returns only the product and
+submission date, never the name, mobile, email or message.
 
 ## Admin Endpoints (require `Authorization: Bearer <token>`)
 
@@ -99,7 +104,8 @@ Returns the current authenticated user's email and roles.
 { "currentPassword": "...", "newPassword": "..." }
 ```
 
-Changes the signed-in user's password. Returns 204 on success, or 400 with field errors
+Changes the signed-in user's password. Returns 200 with a new token in the same shape as login;
+every older session of this user ends at once. Returns 400 with field errors
 (`CurrentPassword: ["Incorrect password."]`, or the password rules). Shares the login rate limit.
 
 ### `GET /api/enquiries`
@@ -113,23 +119,33 @@ Search/paginate inquiries. Query params: `search`, `product`, `status`,
 
 ### `GET /api/enquiries/{id}`
 
-Full inquiry detail including notes, `nextFollowUpDate`, `closedReason`, the `utm*` fields and
+Full inquiry detail including notes, `version`, `anonymisedAt`, `nextFollowUpDate`, `closedReason`, the `utm*` fields and
 `statusHistory` (newest first: `fromStatus`, `toStatus`, `closedReason`, `changedBy`, `changedAt`).
 
 ### `PATCH /api/enquiries/{id}/status`
 
 ```json
-{ "status": 5, "closedReason": 1, "assignedTo": "sales-team@example.com", "nextFollowUpDate": "2026-11-01T00:00:00Z" }
+{ "status": 5, "closedReason": 1, "version": 3 }
 ```
 
 - `closedReason` (only with `status` 5 = Closed): 0 = NotInterested, 1 = Price, 2 = Timing,
-  3 = ChoseAnotherProduct, 4 = NoResponse, 5 = Other. It is cleared for any other status, so send
-  the current value back when only changing the follow-up date.
+  3 = ChoseAnotherProduct, 4 = NoResponse, 5 = Other. It is cleared for any other status.
+- `version` (optional): the `version` you loaded. If someone else changed the inquiry since, the answer
+  is 409 with a `message` and nothing is saved.
 - Every change of status or closing reason adds a `statusHistory` entry with the admin's email.
 
-`nextFollowUpDate` is only updated when a value is supplied; omitting it
-leaves the existing follow-up date unchanged (it cannot currently be cleared
-via this endpoint — pick a new date instead).
+### `PUT /api/enquiries/{id}/follow-up`
+
+```json
+{ "nextFollowUpDate": "2026-11-01", "version": 3 }
+```
+
+Sets the follow-up date (a calendar date in India). `null` clears it. `version` works as above.
+
+### `POST /api/enquiries/{id}/anonymise`
+
+Requires the `Admin` role. Permanently removes the personal details and notes and returns the
+inquiry. See [DATABASE.md](DATABASE.md#data-retention).
 
 ### `POST /api/enquiries/{id}/notes`
 
@@ -148,6 +164,18 @@ recent inquiries.
 CSV export of all inquiries. Requires the `Admin` role specifically (not `Staff`). Columns:
 `Reference, FullName, Mobile, Email, Organization, City, Product, Status, CreatedAt, ClosedReason,
 UtmSource, UtmMedium, UtmCampaign`.
+
+### `/api/admin/users`
+
+Requires the `Admin` role. Admins cannot disable or reset their own account here.
+
+| Request | Body | Effect |
+|---|---|---|
+| `GET /api/admin/users` | | `id`, `email`, `displayName`, `roles`, `createdAt`, `disabledAt` of every user |
+| `POST /api/admin/users` | `email`, `displayName`, `role` (`Admin` or `Staff`), `password` | Adds a user |
+| `POST /api/admin/users/{id}/disable` | | The user is signed out at once and cannot sign in |
+| `POST /api/admin/users/{id}/enable` | | The user can sign in again |
+| `POST /api/admin/users/{id}/reset-password` | `newPassword` | Sets a new password and ends the user's sessions |
 
 ## Health Check
 

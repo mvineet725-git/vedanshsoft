@@ -23,7 +23,18 @@ public class AppDbContext : IdentityDbContext<AdminUser>
         {
             entity.HasKey(e => e.EnquiryId);
 
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_ContactEnquiries_Product", Between<ProductInterest>("ProductInterestedIn"));
+                t.HasCheckConstraint("CK_ContactEnquiries_ContactMethod", Between<PreferredContactMethod>("PreferredContactMethod"));
+                t.HasCheckConstraint("CK_ContactEnquiries_Source", Between<EnquirySource>("EnquirySource"));
+                t.HasCheckConstraint("CK_ContactEnquiries_Status", Between<EnquiryStatus>("Status"));
+                t.HasCheckConstraint("CK_ContactEnquiries_ClosedReason",
+                    $"[ClosedReason] IS NULL OR ([Status] = {(int)EnquiryStatus.Closed} AND {Between<ClosedReason>("ClosedReason")})");
+            });
+
             entity.HasIndex(e => e.EnquiryReferenceNumber).IsUnique();
+            entity.HasIndex(e => e.SubmissionKey).IsUnique();
             entity.HasIndex(e => e.MobileNumber);
             entity.HasIndex(e => e.Status);
             entity.HasIndex(e => e.ProductInterestedIn);
@@ -50,6 +61,12 @@ public class AppDbContext : IdentityDbContext<AdminUser>
         builder.Entity<EnquiryStatusHistory>(entity =>
         {
             entity.HasKey(h => h.EnquiryStatusHistoryId);
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_EnquiryStatusHistory_FromStatus", Between<EnquiryStatus>("FromStatus"));
+                t.HasCheckConstraint("CK_EnquiryStatusHistory_ToStatus", Between<EnquiryStatus>("ToStatus"));
+                t.HasCheckConstraint("CK_EnquiryStatusHistory_ClosedReason", Between<ClosedReason>("ClosedReason"));
+            });
             entity.HasIndex(h => h.EnquiryId);
         });
 
@@ -77,5 +94,12 @@ public class AppDbContext : IdentityDbContext<AdminUser>
             entity.HasKey(n => n.EnquiryNoteId);
             entity.HasIndex(n => n.EnquiryId);
         });
+    }
+
+    /// <summary>The database's own check that a column holds one of the enum's values (an empty value passes).</summary>
+    private static string Between<TEnum>(string column) where TEnum : struct, Enum
+    {
+        var values = Enum.GetValues<TEnum>().Select(v => Convert.ToInt32(v)).ToList();
+        return $"[{column}] BETWEEN {values.Min()} AND {values.Max()}";
     }
 }

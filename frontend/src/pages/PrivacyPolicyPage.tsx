@@ -8,7 +8,9 @@ import {
   COMPANY_NAME,
   COMPANY_PHONE_DISPLAY,
   COMPANY_PHONE_TEL,
+  PRIVACY_POLICY_DATE,
 } from "../lib/constants";
+import { ENQUIRY_API_ENABLED } from "../lib/submitEnquiry";
 import "./LegalPage.css";
 
 export default function PrivacyPolicyPage() {
@@ -21,9 +23,11 @@ export default function PrivacyPolicyPage() {
           <div className="section-head" style={{ margin: "0 auto var(--space-6)", textAlign: "center", maxWidth: "720px" }}>
             <span className="eyebrow">Legal</span>
             <h1>Privacy Policy</h1>
-            {/* Update this date whenever the policy text changes. */}
             <p className="text-muted" style={{ marginTop: "var(--space-3)" }}>
-              Last updated: <time dateTime="2026-12-18">18 December 2026</time>
+              Last updated:{" "}
+              <time dateTime={PRIVACY_POLICY_DATE}>
+                {new Date(PRIVACY_POLICY_DATE).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+              </time>
             </p>
           </div>
 
@@ -72,13 +76,15 @@ export default function PrivacyPolicyPage() {
             <p>
               Inquiry information is accessible only to authorized personnel of {COMPANY_NAME} who need it to
               respond to inquiries and manage customer relationships. When you submit the inquiry form, the
-              details you entered are emailed to our business email inbox so that we can respond to you. The form
+              details you entered are{ENQUIRY_API_ENABLED && " saved in our inquiry database and"} emailed to our
+              business email inbox so that we can respond to you. The form
               also prepares a WhatsApp message (or an email) that you can send to us yourself; the privacy terms
-              of WhatsApp or your email provider also apply to that message. The website itself does not keep a
-              database of inquiries.
+              of WhatsApp or your email provider also apply to that message.
+              {!ENQUIRY_API_ENABLED && " The website itself does not keep a database of inquiries."}
             </p>
             <p>The website and your inquiry rely on these third-party services:</p>
             <ul>
+              {ENQUIRY_API_ENABLED && <li>our hosting provider, which stores our inquiry database for us;</li>}
               <li>
                 Vercel, which hosts this website, emails your inquiry form details to our inbox, and provides our
                 cookie-free website statistics (Vercel Web Analytics);

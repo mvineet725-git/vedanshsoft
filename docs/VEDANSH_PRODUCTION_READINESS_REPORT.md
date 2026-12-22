@@ -49,10 +49,10 @@ The backend is **not ready to host as-is**. This is expected; the steps below ke
 | 3 | `api.vedanshsoft.com` DNS + HTTPS | ❌ | Owner + host |
 | 4 | Environment variables: `DatabaseProvider=SqlServer`, `ConnectionStrings__SqlServer`, `Jwt__Secret` (≥32 bytes), `Cors__AllowedOrigins__0=https://www.vedanshsoft.com`, `Email__*` with a Gmail **app password**, then `ADMIN_SEED_*` for the first start only | ❌ | `PRODUCTION_ENVIRONMENT_VARIABLES.md` |
 | 5 | Forwarded headers for correct client IPs | ✅ code (18 Dec 2026); set the host's proxy addresses in `ForwardedHeaders__KnownProxies__0` | S-02 |
-| 6 | Frontend: `VITE_API_BASE_URL`, `VITE_ENABLE_ADMIN=true`, CSP `connect-src` with the API origin | ❌ | S-04 |
+| 6 | Frontend: `VITE_API_BASE_URL`, `VITE_ENABLE_ADMIN=true`, `VITE_ENQUIRY_API=true`, CSP `connect-src` with the API origin | CSP ✅ (22 Dec 2026, checked by the build); set the variables at go-live | S-04 |
 | 7 | Health monitoring of `/api/health`, log retention, email-failure alerts | Partly: `/api/health` checks the database and failed emails are retried and logged (18 Dec 2026); still connect an uptime monitor and log alerts on the host | S-03 |
 | 8 | Database backups: automated daily, ≥ 7–35 days retention, **one test restore** before launch | ❌ | `DATABASE_BACKUP_AND_RECOVERY.md` |
-| 9 | Privacy Policy section 4 updated to say inquiries are stored in our database (retention and deletion rights are already covered in sections 5 and 7) | ❌ | Security, privacy section |
+| 9 | Privacy Policy section 4 updated to say inquiries are stored in our database (retention and deletion rights are already covered in sections 5 and 7) | ✅ 22 Dec 2026: the text changes with `VITE_ENQUIRY_API=true` | Security, privacy section |
 | 10 | Domain email (`@vedanshsoft.com`) | Not configured. **Keep Gmail until a mailbox is set up and tested** (owner instruction) | — |
 
 Database migrations run automatically at startup (`db.Database.Migrate()`). That is fine for a single instance. Before production, **take a backup before every deploy that includes a migration**.

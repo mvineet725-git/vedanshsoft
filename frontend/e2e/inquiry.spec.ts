@@ -118,3 +118,14 @@ test('without consent nothing is sent', async ({ page }) => {
   expect(await openedUrls(page)).toHaveLength(0)
   expect(posted).toHaveLength(0)
 })
+
+test('text that is too long, for example from a link, is explained and can be corrected', async ({ page }) => {
+  await page.goto(`/contact?product=society&city=${'c'.repeat(120)}`)
+  const form = page.locator('form.ms-form').first()
+  await form.getByRole('button', { name: 'Next' }).click()
+  await form.getByRole('button', { name: 'Next' }).click()
+  await expect(form).toContainText('Please shorten this to 100 characters or fewer.')
+  await page.fill('#city', VISITOR.city)
+  await form.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('#fullName')).toBeVisible()
+})

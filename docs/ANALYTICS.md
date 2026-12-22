@@ -42,7 +42,7 @@ if the provider changes.
 | `enquiry_form_start` | A visitor advances past the first step of the inquiry form | `page` |
 | `enquiry_form_validation_error` | A step fails client-side validation | `step` |
 | `enquiry_form_submitted` | The inquiry form is submitted (WhatsApp opens and the emailed copy is sent) | `product` |
-| `enquiry_form_failed` | The emailed copy of an inquiry was not confirmed by `/api/inquiry` | `product`, `step` (`"email_copy"`), `status` (HTTP status, e.g. `503` while `GMAIL_APP_PASSWORD` is not set; `0` for a network error) |
+| `enquiry_form_failed` | An inquiry was not saved by the API (`"api"`; the emailed copy is then used), or the emailed copy was not confirmed by `/api/inquiry` (`"email_copy"`) | `product`, `step`, `status` (HTTP status, e.g. `503` while `GMAIL_APP_PASSWORD` is not set; `0` for a network error) |
 | `whatsapp_click` | A WhatsApp link is clicked | `page` |
 | `phone_click` | A click-to-call link is clicked | `page` |
 | `demo_interaction` | A tab is switched in the fictional product demo | `product`, `step` |

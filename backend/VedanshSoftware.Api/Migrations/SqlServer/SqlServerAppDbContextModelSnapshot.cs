@@ -170,6 +170,9 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DisabledAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("DisplayName")
                         .HasColumnType("nvarchar(max)");
 
@@ -234,6 +237,9 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EnquiryId"));
 
+                    b.Property<DateTime?>("AnonymisedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("AssignedTo")
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
@@ -247,6 +253,9 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
 
                     b.Property<bool>("ConsentAccepted")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ConsentAcceptedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -285,6 +294,9 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                     b.Property<DateTime?>("NextFollowUpDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("NextNotificationAttemptAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("NotificationAttempts")
                         .HasColumnType("int");
 
@@ -302,11 +314,18 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                     b.Property<int?>("PreferredContactMethod")
                         .HasColumnType("int");
 
+                    b.Property<string>("PrivacyPolicyVersion")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<int>("ProductInterestedIn")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("SubmissionKey")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -322,6 +341,10 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
                     b.Property<string>("UtmSource")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("VisitorConfirmedAt")
                         .HasColumnType("datetime2");
@@ -341,7 +364,22 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
 
                     b.HasIndex("Status");
 
-                    b.ToTable("ContactEnquiries");
+                    b.HasIndex("SubmissionKey")
+                        .IsUnique()
+                        .HasFilter("[SubmissionKey] IS NOT NULL");
+
+                    b.ToTable("ContactEnquiries", t =>
+                        {
+                            t.HasCheckConstraint("CK_ContactEnquiries_ClosedReason", "[ClosedReason] IS NULL OR ([Status] = 5 AND [ClosedReason] BETWEEN 0 AND 5)");
+
+                            t.HasCheckConstraint("CK_ContactEnquiries_ContactMethod", "[PreferredContactMethod] BETWEEN 0 AND 2");
+
+                            t.HasCheckConstraint("CK_ContactEnquiries_Product", "[ProductInterestedIn] BETWEEN 0 AND 3");
+
+                            t.HasCheckConstraint("CK_ContactEnquiries_Source", "[EnquirySource] BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("CK_ContactEnquiries_Status", "[Status] BETWEEN 0 AND 8");
+                        });
                 });
 
             modelBuilder.Entity("VedanshSoftware.Api.Models.EnquiryNote", b =>
@@ -407,7 +445,14 @@ namespace VedanshSoftware.Api.Migrations.SqlServer
 
                     b.HasIndex("EnquiryId");
 
-                    b.ToTable("EnquiryStatusHistory");
+                    b.ToTable("EnquiryStatusHistory", t =>
+                        {
+                            t.HasCheckConstraint("CK_EnquiryStatusHistory_ClosedReason", "[ClosedReason] BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("CK_EnquiryStatusHistory_FromStatus", "[FromStatus] BETWEEN 0 AND 8");
+
+                            t.HasCheckConstraint("CK_EnquiryStatusHistory_ToStatus", "[ToStatus] BETWEEN 0 AND 8");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

@@ -69,24 +69,38 @@ public class AuthController : ControllerBase
             return Unauthorized(new { message = "Invalid email or password." });
         }
 
+        if (user.DisabledAt is not null)
+        {
+            _logger.LogWarning("Disabled user {UserId} tried to sign in.", user.Id);
+            return Unauthorized(new { message = "Invalid email or password." });
+        }
+
+        return Ok(await SignInAsync(user));
+    }
+
+    private async Task<LoginResponse> SignInAsync(AdminUser user)
+    {
         var roles = await _userManager.GetRolesAsync(user);
         var (token, expiresAt) = _tokenService.GenerateToken(user, roles);
 
-        return Ok(new LoginResponse
+        return new LoginResponse
         {
             Token = token,
             ExpiresAt = expiresAt,
             Email = user.Email ?? string.Empty,
             DisplayName = user.DisplayName,
             Roles = roles.ToList()
-        });
+        };
     }
 
-    /// <summary>Changes the signed-in admin's password (current password required).</summary>
+    /// <summary>
+    /// Changes the signed-in admin's password (current password required). Every session of this
+    /// user ends, so the answer carries a new token for the one that made the change.
+    /// </summary>
     [HttpPost("change-password")]
     [Authorize]
     [EnableRateLimiting("auth-login")]
-    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+    public async Task<ActionResult<LoginResponse>> ChangePassword([FromBody] ChangePasswordRequest request)
     {
         if (!ModelState.IsValid)
         {
@@ -111,7 +125,7 @@ public class AuthController : ControllerBase
         }
 
         _logger.LogInformation("Admin {Email} changed their password.", user.Email);
-        return NoContent();
+        return Ok(await SignInAsync(user));
     }
 
     [HttpGet("me")]

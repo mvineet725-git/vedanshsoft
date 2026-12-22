@@ -2,10 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Captures what the function would send instead of contacting a mail server.
 const sendMail = vi.fn();
-const createTransport = vi.fn(() => ({ sendMail }));
+const verify = vi.fn();
+const createTransport = vi.fn(() => ({ sendMail, verify }));
 vi.mock("nodemailer", () => ({ createTransport }));
 
 const { GET, POST } = await import("../api/inquiry.js");
+const freshHealthCheck = async () => {
+  vi.resetModules();
+  return (await import("../api/inquiry-health.js")).GET;
+};
 
 const valid = {
   productInterestedIn: 0,
@@ -42,6 +47,7 @@ function post(body: unknown, headers: Record<string, string> = {}) {
 
 beforeEach(() => {
   sendMail.mockReset().mockResolvedValue({});
+  verify.mockReset().mockResolvedValue(true);
   createTransport.mockClear();
   process.env.GMAIL_APP_PASSWORD = "abcd efgh ijkl mnop";
   delete process.env.GMAIL_USER;
@@ -148,9 +154,20 @@ describe("POST /api/inquiry", () => {
   });
 
   it("reports a mail failure as 502", async () => {
-    sendMail.mockRejectedValueOnce(new Error("550 Mailbox unavailable"));
     vi.spyOn(console, "error").mockImplementation(() => {});
+    sendMail.mockRejectedValue(Object.assign(new Error("Mailbox unavailable"), { responseCode: 550 }));
     expect((await post(valid)).status).toBe(502);
+    expect(sendMail).toHaveBeenCalledTimes(1);
+
+    sendMail.mockClear().mockRejectedValue(new Error("Connection timeout"));
+    expect((await post(valid)).status).toBe(502);
+    expect(sendMail).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends the inquiry on a second try after a temporary mail failure", async () => {
+    sendMail.mockRejectedValueOnce(Object.assign(new Error("Try again later"), { responseCode: 421 }));
+    expect((await post(valid)).status).toBe(200);
+    expect(sendMail).toHaveBeenCalledTimes(2);
   });
 
   it("limits one IP to 5 requests in 10 minutes", async () => {
@@ -165,5 +182,28 @@ describe("GET /api/inquiry", () => {
     const response = GET();
     expect(response.status).toBe(405);
     expect(response.headers.get("allow")).toBe("POST");
+  });
+});
+
+describe("GET /api/inquiry-health", () => {
+  it("confirms that the mail server accepts the login, without sending or repeating it", async () => {
+    const check = await freshHealthCheck();
+    const response = await check();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    await check();
+    expect(verify).toHaveBeenCalledTimes(1);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it("answers 503 without details when the login fails or no password is set", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    verify.mockRejectedValueOnce(new Error("535 Username and Password not accepted"));
+    const failed = await (await freshHealthCheck())();
+    expect(failed.status).toBe(503);
+    expect(await failed.json()).toEqual({ ok: false });
+
+    delete process.env.GMAIL_APP_PASSWORD;
+    expect((await (await freshHealthCheck())()).status).toBe(503);
   });
 });

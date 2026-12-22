@@ -160,6 +160,9 @@ namespace VedanshSoftware.Api.Migrations.Sqlite
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("DisabledAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("DisplayName")
                         .HasColumnType("TEXT");
 
@@ -221,6 +224,9 @@ namespace VedanshSoftware.Api.Migrations.Sqlite
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("AnonymisedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("AssignedTo")
                         .HasMaxLength(450)
                         .HasColumnType("TEXT");
@@ -234,6 +240,9 @@ namespace VedanshSoftware.Api.Migrations.Sqlite
 
                     b.Property<bool>("ConsentAccepted")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ConsentAcceptedAt")
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -272,6 +281,9 @@ namespace VedanshSoftware.Api.Migrations.Sqlite
                     b.Property<DateTime?>("NextFollowUpDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("NextNotificationAttemptAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("NotificationAttempts")
                         .HasColumnType("INTEGER");
 
@@ -289,11 +301,18 @@ namespace VedanshSoftware.Api.Migrations.Sqlite
                     b.Property<int?>("PreferredContactMethod")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("PrivacyPolicyVersion")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("ProductInterestedIn")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Status")
                         .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("SubmissionKey")
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
@@ -309,6 +328,10 @@ namespace VedanshSoftware.Api.Migrations.Sqlite
                     b.Property<string>("UtmSource")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime?>("VisitorConfirmedAt")
                         .HasColumnType("TEXT");
@@ -328,7 +351,21 @@ namespace VedanshSoftware.Api.Migrations.Sqlite
 
                     b.HasIndex("Status");
 
-                    b.ToTable("ContactEnquiries");
+                    b.HasIndex("SubmissionKey")
+                        .IsUnique();
+
+                    b.ToTable("ContactEnquiries", t =>
+                        {
+                            t.HasCheckConstraint("CK_ContactEnquiries_ClosedReason", "[ClosedReason] IS NULL OR ([Status] = 5 AND [ClosedReason] BETWEEN 0 AND 5)");
+
+                            t.HasCheckConstraint("CK_ContactEnquiries_ContactMethod", "[PreferredContactMethod] BETWEEN 0 AND 2");
+
+                            t.HasCheckConstraint("CK_ContactEnquiries_Product", "[ProductInterestedIn] BETWEEN 0 AND 3");
+
+                            t.HasCheckConstraint("CK_ContactEnquiries_Source", "[EnquirySource] BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("CK_ContactEnquiries_Status", "[Status] BETWEEN 0 AND 8");
+                        });
                 });
 
             modelBuilder.Entity("VedanshSoftware.Api.Models.EnquiryNote", b =>
@@ -390,7 +427,14 @@ namespace VedanshSoftware.Api.Migrations.Sqlite
 
                     b.HasIndex("EnquiryId");
 
-                    b.ToTable("EnquiryStatusHistory");
+                    b.ToTable("EnquiryStatusHistory", t =>
+                        {
+                            t.HasCheckConstraint("CK_EnquiryStatusHistory_ClosedReason", "[ClosedReason] BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("CK_EnquiryStatusHistory_FromStatus", "[FromStatus] BETWEEN 0 AND 8");
+
+                            t.HasCheckConstraint("CK_EnquiryStatusHistory_ToStatus", "[ToStatus] BETWEEN 0 AND 8");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import AdminLayout from "./AdminLayout";
-import { api, ApiError } from "../../lib/api";
+import { api, authStorage, errorText } from "../../lib/api";
 
 export default function AdminChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -24,17 +24,15 @@ export default function AdminChangePasswordPage() {
     }
     setIsSaving(true);
     try {
-      await api.post<void>("/api/auth/change-password", { currentPassword, newPassword }, true);
+      // Every session ends with the old password; this one continues with the new token.
+      const { token } = await api.post<{ token: string }>("/api/auth/change-password", { currentPassword, newPassword }, true);
+      authStorage.setToken(token);
       setDone(true);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (err) {
-      if (err instanceof ApiError && err.fieldErrors) {
-        setError(Object.values(err.fieldErrors).flat().join(" "));
-      } else {
-        setError(err instanceof ApiError ? err.message : "Unable to change the password.");
-      }
+      setError(errorText(err, "Unable to change the password."));
     } finally {
       setIsSaving(false);
     }
@@ -61,7 +59,7 @@ export default function AdminChangePasswordPage() {
             value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
         </div>
         {error && <p className="form-error" role="alert">{error}</p>}
-        {done && <p role="status" style={{ color: "var(--color-success)" }}>Your password has been changed.</p>}
+        {done && <p role="status" style={{ color: "var(--color-success)" }}>Your password has been changed. Other devices are signed out.</p>}
         <button type="submit" className="btn btn-primary" disabled={isSaving || !currentPassword || !newPassword}>
           {isSaving ? <span className="spinner" /> : "Change Password"}
         </button>

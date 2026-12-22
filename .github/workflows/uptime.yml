@@ -48,5 +48,7 @@ jobs:
           expect "/contact" 200 "<div id=\"root\">"
           expect "/sitemap.xml" 200 "<urlset"
           expect "/api/inquiry" 405 "method_not_allowed"
+          # Fails when the mail login stops working, so inquiries would no longer reach the inbox.
+          expect "/api/inquiry-health" 200 '"ok":true'
 
           exit "$failed"
