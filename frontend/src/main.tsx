@@ -5,8 +5,10 @@ import '@fontsource-variable/inter/wght.css'
 import './index.css'
 import App from './App.tsx'
 import { startAnalytics } from './lib/analytics'
+import { reloadOnLoadError } from './lib/loadErrorReload'
 
 startAnalytics()
+reloadOnLoadError()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

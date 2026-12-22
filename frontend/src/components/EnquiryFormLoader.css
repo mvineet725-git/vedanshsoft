@@ -12,6 +12,19 @@
   font-size: var(--fs-sm);
 }
 
+.enquiry-form-error {
+  flex-direction: column;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.enquiry-form-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
 @media (max-width: 640px) {
   .enquiry-form-placeholder {
     min-height: 660px;

@@ -1,7 +1,8 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "./lib/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import LoadErrorBoundary from "./components/LoadErrorBoundary";
 
 import HomePage from "./pages/HomePage";
 import SolutionsOverviewPage from "./pages/SolutionsOverviewPage";
@@ -58,11 +59,38 @@ function PageFallback() {
   );
 }
 
+function PageError() {
+  return (
+    <section className="section empty-state" role="alert">
+      <h1 style={{ fontSize: "var(--fs-2xl)" }}>This page did not load</h1>
+      <p style={{ marginTop: "var(--space-3)" }}>Please check your internet connection and try again.</p>
+      <div style={{ display: "flex", gap: "var(--space-3)", justifyContent: "center", marginTop: "var(--space-6)" }}>
+        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+          Reload the page
+        </button>
+        <a href="/" className="btn btn-secondary">
+          Back to Home
+        </a>
+      </div>
+    </section>
+  );
+}
+
+// Shows a spinner while a page loads, and a message instead of a blank page if it cannot load.
+function PageBoundary({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <LoadErrorBoundary resetKey={pathname} fallback={<PageError />}>
+      <Suspense fallback={<PageFallback />}>{children}</Suspense>
+    </LoadErrorBoundary>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Suspense fallback={<PageFallback />}>
+        <PageBoundary>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
@@ -127,7 +155,7 @@ export default function App() {
 
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </Suspense>
+        </PageBoundary>
       </AuthProvider>
     </BrowserRouter>
   );

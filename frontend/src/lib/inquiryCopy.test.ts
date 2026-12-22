@@ -50,6 +50,13 @@ describe("emailed inquiry copy", () => {
     });
   });
 
+  it("shortens long campaign text instead of losing the inquiry", async () => {
+    const fetchMock = mockFetch(json(200, { ok: true }));
+    await sendInquiryCopy(values, EnquirySource.ContactPage, "c".repeat(500));
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body)).campaign).toBe("c".repeat(200));
+  });
+
   it("counts as received only when the function answers { ok: true }", async () => {
     mockFetch(json(200, { ok: true }));
     expect(await sendInquiryCopy(values, EnquirySource.Website)).toEqual({ received: true, status: 200 });

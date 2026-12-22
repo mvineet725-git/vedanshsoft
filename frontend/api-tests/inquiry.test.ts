@@ -81,6 +81,28 @@ describe("POST /api/inquiry", () => {
     expect(mail.text).not.toContain("\u0007");
   });
 
+  it.each([
+    ["98765 43210", "9876543210"],
+    ["+91 98765 43210", "+919876543210"],
+    ["09876543210", "9876543210"],
+  ])("accepts the mobile number %s and links to WhatsApp correctly", async (mobileNumber, cleaned) => {
+    expect((await post({ ...valid, mobileNumber })).status).toBe(200);
+    const { text } = sendMail.mock.calls[0][0];
+    expect(text).toContain(`Mobile: ${cleaned}\n`);
+    expect(text).toContain("https://wa.me/919876543210\n");
+  });
+
+  it.each([
+    ["too long", "c".repeat(500), `Campaign: ${"c".repeat(200)}\n`],
+    ["not text", 42, null],
+    ["missing", undefined, null],
+  ])("still sends the inquiry when the campaign is %s", async (_name, campaign, line) => {
+    expect((await post({ ...valid, campaign })).status).toBe(200);
+    const { text } = sendMail.mock.calls[0][0];
+    if (line) expect(text).toContain(line);
+    else expect(text).not.toContain("Campaign:");
+  });
+
   it("keeps a header-injection attempt on one line and sends to one recipient", async () => {
     await post({ ...valid, fullName: "Test Person\r\nBcc: someone@example.com", email: "", productInterestedIn: 2 });
     const mail = sendMail.mock.calls[0][0];

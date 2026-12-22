@@ -1,7 +1,16 @@
 import { z } from "zod";
 
-const indianMobileRegex = /^(\+?91[\-\s]?)?[6-9]\d{9}$/;
+const indianMobileRegex = /^(\+?91)?[6-9]\d{9}$/;
 const internationalRegex = /^\+[1-9]\d{7,14}$/;
+
+/**
+ * The number without the separators people type or paste (spaces, dots, brackets, hyphens and the
+ * invisible direction marks copied from phone contacts) and without the 0 dialled before a
+ * 10-digit Indian mobile number. Same rules as cleanMobile in api/inquiry.js.
+ */
+export function cleanMobile(value: string): string {
+  return value.replace(/[\s().\-\u2010-\u2015\u200e\u200f\u202a-\u202e]/g, "").replace(/^0(?=[6-9]\d{9}$)/, "");
+}
 
 export const enquiryFormSchema = z.object({
   fullName: z
@@ -12,7 +21,8 @@ export const enquiryFormSchema = z.object({
   mobileNumber: z
     .string()
     .trim()
-    .min(1, "Mobile number is required.")
+    .transform(cleanMobile)
+    .pipe(z.string().min(1, "Mobile number is required."))
     .refine(
       (value) => indianMobileRegex.test(value) || internationalRegex.test(value),
       "Enter a valid 10-digit Indian mobile number or an international number with country code."

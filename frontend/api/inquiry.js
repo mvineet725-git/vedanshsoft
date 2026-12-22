@@ -31,11 +31,12 @@ const CONTACT_METHODS = ["Phone Call", "Email", "WhatsApp"];
 const SOURCES = ["Website", "Contact Page", "SocietySphere Page", "EducationSphere Page", "Home Page", "Other"];
 
 const MAX_BODY_CHARS = 16_000;
+const MAX_CAMPAIGN_CHARS = 200;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 5;
 
 // Same rules as the form (src/lib/validation.ts).
-const INDIAN_MOBILE = /^(\+?91[-\s]?)?[6-9]\d{9}$/;
+const INDIAN_MOBILE = /^(\+?91)?[6-9]\d{9}$/;
 const INTERNATIONAL_MOBILE = /^\+[1-9]\d{7,14}$/;
 const EMAIL = /^[^\s@<>()[\]",;:\\]+@[^\s@<>()[\]",;:\\]+\.[^\s@<>()[\]",;:\\]+$/;
 
@@ -43,6 +44,11 @@ const EMAIL = /^[^\s@<>()[\]",;:\\]+@[^\s@<>()[\]",;:\\]+\.[^\s@<>()[\]",;:\\]+$
 function oneLine(/** @type {string | undefined} */ value) {
   // oxlint-disable-next-line no-control-regex -- removing control characters is the point
   return (value ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** The number without separators or a leading 0. Same rules as cleanMobile in src/lib/validation.ts. */
+function cleanMobile(/** @type {string} */ value) {
+  return value.replace(/[\s().\-\u2010-\u2015\u200e\u200f\u202a-\u202e]/g, "").replace(/^0(?=[6-9]\d{9}$)/, "");
 }
 
 /** Free text: keeps line breaks, drops other control characters and runs of blank lines. */
@@ -65,15 +71,16 @@ const inquirySchema = z.object({
   fullName: z.string().max(120).transform(oneLine).refine((v) => v.length >= 2, "fullName"),
   mobileNumber: z
     .string()
-    .max(20)
-    .transform(oneLine)
+    .max(40)
+    .transform((value) => cleanMobile(oneLine(value)))
     .refine((v) => INDIAN_MOBILE.test(v) || INTERNATIONAL_MOBILE.test(v), "mobileNumber"),
   email: optionalLine(254).refine((v) => v === "" || EMAIL.test(v), "email"),
   preferredContactMethod: z.number().int().min(0).max(CONTACT_METHODS.length - 1).nullable().optional(),
   message: z.string().max(2000).optional().transform(multiLine),
   consentAccepted: z.literal(true),
   source: z.number().int().min(0).max(SOURCES.length - 1).optional(),
-  campaign: optionalLine(200),
+  // Tracking text only: shorten or drop it, but never lose an inquiry because of it.
+  campaign: z.string().optional().catch("").transform((value) => oneLine(value).slice(0, MAX_CAMPAIGN_CHARS)),
 });
 
 /** @typedef {z.infer<typeof inquirySchema>} Inquiry */

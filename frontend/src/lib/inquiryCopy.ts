@@ -3,6 +3,9 @@ import type { EnquirySource } from "../types/enquiry";
 
 export type InquiryCopyResult = { received: boolean; status?: number };
 
+// Long ad-tracking text must not stop the inquiry; api/inquiry.js keeps the same length.
+const MAX_CAMPAIGN_CHARS = 200;
+
 /**
  * Sends the submitted inquiry to the /api/inquiry Vercel Function, which emails a copy to
  * our inbox. The inquiry then reaches us even if the visitor never presses Send in WhatsApp.
@@ -27,7 +30,7 @@ export async function sendInquiryCopy(
     consentAccepted: values.consentAccepted === true,
     websiteUrl: values.websiteUrl ?? "",
     source,
-    campaign: campaign ?? "",
+    campaign: (campaign ?? "").slice(0, MAX_CAMPAIGN_CHARS),
   };
   try {
     const response = await fetch("/api/inquiry", {

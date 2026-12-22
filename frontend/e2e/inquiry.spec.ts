@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 import { VISITOR, captureWindowOpen, mockInquiryApi, openedUrls } from './helpers'
 
-async function fillToReview(page: Page, { consent = true } = {}) {
+async function fillToReview(page: Page, { consent = true, mobile = VISITOR.mobile } = {}) {
   const form = page.locator('form.ms-form').first()
   await form.getByRole('button', { name: 'Next' }).click()
   await page.fill('#organizationName', VISITOR.organization)
   await page.fill('#city', VISITOR.city)
   await form.getByRole('button', { name: 'Next' }).click()
   await page.fill('#fullName', VISITOR.name)
-  await page.fill('#mobileNumber', VISITOR.mobile)
+  await page.fill('#mobileNumber', mobile)
   await page.fill('#email', VISITOR.email)
   await form.getByRole('button', { name: 'Next' }).click()
   await page.fill('#message', VISITOR.message)
@@ -75,6 +75,18 @@ test('when the inbox copy fails, WhatsApp still opens and the visitor is asked t
   await expect(page.locator('.enquiry-confirmation')).toContainText(`Almost done, ${VISITOR.name}!`)
   await expect(page.locator('.enquiry-confirmation')).toContainText('Just press Send')
   expect(await openedUrls(page)).toHaveLength(1)
+})
+
+test('the example phone format and long ad tracking text still reach the inbox', async ({ page }) => {
+  await captureWindowOpen(page)
+  const posted = await mockInquiryApi(page, { status: 200, body: { ok: true } })
+  await page.goto(`/contact?product=society&utm_campaign=${'c'.repeat(300)}`)
+  const form = await fillToReview(page, { mobile: '98765 43210' })
+  await form.getByRole('button', { name: 'Send on WhatsApp' }).click()
+
+  await expect(page.locator('.enquiry-confirmation')).toContainText(`All done, ${VISITOR.name}!`)
+  expect(posted).toHaveLength(1)
+  expect(posted[0]).toMatchObject({ mobileNumber: VISITOR.mobile, campaign: 'c'.repeat(200) })
 })
 
 test('invalid contact details are rejected with clear messages', async ({ page }) => {

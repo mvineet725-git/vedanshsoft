@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enquiryFormSchema } from "./validation";
+import { cleanMobile, enquiryFormSchema } from "./validation";
 
 const valid = {
   fullName: "Test Person",
@@ -30,7 +30,21 @@ describe("inquiry form validation", () => {
     (mobileNumber) => expect(errorFields({ ...valid, mobileNumber })).toEqual([])
   );
 
-  it.each(["12345", "5876543210", "98765432101", "abcdefghij", ""])("rejects the mobile number %s", (mobileNumber) => {
+  it.each([
+    ["98765 43210", "9876543210"],
+    ["+91 98765 43210", "+919876543210"],
+    ["98765-43210", "9876543210"],
+    ["09876543210", "9876543210"],
+    ["(+91) 98765.43210", "+919876543210"],
+    ["\u202a+91 98765 43210\u202c", "+919876543210"],
+    ["+1 (415) 555-0123", "+14155550123"],
+  ])("accepts %s and keeps it as %s", (mobileNumber, cleaned) => {
+    expect(errorFields({ ...valid, mobileNumber })).toEqual([]);
+    expect(enquiryFormSchema.parse({ ...valid, mobileNumber }).mobileNumber).toBe(cleaned);
+    expect(cleanMobile(mobileNumber)).toBe(cleaned);
+  });
+
+  it.each(["12345", "5876543210", "98765432101", "009876543210", "98765 4321", "- -", "abcdefghij", ""])("rejects the mobile number %s", (mobileNumber) => {
     expect(errorFields({ ...valid, mobileNumber })).toContain("mobileNumber");
   });
 
