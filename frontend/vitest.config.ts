@@ -6,5 +6,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts', 'api-tests/**/*.test.ts'],
     environment: 'node',
+    // Tests that start a real SQL Server connection or hash many passwords need longer than 5 seconds.
+    testTimeout: 30_000,
   },
 })

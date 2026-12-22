@@ -39,7 +39,7 @@ const AdminEnquiryDetailPage = lazy(() => import("./pages/admin/AdminEnquiryDeta
 const AdminUsersPage = lazy(() => import("./pages/admin/AdminUsersPage"));
 const AdminChangePasswordPage = lazy(() => import("./pages/admin/AdminChangePasswordPage"));
 
-// The admin area needs the backend API, which is not hosted yet. Its routes are
+// The admin area needs the database, which is not connected yet. Its routes are
 // only registered when VITE_ENABLE_ADMIN=true (set it in .env.local for local
 // work, and in Vercel once the API is live); otherwise /admin/* shows the 404 page.
 const ADMIN_ENABLED = import.meta.env.VITE_ENABLE_ADMIN === "true";

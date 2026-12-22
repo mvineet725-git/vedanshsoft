@@ -1,7 +1,7 @@
 import { EnquiryStatus } from "../types/enquiry";
 
 // Follow-up dates are calendar dates in India, sent by the API as midnight UTC. Same rule as
-// GetDashboardSummaryAsync in the backend.
+// dashboardSummary in server/enquiries.js.
 
 /** Today's date in India as YYYY-MM-DD. */
 export function todayInIndia(now = new Date()): string {

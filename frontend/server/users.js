@@ -1,0 +1,70 @@
+// @ts-check
+import { randomUUID } from "node:crypto";
+import { newStamp, normalized, setPassword } from "./auth.js";
+import { isDuplicate, query, time } from "./db.js";
+import { badRequest, invalid, notFound } from "./http.js";
+import { hashPassword, passwordProblems } from "./passwords.js";
+
+export async function listUsers() {
+  const rows = await query(
+    `SELECT TOP (200) u.Id AS id, u.Email AS email, u.DisplayName AS displayName, u.CreatedAt AS createdAt, u.DisabledAt AS disabledAt,
+       (SELECT STRING_AGG(r.Name, ',') FROM AspNetUserRoles ur JOIN AspNetRoles r ON r.Id = ur.RoleId WHERE ur.UserId = u.Id) AS roles
+     FROM AspNetUsers u ORDER BY u.Email;`
+  );
+  return rows.map((row) => ({ ...row, roles: row.roles ? row.roles.split(",") : [] }));
+}
+
+/** @param {{ email: string, displayName: string, role: string, password: string }} user */
+export async function createUser({ email, displayName, role, password }) {
+  const problems = passwordProblems(password);
+  if (problems.length) throw invalid({ password: problems });
+  const user = { id: randomUUID(), email, displayName, roles: [role], createdAt: new Date(), disabledAt: null };
+  try {
+    await query(
+      `SET XACT_ABORT ON;
+       BEGIN TRANSACTION;
+       INSERT INTO AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
+       SELECT @roleId, @role, UPPER(@role), @concurrency
+       WHERE NOT EXISTS (SELECT 1 FROM AspNetRoles WITH (UPDLOCK, HOLDLOCK) WHERE NormalizedName = UPPER(@role));
+       INSERT INTO AspNetUsers (Id, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, PasswordHash, SecurityStamp,
+         ConcurrencyStamp, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount, DisplayName, CreatedAt)
+       VALUES (@id, @email, @normalized, @email, @normalized, 1, @hash, @stamp, @concurrency, 0, 0, 1, 0, @displayName, @createdAt);
+       INSERT INTO AspNetUserRoles (UserId, RoleId) SELECT @id, Id FROM AspNetRoles WHERE NormalizedName = UPPER(@role);
+       COMMIT TRANSACTION;`,
+      {
+        id: user.id,
+        email,
+        normalized: normalized(email),
+        hash: await hashPassword(password),
+        stamp: newStamp(),
+        concurrency: randomUUID(),
+        displayName,
+        createdAt: user.createdAt,
+        role,
+        roleId: randomUUID(),
+      }
+    );
+  } catch (error) {
+    if (isDuplicate(error)) throw invalid({ email: [`${email} already has an account.`] });
+    throw error;
+  }
+  return user;
+}
+
+/** @param {string} id @param {boolean} disabled @param {string} adminId */
+export async function setDisabled(id, disabled, adminId) {
+  if (id === adminId) throw badRequest("You cannot disable your own account.");
+  const [row] = await query(
+    "UPDATE AspNetUsers SET DisabledAt = @disabledAt, SecurityStamp = @stamp, ConcurrencyStamp = @concurrency OUTPUT inserted.Id WHERE Id = @id;",
+    { id, disabledAt: time(disabled ? new Date() : null), stamp: newStamp(), concurrency: randomUUID() }
+  );
+  if (!row) throw notFound();
+  console.info(`User ${id} was ${disabled ? "disabled" : "enabled"} by ${adminId}.`);
+}
+
+/** @param {string} id @param {string} newPassword @param {string} adminId */
+export async function resetPassword(id, newPassword, adminId) {
+  if (id === adminId) throw badRequest("Use Change Password for your own account.");
+  if (!(await setPassword(id, newPassword))) throw notFound();
+  console.info(`The password of user ${id} was reset by ${adminId}.`);
+}

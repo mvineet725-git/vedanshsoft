@@ -1,5 +1,10 @@
 # Vedansh Software Services: Current Architecture
 
+> **Changed on 22 Dec 2026:** the API was rebuilt in Node.js and now runs on Vercel together with the
+> website, on the same address. What this page says about the ASP.NET Core backend, its hosting,
+> `VITE_API_BASE_URL` and SQLite describes the earlier version. Current documents: [API.md](API.md),
+> [DATABASE.md](DATABASE.md) and [DEPLOYMENT.md](DEPLOYMENT.md).
+
 **Assessment date:** 14 December 2026 · **Code version assessed:** commit `fdb35eb` on `main`
 **Part of:** [Master Technical Assessment](VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md)
 

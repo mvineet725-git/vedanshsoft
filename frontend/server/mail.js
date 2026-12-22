@@ -1,7 +1,6 @@
 // @ts-check
 /**
- * Mail server access shared by the functions in this folder. The leading underscore keeps
- * Vercel from publishing this file as a function of its own. Settings: see inquiry.js.
+ * Mail server access shared by the functions in api/. Settings: see api/inquiry.js.
  */
 import { createTransport } from "nodemailer";
 

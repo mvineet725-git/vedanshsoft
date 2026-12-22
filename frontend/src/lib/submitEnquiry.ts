@@ -11,7 +11,7 @@ import type {
 } from "../types/enquiry";
 
 /**
- * Whether inquiries are saved in the backend's database. Off until the API is hosted; switch it
+ * Whether inquiries are saved in the database. Off until the database is connected; switch it
  * on with VITE_ENQUIRY_API=true (see PRODUCTION_LAUNCH_CHECKLIST.md). It also changes what the
  * privacy policy says about storage.
  */

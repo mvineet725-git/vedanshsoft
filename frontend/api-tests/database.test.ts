@@ -1,0 +1,330 @@
+import { randomInt, randomUUID } from "node:crypto";
+import sql from "mssql";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+/**
+ * The API on a real SQL Server, from the form to the removal of someone's details. Skipped unless
+ * TEST_SQLSERVER holds a connection string (CI sets it). The tests DELETE everything in that
+ * database, so its name must end in _test; it is made when it does not exist.
+ */
+const CONNECTION = process.env.TEST_SQLSERVER;
+if (process.env.CI && !CONNECTION) throw new Error("CI must run these tests: TEST_SQLSERVER is not set.");
+
+const sendMail = vi.fn();
+vi.mock("nodemailer", () => ({ createTransport: () => ({ sendMail }) }));
+
+process.env.JWT_SECRET = "only-for-tests-".padEnd(48, "x");
+if (CONNECTION) process.env.SQLSERVER_CONNECTION = CONNECTION;
+const { handle } = await import("../server/router.js");
+const { migrate, seedAdmin } = await import("../server/migrate.js");
+const { closeDatabase, query } = await import("../server/db.js");
+const { sendDueEmails } = await import("../server/outbox.js");
+
+const ADMIN = { email: "admin@example.com", password: "First-Admin-Pass-1" };
+const VISITOR = { fullName: "Test Visitor", mobileNumber: "98765 43210", email: "visitor@example.com", productInterestedIn: 0, consentAccepted: true };
+// "Made-by-dotnet-1", hashed by ASP.NET Core Identity.
+const FROM_DOTNET = "AQAAAAIAAYagAAAAEGLL7q5zrnPeXt2kJiEZo142oSGdwXsoktKQ+HD+X3K62KjwHWg76bwX+8t114OMWA==";
+
+let later: Promise<unknown>[] = [];
+interface Options { token?: string; ip?: string }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function call(method: string, path: string, body?: unknown, { token, ip }: Options = {}): Promise<{ status: number; data: any; headers: Headers }> {
+  const headers: Record<string, string> = { "content-type": "application/json", "x-real-ip": ip ?? `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}` };
+  if (token) headers.authorization = `Bearer ${token}`;
+  const request = new Request(`https://www.vedanshsoft.com${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const response = await handle(request, { later: (work) => void later.push(work) });
+  const text = await response.text();
+  return { status: response.status, headers: response.headers, data: response.headers.get("content-type")?.includes("json") ? JSON.parse(text) : text };
+}
+const signIn = async (user: { email: string; password: string }) => (await call("POST", "/api/auth/login", user)).data.token as string;
+const submit = (change: object = {}, options: Options = {}) => call("POST", "/api/enquiries", { ...VISITOR, ...change }, options);
+async function find(reference: string, token: string) {
+  const { data } = await call("GET", `/api/enquiries?search=${reference}`, undefined, { token });
+  expect(data.items).toHaveLength(1);
+  return data.items[0];
+}
+async function newUser(role: "Admin" | "Staff", token: string) {
+  const user = { email: `${randomUUID()}@example.com`, password: "Some-Password-1" };
+  const { status, data } = await call("POST", "/api/admin/users", { ...user, displayName: role, role }, { token });
+  expect(status).toBe(200);
+  return { ...user, id: data.id as string, token: await signIn(user) };
+}
+const settle = async () => {
+  await Promise.all(later);
+  later = [];
+};
+const recipients = () => sendMail.mock.calls.map(([message]) => message.to);
+
+describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
+  let admin = "";
+
+  beforeAll(async () => {
+    const settings = sql.ConnectionPool.parseConnectionString(CONNECTION!);
+    if (!/^[A-Za-z0-9_]+_test$/.test(settings.database ?? "")) throw new Error("TEST_SQLSERVER must name a database that ends in _test.");
+    const master = await new sql.ConnectionPool({ ...settings, database: "master" }).connect();
+    await master.query(`IF DB_ID(N'${settings.database}') IS NULL CREATE DATABASE [${settings.database}];`);
+    await master.close();
+    await migrate();
+    await migrate(); // every script can run again
+    for (const table of ["ContactEnquiries", "AspNetUsers", "AspNetRoles", "RateLimits"]) await query(`DELETE FROM ${table};`);
+    Object.assign(process.env, { ADMIN_SEED_EMAIL: ADMIN.email, ADMIN_SEED_PASSWORD: ADMIN.password });
+    await seedAdmin();
+    await seedAdmin(); // does nothing the second time
+    admin = await signIn(ADMIN);
+    expect(admin).toBeTruthy();
+  }, 120_000);
+
+  beforeEach(async () => {
+    await settle();
+    sendMail.mockReset().mockResolvedValue({});
+    process.env.GMAIL_APP_PASSWORD = "for tests";
+    delete process.env.RETENTION_MONTHS;
+    await query("DELETE FROM ContactEnquiries;");
+  });
+
+  afterAll(async () => {
+    await settle();
+    await closeDatabase();
+  });
+
+  it("handles an inquiry from the form to the removal of its details", async () => {
+    // The same form arriving several times at once is saved once.
+    const form = { submissionKey: randomUUID(), privacyPolicyVersion: "2026-12-18", organizationName: "Green Park", city: "नागपुर", message: "Hello\nthere", utmSource: "google" };
+    const answers = await Promise.all(Array.from({ length: 6 }, () => submit(form)));
+    expect(answers.map((a) => a.status)).toEqual(Array(6).fill(200));
+    const references = new Set(answers.map((a) => a.data.enquiryReferenceNumber));
+    expect(references.size).toBe(1);
+    const [reference] = references as Set<string>;
+    await settle();
+    expect(recipients().sort()).toEqual(["vedanshsoft@gmail.com", VISITOR.email]);
+
+    const item = await find(reference, admin);
+    expect(item).toMatchObject({ mobileNumber: "+919876543210", city: "नागपुर", status: 0, enquirySource: 0 });
+    const url = `/api/enquiries/${item.enquiryId}`;
+    const { data: lead } = await call("GET", url, undefined, { token: admin });
+    expect(lead).toMatchObject({ message: "Hello\nthere", utmSource: "google", version: 0, notes: [], statusHistory: [], preferredContactMethod: null });
+    expect(lead.createdAt).toMatch(/^\d{4}-.*Z$/);
+
+    // The confirmation page never shows whose inquiry it is.
+    const confirmation = await call("GET", `/api/enquiries/confirmation/${reference}`);
+    expect(confirmation.data).toEqual({ enquiryReferenceNumber: reference, submittedAt: lead.createdAt, fullName: null, productInterestedIn: 0 });
+    expect((await call("GET", "/api/enquiries/confirmation/VSS-20260101-ABCDEFGHJ")).status).toBe(404);
+
+    // A follow-up date can be set and cleared; a change based on an old copy is refused.
+    const set = await call("PUT", `${url}/follow-up`, { nextFollowUpDate: "2027-01-15", version: 0 }, { token: admin });
+    expect(set.data).toMatchObject({ nextFollowUpDate: "2027-01-15T00:00:00.000Z", version: 1 });
+    expect((await call("PUT", `${url}/follow-up`, { nextFollowUpDate: "2027-02-20", version: 0 }, { token: admin })).status).toBe(409);
+    expect((await call("PATCH", `${url}/status`, { status: 5, closedReason: 1, version: 0 }, { token: admin })).status).toBe(409);
+    expect((await call("PUT", `${url}/follow-up`, {}, { token: admin })).status).toBe(400);
+    expect((await call("PUT", `${url}/follow-up`, { nextFollowUpDate: null }, { token: admin })).data.nextFollowUpDate).toBeNull();
+
+    // History is written only for real changes, and only a closed lead has a reason.
+    await call("PATCH", `${url}/status`, { status: 1, closedReason: 1 }, { token: admin });
+    await call("PATCH", `${url}/status`, { status: 1 }, { token: admin });
+    const closed = await call("PATCH", `${url}/status`, { status: 5, closedReason: 1 }, { token: admin });
+    expect(closed.data).toMatchObject({ status: 5, closedReason: 1 });
+    expect(closed.data.statusHistory).toMatchObject([
+      { fromStatus: 1, toStatus: 5, closedReason: 1, changedBy: ADMIN.email },
+      { fromStatus: 0, toStatus: 1, closedReason: null, changedBy: ADMIN.email },
+    ]);
+    const note = await call("POST", `${url}/notes`, { note: " Spoke to Test Visitor. " }, { token: admin });
+    expect(note.data).toMatchObject({ note: "Spoke to Test Visitor.", createdBy: ADMIN.email });
+    expect((await call("POST", `${url}/notes`, { note: "  " }, { token: admin })).status).toBe(400);
+
+    // Removing the details leaves nothing that identifies the person.
+    const removed = await call("POST", `${url}/anonymise`, undefined, { token: admin });
+    expect(removed.data).toMatchObject({ fullName: "Details removed", mobileNumber: "", email: null, organizationName: null, city: null, message: null, notes: [] });
+    expect(removed.data.anonymisedAt).toBeTruthy();
+    expect((await call("POST", `${url}/anonymise`, undefined, { token: admin })).data.version).toBe(removed.data.version);
+    expect((await call("POST", `${url}/notes`, { note: "x" }, { token: admin })).status).toBe(404);
+    expect((await call("POST", "/api/enquiries/999999999/anonymise", undefined, { token: admin })).status).toBe(404);
+
+    // The database itself refuses unknown values.
+    await expect(query("UPDATE ContactEnquiries SET Status = 99;")).rejects.toThrow();
+  });
+
+  it("counts a quick repeat without a key once, and never saves a bot", async () => {
+    const first = await submit();
+    expect((await submit({ mobileNumber: "+919876543210", fullName: "Someone Else" })).data).toMatchObject({
+      enquiryReferenceNumber: first.data.enquiryReferenceNumber,
+      fullName: "Someone Else", // what was typed, not what is stored
+    });
+    expect((await submit({ productInterestedIn: 1 })).data.enquiryReferenceNumber).not.toBe(first.data.enquiryReferenceNumber);
+    const bot = await submit({ mobileNumber: "9000000001", websiteUrl: "http://spam.example" });
+    expect(bot.data.enquiryReferenceNumber).toMatch(/^VSS-/);
+    expect((await call("GET", "/api/enquiries", undefined, { token: admin })).data.totalCount).toBe(2);
+  });
+
+  it("limits how often one address may use the form and the sign-in page", async () => {
+    const ip = "203.0.113.7";
+    const answers = await Promise.all(Array.from({ length: 7 }, (_, i) => submit({ mobileNumber: `900000000${i}` }, { ip })));
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 200, 200, 200, 200, 429, 429]);
+    expect(Number(answers.find((a) => a.status === 429)!.headers.get("retry-after"))).toBeGreaterThan(500);
+    expect((await submit({}, { ip: "203.0.113.8" })).status).toBe(200);
+
+    for (let i = 0; i < 10; i++) expect((await call("POST", "/api/auth/login", { email: "nobody@example.com", password: "x" }, { ip })).status).toBe(401);
+    expect((await call("POST", "/api/auth/login", ADMIN, { ip })).status).toBe(429);
+
+    await query("UPDATE RateLimits SET ExpiresAt = DATEADD(minute, -1, SYSUTCDATETIME());");
+    expect((await submit({ mobileNumber: "9000000009" }, { ip })).status).toBe(200); // the time is over
+  });
+
+  it("searches, filters and pages", async () => {
+    await submit({ fullName: "100% Ready_Homes", city: "Pune", mobileNumber: "9000000001" });
+    await submit({ fullName: "O'Brien; DROP TABLE ContactEnquiries", city: "Nagpur", mobileNumber: "9000000002", productInterestedIn: 1, enquirySource: 3 });
+    await submit({ fullName: "Third", city: "Nagpur", mobileNumber: "9000000003" });
+    const names = async (filter: string) =>
+      (await call("GET", `/api/enquiries?${filter}`, undefined, { token: admin })).data.items.map((i: { fullName: string }) => i.fullName);
+    expect(await names("search=0%25 Ready_")).toEqual(["100% Ready_Homes"]);
+    expect(await names("search=%25")).toEqual(["100% Ready_Homes"]);
+    expect(await names("search=o'brien;")).toEqual(["O'Brien; DROP TABLE ContactEnquiries"]);
+    expect(await names("city=nagpur&product=0&status=&source=")).toEqual(["Third"]);
+    expect(await names("source=3")).toHaveLength(1);
+    expect(await names("toDate=2020-01-01")).toEqual([]);
+    expect(await names("fromDate=2020-01-01T00:00:00Z")).toHaveLength(3);
+    const { data } = await call("GET", "/api/enquiries?page=2&pageSize=2", undefined, { token: admin });
+    expect(data).toMatchObject({ totalCount: 3, page: 2, pageSize: 2, totalPages: 2 });
+    expect(data.items.map((i: { fullName: string }) => i.fullName)).toEqual(["100% Ready_Homes"]);
+  });
+
+  it("shows the right numbers on the dashboard and exports safely", async () => {
+    const ids: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      const { data } = await submit({ mobileNumber: `900000001${i}`, fullName: i ? `Lead ${i}` : "=1+1" });
+      ids.push((await find(data.enquiryReferenceNumber, admin)).enquiryId);
+    }
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+    const followUp = (id: number, nextFollowUpDate: string) => call("PUT", `/api/enquiries/${id}/follow-up`, { nextFollowUpDate }, { token: admin });
+    await followUp(ids[0], today);
+    await followUp(ids[1], "2026-01-01");
+    await followUp(ids[2], "2026-01-01");
+    await call("PATCH", `/api/enquiries/${ids[2]}/status`, { status: 4 }, { token: admin }); // converted: no longer overdue
+    const { data } = await call("GET", "/api/admin/dashboard-summary", undefined, { token: admin });
+    expect(data).toMatchObject({
+      totalEnquiries: 4, newEnquiries: 3, followUpsDueToday: 1, overdueFollowUps: 1,
+      enquiriesByProduct: { SocietyManagementSoftware: 4 }, enquiriesByStatus: { New: 3, Converted: 1 }, enquiriesBySource: { Website: 4 },
+    });
+    expect(data.recentEnquiries).toHaveLength(4);
+
+    const csv = await call("GET", "/api/admin/enquiries/export", undefined, { token: admin });
+    expect(csv.headers.get("content-disposition")).toMatch(/^attachment; filename="enquiries-export-\d{8}-\d{6}\.csv"$/);
+    const lines = csv.data.trim().split("\r\n");
+    expect(lines).toHaveLength(5);
+    expect(lines[4]).toMatch(/^VSS-[^,]+,\t=1\+1,\t\+919000000010,visitor@example\.com,,,SocietyManagementSoftware,New,\d{4}-\d\d-\d\d \d\d:\d\d:\d\dZ,,,,$/);
+  });
+
+  it("signs in only valid users and locks after five wrong passwords", async () => {
+    const user = await newUser("Staff", admin);
+    expect((await call("GET", "/api/auth/me", undefined, { token: user.token })).data).toEqual({ email: user.email, displayName: "Staff", roles: ["Staff"] });
+    for (const token of [undefined, "abc", `${user.token.slice(0, -3)}abc`]) expect((await call("GET", "/api/auth/me", undefined, { token })).status).toBe(401);
+    expect((await call("GET", "/api/enquiries")).status).toBe(401);
+
+    const login = async (password: string) => {
+      const { status, data } = await call("POST", "/api/auth/login", { email: user.email.toUpperCase(), password });
+      return status === 200 ? 200 : data.message;
+    };
+    expect(await login(user.password)).toBe(200);
+    for (let i = 0; i < 5; i++) expect(await login("wrong")).toBe("Invalid email or password.");
+    expect(await login(user.password)).toBe("Invalid email or password."); // locked
+    await query("UPDATE AspNetUsers SET LockoutEnd = DATEADD(minute, -1, SYSDATETIMEOFFSET()) WHERE Id = @id;", { id: user.id });
+    expect(await login(user.password)).toBe(200);
+  });
+
+  it("accepts an account made by the .NET backend", async () => {
+    const user = await newUser("Staff", admin);
+    await query("UPDATE AspNetUsers SET PasswordHash = @hash WHERE Id = @id;", { id: user.id, hash: FROM_DOTNET });
+    expect(await signIn({ email: user.email, password: "Made-by-dotnet-1" })).toBeTruthy();
+  });
+
+  it("ends every session when a password changes or an account is disabled", async () => {
+    const user = await newUser("Staff", admin);
+    const me = async (token: string) => (await call("GET", "/api/auth/me", undefined, { token })).status;
+    const change = (currentPassword: string, newPassword: string) => call("POST", "/api/auth/change-password", { currentPassword, newPassword }, { token: user.token });
+    expect((await change("wrong", "Another-Pass-1")).data.errors).toEqual({ currentPassword: ["Incorrect password."] });
+    expect((await change(user.password, "weakpassword")).status).toBe(400);
+    const { data } = await change(user.password, "Another-Pass-1");
+    expect([await me(user.token), await me(data.token)]).toEqual([401, 200]);
+
+    const act = (id: string, action: string, body?: object) => call("POST", `/api/admin/users/${id}/${action}`, body, { token: admin });
+    expect((await act(user.id, "disable")).status).toBe(204);
+    expect(await me(data.token)).toBe(401);
+    expect(await signIn({ email: user.email, password: "Another-Pass-1" })).toBeUndefined();
+    expect((await act(user.id, "enable")).status).toBe(204);
+    expect((await act(user.id, "reset-password", { newPassword: "Third-Password-1" })).status).toBe(204);
+    expect(await signIn({ email: user.email, password: "Third-Password-1" })).toBeTruthy();
+
+    const { data: users } = await call("GET", "/api/admin/users", undefined, { token: admin });
+    const own = users.find((u: { email: string }) => u.email === ADMIN.email);
+    expect(own.roles).toEqual(["Admin"]);
+    expect((await act(own.id, "disable")).status).toBe(400);
+    expect((await act(own.id, "reset-password", { newPassword: "Third-Password-1" })).status).toBe(400);
+    expect((await act(randomUUID(), "disable")).status).toBe(404);
+    expect((await call("POST", "/api/admin/users", { email: ADMIN.email.toUpperCase(), displayName: "x", role: "Staff", password: "Some-Password-1" }, { token: admin })).status).toBe(400);
+  });
+
+  it("keeps staff out of administrator functions", async () => {
+    const { token } = await newUser("Staff", admin);
+    const { data } = await submit();
+    const { enquiryId } = await find(data.enquiryReferenceNumber, token);
+    for (const [method, path] of [
+      ["GET", "/api/admin/enquiries/export"], ["GET", "/api/admin/users"], ["POST", "/api/admin/users"], ["POST", `/api/enquiries/${enquiryId}/anonymise`],
+      ["POST", "/api/admin/users/x/disable"], ["POST", "/api/admin/users/x/enable"], ["POST", "/api/admin/users/x/reset-password"],
+    ]) expect([path, (await call(method, path, method === "POST" ? {} : undefined, { token })).status]).toEqual([path, 403]);
+  });
+
+  it("sends each email once, tries failed ones again and gives up after five attempts", async () => {
+    const due = () => query("UPDATE ContactEnquiries SET NextNotificationAttemptAt = DATEADD(minute, -1, SYSUTCDATETIME());");
+    const state = async () => (await query("SELECT NotificationAttempts AS attempts, OwnerNotifiedAt AS owner, VisitorConfirmedAt AS visitor FROM ContactEnquiries;"))[0];
+    sendMail.mockResolvedValueOnce({}).mockRejectedValue(new Error("mail server is down"));
+    await submit();
+    await settle();
+    expect(await state()).toMatchObject({ attempts: 1, visitor: null, owner: expect.any(Date) });
+    await sendDueEmails(); // not due yet
+    expect(sendMail).toHaveBeenCalledTimes(2);
+
+    // Several copies of the API at once: only the missing email goes out, once.
+    await due();
+    sendMail.mockReset().mockResolvedValue({});
+    await Promise.all(Array.from({ length: 5 }, () => sendDueEmails()));
+    expect(recipients()).toEqual([VISITOR.email]);
+    expect((await state()).visitor).toBeInstanceOf(Date);
+
+    await query("DELETE FROM ContactEnquiries;");
+    sendMail.mockReset().mockRejectedValue(new Error("mail server is down"));
+    await submit({ email: "" });
+    await settle();
+    for (let i = 0; i < 6; i++) {
+      await due();
+      await call("GET", "/api/jobs");
+    }
+    expect(sendMail).toHaveBeenCalledTimes(5);
+    expect(await state()).toMatchObject({ attempts: 5, owner: null });
+  });
+
+  it("saves the inquiry when email is not set up, and does not email old ones", async () => {
+    delete process.env.GMAIL_APP_PASSWORD;
+    expect((await submit()).status).toBe(200);
+    await settle();
+    await query("UPDATE ContactEnquiries SET CreatedAt = DATEADD(hour, -49, SYSUTCDATETIME());");
+    process.env.GMAIL_APP_PASSWORD = "for tests";
+    await sendDueEmails();
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it("removes old details only when a period is set, and only from closed inquiries", async () => {
+    for (const mobileNumber of ["9000000001", "9000000002", "9000000003"]) await submit({ mobileNumber });
+    await query(`UPDATE ContactEnquiries SET Status = 5, UpdatedAt = DATEADD(month, -13, SYSUTCDATETIME()) WHERE MobileNumber = '+919000000001';
+                 UPDATE ContactEnquiries SET Status = 5 WHERE MobileNumber = '+919000000002';
+                 UPDATE ContactEnquiries SET UpdatedAt = DATEADD(month, -13, SYSUTCDATETIME()) WHERE MobileNumber = '+919000000003';`);
+    const removed = async () => (await query("SELECT COUNT(*) AS total FROM ContactEnquiries WHERE AnonymisedAt IS NOT NULL;"))[0].total;
+    await call("GET", "/api/jobs");
+    expect(await removed()).toBe(0);
+    process.env.RETENTION_MONTHS = "12";
+    await call("GET", "/api/jobs");
+    expect(await removed()).toBe(1);
+  });
+
+  it("reports whether it is healthy", async () => {
+    expect((await call("GET", "/api/health")).data.status).toBe("healthy");
+  });
+});

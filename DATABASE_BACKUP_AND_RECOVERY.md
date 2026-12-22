@@ -12,7 +12,7 @@ incident.
 
 ## Backup Approach
 
-Production uses SQL Server (not the local-dev SQLite file). Two supported
+Production uses SQL Server. Two supported
 approaches, depending on the hosting choice made in `PRODUCTION_DEPLOYMENT_GUIDE.md`:
 
 ### Option A — Azure SQL Database (recommended if hosting on Azure)

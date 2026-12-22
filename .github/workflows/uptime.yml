@@ -50,5 +50,7 @@ jobs:
           expect "/api/inquiry" 405 "method_not_allowed"
           # Fails when the mail login stops working, so inquiries would no longer reach the inbox.
           expect "/api/inquiry-health" 200 '"ok":true'
+          # Also does the work that is due: emails that failed earlier and old details to remove.
+          expect "/api/jobs" 200 '"ok":true'
 
           exit "$failed"

@@ -6,38 +6,30 @@ not when it seems likely to be fine.
 
 ## Pre-Deployment
 
-- [ ] Backend/database hosting chosen and provisioned (see `PRODUCTION_DEPLOYMENT_GUIDE.md`)
+- [ ] SQL Server hosted, with the two logins and the firewall of `docs/DEPLOYMENT.md` section 1
 - [ ] Domain registered/confirmed and DNS access available
-- [ ] All mandatory environment variables set on the backend host (see `PRODUCTION_ENVIRONMENT_VARIABLES.md`) — in particular:
-  - [ ] `Jwt__Secret` — a **new** value generated for production, not the development secret
-  - [ ] `ConnectionStrings__SqlServer` — the real production database
-  - [ ] `Cors__AllowedOrigins__0` — the real production frontend domain only
-  - [ ] `ASPNETCORE_ENVIRONMENT=Production`
-- [ ] Gmail App Password obtained and `Email__Enabled=true` + `Email__SmtpPassword` set, **then actually tested** by submitting a real inquiry and confirming both the owner-notification and visitor-confirmation emails arrive
+- [ ] `SQLSERVER_CONNECTION` (the API login) and a **new** `JWT_SECRET` set in Vercel, Production only, marked Sensitive
+- [ ] `GMAIL_APP_PASSWORD` set in Vercel, **then actually tested**: a real inquiry must send both the notification to us and the confirmation to the visitor
 - [ ] Privacy Policy and Terms of Use reviewed and approved by a qualified legal professional
-- [ ] `frontend/vercel.json`'s CSP `connect-src` lists the real backend domain (`https://api.vedanshsoft.com` is already there; the build fails if another one is used)
 - [ ] `VITE_ENQUIRY_API=true` set in Vercel so inquiries are saved in the database
 - [ ] `VITE_ENABLE_ADMIN=true` set in Vercel so the `/admin` dashboard is reachable (it is hidden until then)
-- [ ] `VITE_API_BASE_URL` set in Vercel's Production environment variables to the real backend domain, and a new frontend build triggered
-- [ ] `dotnet test` passes locally and in CI
+- [ ] `npm test` passes in CI, including the API tests on SQL Server
 - [ ] `npm run lint` and `npm run build` pass locally and in CI
-- [ ] Retention period chosen by the business owner (`Retention__AnonymiseClosedAfterMonths`), or left off on purpose
+- [ ] Retention period chosen by the business owner (`RETENTION_MONTHS`), or left off on purpose
 - [ ] Database backup approach selected and configured (see `DATABASE_BACKUP_AND_RECOVERY.md`) — Azure SQL automated backups, or a scheduled self-managed backup job
-- [ ] SQL Server is **not** exposed to the public internet (verify from an external network that port 1433 is unreachable)
+- [ ] The database firewall accepts only Vercel's Static IPs and your own address, or the owner has accepted an open port on purpose
 
 ## Deployment
 
-- [ ] Backend deployed to the chosen host
-- [ ] Database migrations applied successfully on first startup (check logs for `Database.Migrate()` completing without error)
-- [ ] `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` set for this first deploy only
+- [ ] Database backed up, then `npm run db:migrate` finished without an error, on the right server and database
+- [ ] First administrator made with `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` on your own computer
 - [ ] Logged in successfully with the seeded admin account
-- [ ] **Changed the seeded admin password**, then **removed `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD`** from the host's environment variables and redeployed/restarted so they're no longer set
+- [ ] **Changed the seeded admin password**, then **removed `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD`** from `.env.local`
 - [ ] Frontend deployed (Vercel — confirm the latest commit is what's live, not a stale cached deploy)
 
 ## DNS and HTTPS Verification
 
 - [ ] Frontend domain resolves and loads over HTTPS with no mixed-content browser warnings
-- [ ] Backend API domain resolves and loads over HTTPS
 - [ ] HTTPS certificate is valid (not self-signed/expired) on both domains
 - [ ] HTTP requests to either domain redirect to HTTPS
 
@@ -45,7 +37,7 @@ not when it seems likely to be fine.
 
 Run every one of these for real against the live URLs — not assumed from local testing:
 
-- [ ] `GET https://<api-domain>/api/health` returns `200 { "status": "healthy" }`
+- [ ] `GET https://www.vedanshsoft.com/api/health` returns `200 { "status": "healthy" }`
 - [ ] Home page loads with no browser console errors
 - [ ] Submit a real test inquiry for Society Management via the Contact page → receive a confirmation screen with a reference number
 - [ ] Submit a real test inquiry for Education Management → receive a confirmation screen with a reference number
@@ -54,11 +46,10 @@ Run every one of these for real against the live URLs — not assumed from local
 - [ ] Click the phone number link → confirm it opens the device's dialer with `9172476575`
 - [ ] Click the email link → confirm it opens a mail client addressed to `vedanshsoft@gmail.com`
 - [ ] Click the WhatsApp button → confirm it opens a chat with `+919172476575` and a pre-filled, context-correct message
-- [ ] Open browser dev tools Network/Console tab and confirm **no CSP violation errors** (this is the specific failure mode if `connect-src` does not list the API domain)
+- [ ] Open browser dev tools Network/Console tab and confirm **no CSP violation errors**
 - [ ] Attempt to open `/admin` while logged out → confirm redirect to `/admin/login`, not the dashboard
 - [ ] Attempt `GET /api/enquiries` with no auth token (e.g. via curl) → confirm `401`
 - [ ] Log in as a non-Admin (`Staff`) user and attempt the CSV export → confirm `403`
-- [ ] Confirm `/swagger` is **not** reachable on the production backend (should only exist when `ASPNETCORE_ENVIRONMENT=Development`)
 - [ ] Close the two test inquiries created above and choose "Remove personal details" so they don't pollute real business reporting
 
 ## SEO / Discoverability
@@ -70,18 +61,17 @@ Run every one of these for real against the live URLs — not assumed from local
 
 ## Monitoring (set up before or immediately after launch)
 
-- [ ] An uptime monitor (e.g. UptimeRobot free tier) watching `https://<api-domain>/api/health` and the homepage, alerting to `vedanshsoft@gmail.com`
-- [ ] A way to review backend application logs (hosting platform's log stream at minimum)
+- [ ] `/api/health` added to `.github/workflows/uptime.yml`, and its failure emails arrive
+- [ ] You know where the API logs are (Vercel > Project > Logs)
 - [ ] Confirm backup job (chosen in Pre-Deployment) actually ran at least once and produced a backup file/snapshot
 
 ## Rollback Readiness
 
-- [ ] Confirmed how to roll back the frontend (Vercel: redeploy a previous deployment)
-- [ ] Confirmed how to roll back the backend on the chosen host
+- [ ] Confirmed how to roll back the website and API (Vercel: Instant Rollback to a previous deployment)
 - [ ] Confirmed the most recent pre-launch database backup exists and its restore procedure is documented (`DATABASE_BACKUP_AND_RECOVERY.md`) — used only as a last resort, since restoring loses any inquiries submitted after that backup
 
 ## Final Sign-off
 
 - [ ] All items above are checked
-- [ ] The backend go-live checklist in `docs/VEDANSH_PRODUCTION_READINESS_REPORT.md` (§3) is complete, or each open item is explicitly accepted as a known, documented limitation by the business owner
+- [ ] The database go-live checklist in `docs/VEDANSH_PRODUCTION_READINESS_REPORT.md` (§3) is complete, or each open item is explicitly accepted as a known, documented limitation by the business owner
 - [ ] Launch decision recorded: ________________ (date / who approved)

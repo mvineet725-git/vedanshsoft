@@ -19,7 +19,7 @@
  * endpoint cannot be used to send email to anyone else. Visitor details are never logged.
  */
 import { z } from "zod";
-import { createMailer, mailSettings, sendWithRetry } from "./_mail.js";
+import { createMailer, mailSettings, sendWithRetry } from "../server/mail.js";
 
 // Display names, matching src/lib/products.ts and src/types/enquiry.ts. The product names
 // are final (see PRODUCT_BRANDING_GUIDELINES.md); the numbers are the stored enum values.

@@ -1,217 +1,83 @@
 # Deployment Guide
 
-This guide covers a cost-conscious production deployment for a small software
-company. No specific hosting provider has been committed to yet, so this
-document describes a generic path using Microsoft Azure as the worked example
-(since the stack is .NET + SQL Server-shaped), with notes on alternatives and
-their trade-offs. Adjust the specific commands to whichever provider you
-choose — the architecture and steps below apply generally.
-
-## Architecture Overview
+Everything except the database runs in one Vercel project: the website, the admin area and the API.
 
 ```
-[ Visitors ] --> [ Frontend: static hosting + CDN ] --> [ Backend API: App Service / container ] --> [ SQL Server ]
-                                                                 |
-                                                                 +--> [ Gmail SMTP ] (inquiry notifications)
+[ Visitors and staff ] --> [ Vercel: website + API functions ] --> [ SQL Server on a hosted server ]
+                                        |
+                                        +--> [ Gmail ] (inquiry emails)
 ```
 
-The frontend is a static single-page app (no server-side rendering needed) and
-can be hosted on any static host. The backend is a stateless ASP.NET Core API
-that can run on any container or App Service platform with outbound internet
-access (for SMTP) and a connection to SQL Server.
+A push to `main` puts the website and the API live together. The root folder of the Vercel project is
+`frontend/`. The API is one function, `frontend/api/backend.js`; its code is in `frontend/server/`.
 
-## 1. Domain & DNS
+## 1. Prepare the database
 
-1. Register or use your existing domain (e.g. `vedanshsoft.com`).
-2. Point the apex/`www` record to your frontend host (CNAME or A record per
-   your provider's instructions).
-3. Point an API subdomain (e.g. `api.vedanshsoft.com`) to your backend host.
-4. Enable HTTPS — most modern hosts (Azure Static Web Apps, Netlify, Vercel,
-   Azure App Service) provision free managed TLS certificates automatically
-   once DNS is verified.
+1. Get a SQL Server 2017 or later (or Azure SQL) with **automatic backups**, and create an empty
+   database. To move an existing database, restore its backup there instead: the tables and passwords
+   stay valid.
+2. Make two logins, each with its own long random password:
+   - one for the API, with only `db_datareader` and `db_datawriter` on this database;
+   - one for database changes, with `db_owner`. Keep it off Vercel.
+3. Use an encrypted connection with a valid certificate (`Encrypt=true`, without `TrustServerCertificate`).
+4. Decide how Vercel may reach it. Vercel functions have no fixed address by default, so choose one:
+   - **Recommended:** turn on [Static IPs](https://vercel.com/docs/connectivity/static-ips) in Vercel
+     (a paid option) and let the database's firewall accept only those addresses.
+   - Without it, the database port must be open to the internet. Then the login is the only protection.
+5. In Vercel > Project > Settings > Functions, choose the region nearest to the database. The default is
+   in the United States, which would make every page of the admin area slower with a database in India.
 
-## 2. Database (SQL Server)
+## 2. Create or update the tables
 
-**Cost-conscious options:**
-
-- **Azure SQL Database, Basic/Serverless tier** — cheapest managed option if
-  already on Azure; serverless auto-pauses when idle, reducing cost for a
-  low-traffic lead-gen site.
-- **A VPS running SQL Server Express** (free edition, 10GB database limit) —
-  works for a small company's inquiry volume but you manage patching/backups
-  yourself.
-- Avoid exposing SQL Server directly to the public internet. Restrict access
-  to your backend's IP/VNet only; never open port 1433 to `0.0.0.0/0`.
-
-Steps:
-
-1. Provision the SQL Server instance/database.
-2. Note the connection string.
-3. Set `DatabaseProvider=SqlServer` and `ConnectionStrings__SqlServer=<value>`
-   as environment variables on your backend host (never commit this to source
-   control).
-4. On first deploy, the app runs EF Core migrations automatically at startup
-   (`db.Database.Migrate()`), creating all tables, indexes, and constraints.
-
-## 3. Backend API Hosting
-
-**Options, roughly cheapest to most managed:**
-
-| Option | Cost notes |
-|---|---|
-| Azure App Service (Linux, B1 tier) | ~$13-55/month depending on tier; free tier (F1) exists but sleeps and has CPU limits unsuitable for production |
-| A small VPS (e.g. $5-10/month) running the API behind `systemd` + nginx reverse proxy | Cheapest, but you manage OS patching, HTTPS renewal, process supervision |
-| Azure Container Apps / AWS App Runner | Pay-per-use, scales to zero — good fit for low, spiky inquiry traffic |
-
-Deployment steps (Azure App Service example):
-
-```bash
-cd backend/VedanshSoftware.Api
-dotnet publish -c Release -o ./publish
-# Deploy ./publish via az webapp deploy, GitHub Actions, or your CI/CD of choice
-```
-
-Set these **Application Settings** (environment variables) on the host — see
-[.env.example](../backend/VedanshSoftware.Api/.env.example) for the full list:
-
-- `DatabaseProvider=SqlServer`
-- `ConnectionStrings__SqlServer`
-- `Jwt__Secret` (generate a new, long random value — do not reuse the dev one)
-- `Jwt__Issuer`, `Jwt__Audience`
-- `Cors__AllowedOrigins__0=https://www.vedanshsoft.com`
-- `Email__Enabled=true`, `Email__SmtpUser`, `Email__SmtpPassword` (Gmail App Password)
-- `Email__ContactPhone=+91 91724 76575`, `Email__ContactEmail=vedanshsoft@gmail.com`: the
-  contact details printed in the visitor's confirmation email (left out when blank)
-- `ASPNETCORE_ENVIRONMENT=Production`
-
-Enable HTTPS-only / "Require HTTPS" at the platform level in addition to the
-app's own `UseHsts()`/`UseHttpsRedirection()` middleware.
-
-## 4. Frontend Hosting
-
-**Options:**
-
-- **Azure Static Web Apps** — free tier available, integrates with Azure
-  backend, automatic HTTPS and global CDN.
-- **Netlify / Vercel / Cloudflare Pages** — all have generous free tiers for a
-  low-traffic marketing site.
-
-Build and deploy:
+Do this from your own computer, before the first start and before every release with a new file in
+`frontend/server/database/`. **Back up the database first.**
 
 ```bash
 cd frontend
-echo "VITE_API_BASE_URL=https://api.vedanshsoft.com" > .env.production.local
-npm install
-npm run build
-# Upload ./dist to your static host
+cp .env.example .env.local     # fill in SQLSERVER_CONNECTION with the db_owner login
+npm run db:migrate             # prints the database name, then each script
 ```
 
-Configure the host to redirect all paths to `index.html` (standard SPA
-fallback) so client-side routing (`/societysphere`, `/admin`,
-etc.) works on direct URL access and refresh.
+The scripts can run again without harm. For the first administrator, see
+[ADMIN_PROVISIONING.md](ADMIN_PROVISIONING.md).
 
-Three more things the host must do (all already set up for Vercel in
-`frontend/vercel.json`, `frontend/vite.config.ts` and `frontend/api/`):
+## 3. Settings in Vercel
 
-- **Permanent redirects** from the old product URLs:
-  `/solutions/society-management` → `/societysphere` and
-  `/solutions/education-management` → `/educationsphere` (308). The React app
-  also redirects them, for hosts that skip this step.
-- **Serve each page's own `index.html`** (e.g. `about/index.html` for
-  `/about`, `articles/<slug>/index.html` for an article). The build writes a
-  copy of `index.html` for every page in `public/sitemap.xml`, with that page's
-  title, description, canonical URL and preview image from
-  `frontend/src/lib/pageMeta.ts`, so search engines that do not run JavaScript
-  and links shared on WhatsApp and social media show the right page. The build
-  fails if the sitemap and `pageMeta.ts` list different pages.
-- **Run the `/api/inquiry` Vercel Function** (`frontend/api/inquiry.js`). It
-  emails a copy of each inquiry to the business inbox and needs
-  `GMAIL_APP_PASSWORD` (see `PRODUCTION_ENVIRONMENT_VARIABLES.md`). Vercel
-  deploys it automatically from the `api/` folder; another host needs an
-  equivalent endpoint, or the form simply keeps its WhatsApp and email path.
+Add these under Project > Settings > Environment Variables, for **Production** only, then redeploy.
+Details: [PRODUCTION_ENVIRONMENT_VARIABLES.md](../PRODUCTION_ENVIRONMENT_VARIABLES.md).
 
-## 5. Production Environment Variables Checklist
+- [ ] `SQLSERVER_CONNECTION`: the API login, marked Sensitive
+- [ ] `JWT_SECRET`: a new random value of at least 32 characters, marked Sensitive
+- [ ] `GMAIL_APP_PASSWORD`: working, so `/api/inquiry-health` answers `{"ok":true}`
+- [ ] `RETENTION_MONTHS`: only when a period has been chosen
 
-- [ ] `Jwt__Secret` — new value, not the development secret
-- [ ] `ConnectionStrings__SqlServer` — production database, not local SQLite
-- [ ] `Cors__AllowedOrigins__0` — your real production domain only
-- [ ] `Email__Enabled=true` with a valid Gmail App Password
-- [ ] `Email__ContactPhone` and `Email__ContactEmail` — shown to visitors in the confirmation email
-- [ ] `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` — set for first deploy only,
-      then removed (see [ADMIN_PROVISIONING.md](ADMIN_PROVISIONING.md))
-- [ ] `ASPNETCORE_ENVIRONMENT=Production` (disables Swagger UI, enables HSTS)
-- [ ] Frontend `VITE_API_BASE_URL` points to the production API domain, with `VITE_ENQUIRY_API=true`
-      (save inquiries) and `VITE_ENABLE_ADMIN=true` (dashboard). The build stops with a clear message
-      if that domain is missing from `connect-src` in `frontend/vercel.json`
+First redeploy with only these and check that `/api/health` answers `healthy`. Then add
+`VITE_ENQUIRY_API=true` (save inquiries) and `VITE_ENABLE_ADMIN=true` (admin area) and redeploy again.
+Until then the website works as before, without the database.
 
-## 6. Database Migrations in Production
+## 4. Check after the release
 
-**Back up the database before every deploy that contains a migration.**
+- [ ] `https://www.vedanshsoft.com/api/health` returns 200 `healthy`
+- [ ] A test inquiry shows a reference number, both emails arrive, and it appears in `/admin`
+- [ ] `/api/enquiries` without signing in returns 401; a `Staff` user cannot export (403)
 
-Migrations run automatically at startup, which is fine for a single instance. To run them as a
-separate step (required when more than one instance runs), set `Database__MigrateOnStartup=false`
-and, with the same environment variables as the app, run this once before starting the new version:
+## 5. Work that runs by itself
 
-```bash
-dotnet VedanshSoftware.Api.dll --migrate
-```
+`/api/jobs` sends emails that failed earlier and removes old personal details. The Uptime workflow calls
+it every 15 minutes and Vercel once a day (`crons` in `frontend/vercel.json`). It needs no password: it
+only does what is already due.
 
-It updates the database, creates the first admin if configured, and exits.
+## 6. Watching it
 
-## 7. Secure Initial Admin Creation
+- `.github/workflows/uptime.yml` checks the site, email and the jobs every 15 minutes and emails you when
+  something fails. Add `expect "/api/health" 200 "healthy"` there once the database is connected.
+- Errors are in Vercel > Project > Logs. Logs hold reference numbers and user ids, never names or numbers.
+  `CRITICAL: gave up on the emails` means that you must contact that visitor yourself.
 
-See [ADMIN_PROVISIONING.md](ADMIN_PROVISIONING.md). Summary: set
-`ADMIN_SEED_EMAIL`/`ADMIN_SEED_PASSWORD` for the first deploy, log in, change
-the password, then remove the environment variables.
+## 7. Going back
 
-## 8. Backup Strategy
-
-- **Database:** enable automated backups on your SQL Server host (Azure SQL
-  has automatic point-in-time restore; a self-managed SQL Server needs a
-  scheduled `BACKUP DATABASE` job, e.g. nightly via SQL Agent or a cron task).
-- **Retention:** keep at least 7 daily backups and 4 weekly backups, adjusted
-  to your compliance needs.
-- **Test restores periodically** — an untested backup is not a backup.
-
-## 9. Error Monitoring
-
-- At minimum, ship application logs to your hosting platform's log stream
-  (Azure App Service Log Stream, journalctl on a VPS, etc.) and review
-  periodically.
-- For a small team, a free tier of an error-tracking service (e.g. Sentry's
-  free plan) can be wired into the ASP.NET Core app via its SDK if desired —
-  not configured out of the box in this codebase.
-
-## 10. Uptime Monitoring
-
-- Point a free uptime monitor (e.g. UptimeRobot, Better Uptime free tier) at:
-  - `https://api.vedanshsoft.com/api/health`
-  - `https://www.vedanshsoft.com/`
-- Alert via email to `vedanshsoft@gmail.com` on downtime.
-
-## 11. Deployment Verification Checklist
-
-After deploying, verify:
-
-- [ ] Home page loads over HTTPS with no mixed-content warnings
-- [ ] `/api/health` returns `200 { "status": "healthy" }`
-- [ ] Submitting a test inquiry via the Contact page returns a confirmation
-      with a reference number
-- [ ] The inquiry appears in the admin dashboard (`/admin`) after logging in
-- [ ] CORS is correctly restricted — a request from an unrelated origin is
-      rejected
-- [ ] `/swagger` is NOT publicly accessible (only available in Development)
-- [ ] Admin endpoints return `401` without a token and `403` for a `Staff`
-      user hitting an `Admin`-only route (CSV export)
-
-## 12. Rollback Procedure
-
-- **Backend trouble only:** set `VITE_ENQUIRY_API` to `false` in Vercel and redeploy; inquiries are then
-  emailed through `/api/inquiry` as before. (The form also does this by itself when the API is down.)
-- **Frontend:** redeploy the previous build artifact/static files — most
-  static hosts keep prior deployments and support one-click rollback.
-- **Backend:** redeploy the previous published build. If the release contained a migration that
-  the old version cannot work with, first back up, then go back to the previous migration:
-  `dotnet ef database update <PreviousMigration> --context SqlServerAppDbContext --connection "..."`.
-- **Database:** restore from the most recent pre-deployment backup only as a
-  last resort, since this loses any inquiries submitted after that backup.
+- **Database trouble:** the form emails the inquiry by itself while the API does not answer. To stop using
+  the database altogether, set `VITE_ENQUIRY_API` to `false` and redeploy.
+- **A bad release:** in Vercel > Deployments, choose the previous one and "Instant Rollback".
+- **The database:** restore the backup from before the change. Inquiries saved after it are lost, so this is
+  a last resort. New scripts only add things, so the previous release keeps working with them.

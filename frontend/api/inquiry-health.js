@@ -9,7 +9,7 @@
  * Answers only yes or no. The result is reused for a while, so calling this address
  * repeatedly cannot flood the mail server with sign-ins.
  */
-import { createMailer, mailSettings } from "./_mail.js";
+import { createMailer, mailSettings } from "../server/mail.js";
 
 const REUSE_OK_MS = 10 * 60 * 1000;
 const REUSE_FAILED_MS = 60 * 1000;

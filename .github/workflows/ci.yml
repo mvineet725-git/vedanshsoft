@@ -32,19 +32,7 @@ jobs:
 
       # A throwaway SQL Server, so the production migrations and a full inquiry are tested on it too.
       - name: Start SQL Server
-        run: |
-          password="Ci1-$(openssl rand -hex 16)"
-          echo "::add-mask::$password"
-          docker run -d --name sql -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$password" mcr.microsoft.com/mssql/server:2022-latest
-          for _ in $(seq 60); do
-            if docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$password" -Q "SELECT 1" >/dev/null 2>&1; then
-              echo "TEST_SQLSERVER=Server=localhost,1433;Database=vsite_ci;User Id=sa;Password=$password;TrustServerCertificate=True" >> "$GITHUB_ENV"
-              exit 0
-            fi
-            sleep 2
-          done
-          docker logs --tail 50 sql
-          exit 1
+        run: bash ../.github/scripts/start-sql-server.sh vsite_ci
 
       - name: Test
         run: dotnet test --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
@@ -66,7 +54,7 @@ jobs:
           path: backend/VedanshSoftware.Api.Tests/TestResults/test-results.trx
 
   frontend:
-    name: Frontend lint, typecheck, build & e2e
+    name: Website and API lint, typecheck, build & tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -91,7 +79,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Unit tests
+      # The API is tested on a real SQL Server, like the one in production.
+      - name: Start SQL Server
+        run: bash ../.github/scripts/start-sql-server.sh vsite_test
+
+      - name: Unit and API tests
         run: npm test
 
       - name: Build (includes TypeScript type-check)

@@ -38,24 +38,21 @@ No DNS, hosting, environment variable or production setting was changed during t
 
 **Backup:** the live site has **no data to back up**. It is fully rebuilt from Git.
 
-## 3. Backend go-live readiness (for when hosting resumes)
+## 3. Database go-live readiness
 
-The backend is **not ready to host as-is**. This is expected; the steps below keep the deferred go-live safe.
+The API was rebuilt in Node.js on 22 Dec 2026 and is deployed with the website. It starts working when
+the database is connected.
 
 | # | Requirement | Status | Reference |
 |---|---|---|---|
-| 1 | Upgrade to .NET 10 LTS and patch vulnerable packages | ✅ 16 Dec 2026 (host on runtime 10.0.16 or later) | Security S-01 |
-| 2 | Choose a host (avoid the work Azure account, per the owner's instruction) and a managed database with automated backups | ❌ | `DATABASE_BACKUP_AND_RECOVERY.md` |
-| 3 | `api.vedanshsoft.com` DNS + HTTPS | ❌ | Owner + host |
-| 4 | Environment variables: `DatabaseProvider=SqlServer`, `ConnectionStrings__SqlServer`, `Jwt__Secret` (≥32 bytes), `Cors__AllowedOrigins__0=https://www.vedanshsoft.com`, `Email__*` with a Gmail **app password**, then `ADMIN_SEED_*` for the first start only | ❌ | `PRODUCTION_ENVIRONMENT_VARIABLES.md` |
-| 5 | Forwarded headers for correct client IPs | ✅ code (18 Dec 2026); set the host's proxy addresses in `ForwardedHeaders__KnownProxies__0` | S-02 |
-| 6 | Frontend: `VITE_API_BASE_URL`, `VITE_ENABLE_ADMIN=true`, `VITE_ENQUIRY_API=true`, CSP `connect-src` with the API origin | CSP ✅ (22 Dec 2026, checked by the build); set the variables at go-live | S-04 |
-| 7 | Health monitoring of `/api/health`, log retention, email-failure alerts | Partly: `/api/health` checks the database and failed emails are retried and logged (18 Dec 2026); still connect an uptime monitor and log alerts on the host | S-03 |
-| 8 | Database backups: automated daily, ≥ 7–35 days retention, **one test restore** before launch | ❌ | `DATABASE_BACKUP_AND_RECOVERY.md` |
-| 9 | Privacy Policy section 4 updated to say inquiries are stored in our database (retention and deletion rights are already covered in sections 5 and 7) | ✅ 22 Dec 2026: the text changes with `VITE_ENQUIRY_API=true` | Security, privacy section |
-| 10 | Domain email (`@vedanshsoft.com`) | Not configured. **Keep Gmail until a mailbox is set up and tested** (owner instruction) | — |
-
-Database migrations run automatically at startup (`db.Database.Migrate()`). That is fine for a single instance. Before production, **take a backup before every deploy that includes a migration**.
+| 1 | API runs on Vercel and passes its tests on SQL Server in CI | Code ready (22 Dec 2026); confirm with the first CI run and deployment | `docs/API.md` |
+| 2 | SQL Server hosted, with automatic backups and **one test restore** before launch | ❌ owner | `DATABASE_BACKUP_AND_RECOVERY.md` |
+| 3 | Vercel can reach it: Static IPs with a firewall, or an open port accepted on purpose | ❌ owner | `docs/DEPLOYMENT.md` section 1 |
+| 4 | Tables and the first administrator made with `npm run db:migrate` | ❌ | `docs/DEPLOYMENT.md` section 2 |
+| 5 | `SQLSERVER_CONNECTION`, `JWT_SECRET` and a working `GMAIL_APP_PASSWORD` in Vercel | ❌ owner | `PRODUCTION_ENVIRONMENT_VARIABLES.md` |
+| 6 | Then `VITE_ENQUIRY_API=true` and `VITE_ENABLE_ADMIN=true`; the Privacy Policy text changes with the first one | ❌ | `docs/DEPLOYMENT.md` section 3 |
+| 7 | `/api/health` added to the uptime check | ❌ after 5 | `docs/DEPLOYMENT.md` section 6 |
+| 8 | Domain email (`@vedanshsoft.com`) | Not configured. **Keep Gmail until a mailbox is set up and tested** (owner instruction) | - |
 
 ## 4. Manual actions required from the owner
 
@@ -77,4 +74,4 @@ Database migrations run automatically at startup (`db.Database.Migrate()`). That
 
 * **Marketing website: production-ready.** It is secure, stable, fast enough, correctly configured on the official domain, and every journey was tested.
 * **Business operations: ready with limitations.** Leads can be lost and nothing is measured (R-02, R-03).
-* **Backend: not ready to host.** This is known and deferred; see §3.
+* **Saved inquiries and admin area: waiting for the database.** See §3.

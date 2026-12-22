@@ -1,6 +1,3 @@
-// The site's content security policy must allow this address: vite.config.ts checks that at build time.
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5280";
-
 export class ApiError extends Error {
   status: number;
   fieldErrors?: Record<string, string[]>;
@@ -70,7 +67,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
     }
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(path, {
     ...rest,
     headers: finalHeaders,
   });

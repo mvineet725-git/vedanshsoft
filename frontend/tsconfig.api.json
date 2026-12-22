@@ -6,7 +6,7 @@
     "types": ["node"],
     "skipLibCheck": true,
 
-    /* Vercel Functions in api/ are plain ES modules, type-checked from their JSDoc */
+    /* Vercel Functions in api/ and their code in server/ are plain ES modules, type-checked from their JSDoc */
     "module": "nodenext",
     "allowJs": true,
     "checkJs": true,
@@ -18,5 +18,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["api"]
+  "include": ["api", "server"]
 }

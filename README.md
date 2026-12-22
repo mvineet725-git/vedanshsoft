@@ -8,13 +8,11 @@ colors and naming rules are in [PRODUCT_BRANDING_GUIDELINES.md](PRODUCT_BRANDING
 ## Stack
 
 - **Frontend:** React 19 + TypeScript (Vite), React Router, React Hook Form + Zod
-- **Backend:** ASP.NET Core 10 (LTS) Web API, EF Core, ASP.NET Core Identity + JWT
-- **Database:** SQLite (local development) / SQL Server (production) — same EF Core
-  models, switched via configuration (`DatabaseProvider`); see
-  [docs/DATABASE.md](docs/DATABASE.md) for why each provider has its own migration set
-- **Email:** MailKit over SMTP (Gmail by default)
-- **CI:** GitHub Actions (`.github/workflows/ci.yml`) builds and tests the backend
-  and lints/typechecks/builds the frontend on every push and pull request to `main`
+- **API:** Node.js functions on Vercel, in the same project as the website (`frontend/api/`, `frontend/server/`)
+- **Database:** SQL Server; see [docs/DATABASE.md](docs/DATABASE.md)
+- **Email:** Nodemailer through Gmail
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`) checks and tests the website and the API, on a real
+  SQL Server, on every push and pull request to `main`
 
 See [docs/API.md](docs/API.md) for the API surface and
 [docs/ADMIN_PROVISIONING.md](docs/ADMIN_PROVISIONING.md) for creating the first
@@ -24,19 +22,17 @@ admin account.
 
 ```
 vsite/
-├── frontend/                  React + TypeScript SPA (public site + admin dashboard)
+├── frontend/                  Website, admin area and API (the Vercel project)
 │   ├── src/pages/              Public pages (Home, Solutions, Contact, etc.)
 │   ├── src/pages/admin/        Admin dashboard pages (protected)
 │   ├── src/components/         Shared UI components (forms, cards, layout)
-│   └── src/lib/                API client, auth context, validation
-├── backend/
-│   ├── VedanshSoftware.Api/       ASP.NET Core Web API
-│   │   ├── Controllers/            Enquiries, Auth, Admin endpoints
-│   │   ├── Services/               Business logic, email, JWT
-│   │   ├── Models/                  EF Core entities
-│   │   ├── Data/                    DbContext (SQLite + SQL Server), migrations, admin seeder
-│   │   └── DTOs/                    Request/response contracts
-│   └── VedanshSoftware.Api.Tests/ xUnit integration test suite
+│   ├── src/lib/                API client, auth context, validation
+│   ├── api/                    Vercel Functions: each file is one function
+│   ├── server/                 The API's code: router, inquiries, sign-in, users, emails
+│   ├── server/database/        SQL scripts that create and update the database
+│   ├── api-tests/              Tests of the API
+│   └── e2e/                    Browser tests
+├── backend/                   The earlier .NET backend. Never deployed; to be removed
 ├── .github/workflows/          CI (build, test, lint)
 └── docs/                       API docs, deployment guide, admin provisioning
 ```
@@ -45,56 +41,36 @@ vsite/
 
 ### Prerequisites
 
-- Node.js 20+
-- .NET 10 SDK (to host the backend, use the .NET 10 runtime 10.0.16 or later)
-- (Production only) SQL Server — local dev uses SQLite, no install required
+- Node.js 22.12 or later
+- SQL Server, only when you work on saved inquiries or the admin area
 
-### Backend
-
-```bash
-cd backend/VedanshSoftware.Api
-dotnet user-secrets set "Jwt:Secret" "$(openssl rand -base64 48)"
-dotnet restore
-dotnet run
-```
-
-The API listens on `http://localhost:5280` by default, serves Swagger UI at
-`/swagger`, applies EF Core migrations automatically on startup, and creates
-a SQLite database file (`vedansh.db`) in the project folder.
-
-To create the first admin account, see
-[docs/ADMIN_PROVISIONING.md](docs/ADMIN_PROVISIONING.md).
-
-To send real emails, see the `Email__*` variables in
-[backend/VedanshSoftware.Api/.env.example](backend/VedanshSoftware.Api/.env.example)
-and set them via user-secrets or environment variables — without them, the app
-logs what it would have sent instead of claiming false delivery.
-
-### Frontend
+### Start
 
 ```bash
 cd frontend
-cp .env.example .env.local   # adjust VITE_API_BASE_URL if needed
+cp .env.example .env.local     # for the API: SQLSERVER_CONNECTION and JWT_SECRET
 npm install
-npm run dev
+npm run dev                    # website: http://localhost:5275
 ```
 
-The site runs on `http://localhost:5275` and proxies API calls to
-`http://localhost:5280` (configurable via `VITE_API_BASE_URL`).
+With a database, also run:
+
+```bash
+npm run db:migrate             # creates or updates the tables; first admin: docs/ADMIN_PROVISIONING.md
+npm run dev:api                # API: http://localhost:5280, used by the website through /api
+```
 
 ### Running Tests / Checks
 
 ```bash
-# Backend build + automated test suite
-cd backend && dotnet build && dotnet test
-
-# Frontend lint + type-check + production build
+# Lint + type-check + production build
 cd frontend && npm run lint && npm run build
 
-# Frontend unit tests (Vitest: src/**/*.test.ts and api-tests/)
+# Unit and API tests. The database tests run only with TEST_SQLSERVER set to the connection string of
+# a database whose name ends in _test: they delete everything in it.
 cd frontend && npm test
 
-# Frontend end-to-end smoke tests (after the build; uses the installed Google Chrome locally)
+# Browser tests (after the build; uses the installed Google Chrome locally)
 cd frontend && npm run test:e2e
 ```
 
@@ -103,34 +79,12 @@ These same commands run automatically in CI on every push/PR to `main` (see
 [docs/VEDANSH_TESTING_STRATEGY.md](docs/VEDANSH_TESTING_STRATEGY.md) for what is
 covered and the critical customer journeys.
 
-## Database Migrations
-
-SQLite and SQL Server each have their own migration set (see
-[docs/DATABASE.md](docs/DATABASE.md) for why):
-
-```bash
-cd backend/VedanshSoftware.Api
-
-# SQLite (local development)
-dotnet ef migrations add <Name> --context AppDbContext --output-dir Migrations/Sqlite
-
-# SQL Server
-dotnet ef migrations add <Name> --context SqlServerAppDbContext --output-dir Migrations/SqlServer
-```
-
-Migrations are applied automatically on application startup
-(`db.Database.Migrate()` in `Program.cs`), so no manual step is required in
-normal deployments.
-
 ## Deployment
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full deployment guide
-(hosting options, environment configuration, HTTPS, backups, monitoring) and
-[PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md) /
-[PRODUCTION_LAUNCH_CHECKLIST.md](PRODUCTION_LAUNCH_CHECKLIST.md) for the
-current launch status and remaining steps. The frontend is deployed on Vercel
-(auto-deploys from pushes to `main`); backend/database hosting has not yet
-been chosen.
+A push to `main` deploys the website and the API to Vercel. How to connect the database and what to set
+is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md); where things stand is in
+[PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md) and
+[PRODUCTION_LAUNCH_CHECKLIST.md](PRODUCTION_LAUNCH_CHECKLIST.md).
 
 ## Admin Dashboard
 
@@ -161,7 +115,7 @@ Once logged in at `/admin/login`, authorized staff can:
   opens WhatsApp with the inquiry typed in and emails a copy to our inbox
   through the `/api/inquiry` Vercel Function (`frontend/api/inquiry.js`,
   configured by `GMAIL_APP_PASSWORD`). With `VITE_ENQUIRY_API=true`
-  (once the backend is hosted) it saves the inquiry through `/api/enquiries`
+  (once the database is connected) it saves the inquiry through `/api/enquiries`
   instead and shows a reference number; the email copy is then the fallback.
 - **Searchable FAQ** (`components/SearchableFaq.tsx`) — keyword search plus
   category filters over `data/faqs.ts`.
@@ -178,11 +132,8 @@ Once logged in at `/admin/login`, authorized staff can:
 - Legal pages (Privacy Policy, Terms of Use) are drafts and require review by
   a qualified legal professional before production launch.
 - Email sending requires a Gmail App Password to be configured; until then
-  inquiries are saved but nobody is emailed, and the app logs an error at startup.
-- Frontend: Vitest unit tests (`npm test`) and Playwright browser smoke tests
-  (`npm run test:e2e`) run in CI on every push. The backend has full
-  integration test coverage (`backend/VedanshSoftware.Api.Tests`).
-- Backend/database hosting has not yet been chosen; see
+  nobody is emailed about an inquiry.
+- The database is not hosted yet; see
   [PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md).
 
 See [docs/VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md](docs/VEDANSH_MASTER_TECHNICAL_ASSESSMENT.md)

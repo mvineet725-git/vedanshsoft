@@ -2,9 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { VISITOR, captureWindowOpen, mockInquiryApi, openedUrls } from './helpers'
 
 // Runs against a second build with the form's API and the admin area switched on
-// (see playwright.config.ts). The API itself is mocked here; the backend has its own tests.
+// (see playwright.config.ts). The API itself is mocked here; api-tests/ has its own tests.
 
-const API = 'http://localhost:5280'
 const TOKEN_KEY = 'vss_admin_token'
 const LEAD = {
   enquiryId: 7, enquiryReferenceNumber: 'VSS-20261222-ABCDEFGHJ', fullName: VISITOR.name, mobileNumber: '+919876543210',
@@ -15,10 +14,10 @@ const LEAD = {
 /** Answers one API address and returns the request bodies it received. */
 async function mockApi(page: Page, path: string, status: number, body: object, method = 'GET') {
   const bodies: unknown[] = []
-  await page.route((url) => url.origin === API && url.pathname === path, async (route) => {
+  await page.route((url) => url.pathname === path, async (route) => {
     if (route.request().method() !== method) return route.fallback()
     bodies.push(route.request().postDataJSON())
-    await route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } })
+    await route.fulfill({ status, json: body })
   })
   return bodies
 }
@@ -60,7 +59,7 @@ test('a saved inquiry shows its reference number and is not emailed twice', asyn
 test('when the API is down the inquiry is emailed instead', async ({ page }) => {
   await captureWindowOpen(page)
   const emailed = await mockInquiryApi(page, { status: 200, body: { ok: true } })
-  await page.route(`${API}/**`, (route) => route.abort())
+  await page.route('**/api/enquiries', (route) => route.abort())
   await submitForm(page)
 
   await expect(page.locator('.enquiry-confirmation')).toContainText('We have received your inquiry')
@@ -77,7 +76,7 @@ test('the privacy policy says that inquiries are saved', async ({ page }) => {
 
 test('an ended session returns to sign-in, but a network problem does not sign out', async ({ page }) => {
   await signIn(page, 'Admin')
-  await page.route(`${API}/api/auth/me`, (route) => route.abort(), { times: 1 })
+  await page.route('**/api/auth/me', (route) => route.abort(), { times: 1 })
   await mockApi(page, '/api/enquiries', 401, {})
   await page.goto('/admin/enquiries')
 

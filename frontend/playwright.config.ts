@@ -27,10 +27,10 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      // The site as it will be once the backend is hosted (dist-api/), for with-api.spec.ts. Vite allows one preview per mode.
+      // The site as it will be once the database is connected (dist-api/), for with-api.spec.ts. Vite allows one preview per mode.
       command: 'npx vite build --outDir dist-api && npm run preview -- --outDir dist-api --mode with-api --port 4174 --strictPort',
       url: 'http://localhost:4174',
-      env: { VITE_ENQUIRY_API: 'true', VITE_ENABLE_ADMIN: 'true', VITE_API_BASE_URL: 'http://localhost:5280' },
+      env: { VITE_ENQUIRY_API: 'true', VITE_ENABLE_ADMIN: 'true' },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },

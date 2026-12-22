@@ -1,13 +1,13 @@
 # API Documentation
 
-Base URL (development): `http://localhost:5280`
+The API runs in the same Vercel project as the website, so its addresses start with
+`https://www.vedanshsoft.com`. On your computer, `npm run dev:api` starts it on `http://localhost:5280`
+and `npm run dev` passes `/api` on to it. All addresses are in
+[frontend/server/router.js](../frontend/server/router.js).
 
-Interactive Swagger UI is available at `/swagger` when running in the
-Development environment.
-
-All request/response bodies are JSON. Enum fields (`productInterestedIn`,
-`status`, etc.) are serialized as integers matching the C# enum order — see
-[backend/VedanshSoftware.Api/Models/ContactEnquiry.cs](../backend/VedanshSoftware.Api/Models/ContactEnquiry.cs).
+Bodies are JSON and need `Content-Type: application/json`. Choices such as `status` are numbers: the
+position in the lists of [frontend/server/enums.js](../frontend/server/enums.js). Errors have a `message`,
+or `errors` with a list of messages for each field. While no database is connected, every address answers 503.
 
 ## Public Endpoints
 
@@ -68,10 +68,9 @@ Submit a new inquiry. Rate limited to 5 requests per 10 minutes per IP address.
 }
 ```
 
-**Response `400`:** validation errors in the standard ASP.NET Core
-`ValidationProblemDetails` shape (`errors: { fieldName: [messages] }`).
+**Response `400`:** validation errors, `{ title, errors: { fieldName: [messages] } }`.
 
-**Response `429`:** rate limit exceeded.
+**Response `429`:** rate limit exceeded; the `Retry-After` header says how many seconds to wait.
 
 Submitting the same mobile number + product within 2 minutes returns the
 existing inquiry's confirmation instead of creating a duplicate record.
@@ -89,10 +88,9 @@ submission date, never the name, mobile, email or message.
 { "email": "admin@example.com", "password": "..." }
 ```
 
-Returns `{ token, expiresAt, email, displayName, roles }`. Tokens last 60 minutes
-by default (`Jwt:ExpiryMinutes`). Rate limited to
+Returns `{ token, expiresAt, email, displayName, roles }`. Tokens last 60 minutes. Rate limited to
 10 attempts per 15 minutes per IP. Account lockout after 5 failed attempts
-(15 minutes) is enforced by ASP.NET Identity independent of the rate limiter.
+(15 minutes) works independently of the rate limiter.
 
 ### `GET /api/auth/me`
 
@@ -106,7 +104,7 @@ Returns the current authenticated user's email and roles.
 
 Changes the signed-in user's password. Returns 200 with a new token in the same shape as login;
 every older session of this user ends at once. Returns 400 with field errors
-(`CurrentPassword: ["Incorrect password."]`, or the password rules). Shares the login rate limit.
+(`currentPassword: ["Incorrect password."]`, or the password rules). Shares the login rate limit.
 
 ### `GET /api/enquiries`
 
@@ -176,6 +174,12 @@ Requires the `Admin` role. Admins cannot disable or reset their own account here
 | `POST /api/admin/users/{id}/disable` | | The user is signed out at once and cannot sign in |
 | `POST /api/admin/users/{id}/enable` | | The user can sign in again |
 | `POST /api/admin/users/{id}/reset-password` | `newPassword` | Sets a new password and ends the user's sessions |
+
+## Work that is due
+
+`GET /api/jobs` sends emails that failed earlier and removes old personal details, then returns
+`{ ok: true }`. Called by the Uptime workflow and once a day by Vercel. Limited to 20 calls per 10 minutes
+per IP address.
 
 ## Health Check
 
