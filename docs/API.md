@@ -102,6 +102,11 @@ Returns `{ token, expiresAt, email, displayName, roles }`. Tokens last 60 minute
 
 Returns the current authenticated user's email and roles.
 
+### `POST /api/auth/logout`
+
+Ends this session at once, also for someone who has a copy of its token. The user stays signed in on
+other devices. Returns 204. Without a logout a session ends after 60 minutes.
+
 ### `POST /api/auth/change-password`
 
 ```json
@@ -175,7 +180,7 @@ Requires the `Admin` role. Admins cannot disable or reset their own account here
 
 | Request | Body | Effect |
 |---|---|---|
-| `GET /api/admin/users` | | `id`, `email`, `displayName`, `roles`, `createdAt`, `disabledAt` of every user |
+| `GET /api/admin/users` | | `id`, `email`, `displayName`, `roles`, `createdAt`, `disabledAt` of every user, and how many different contacts they have seen: `contactsToday`, `contactsBusiestDay` and `busiestDay` (last 90 days) |
 | `POST /api/admin/users` | `email`, `displayName`, `role` (`Admin` or `Staff`), `password` | Adds a user |
 | `POST /api/admin/users/{id}/disable` | | The user is signed out at once and cannot sign in |
 | `POST /api/admin/users/{id}/enable` | | The user can sign in again |

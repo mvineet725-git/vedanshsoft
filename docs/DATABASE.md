@@ -77,12 +77,24 @@ Standard ASP.NET Core Identity tables (`AspNetUsers`, `AspNetRoles`,
 with `DisplayName`, `CreatedAt` and `DisabledAt`. Passwords are stored only as PBKDF2 hashes, in the
 format of ASP.NET Core Identity ([passwords.js](../frontend/server/passwords.js)).
 
+### `ContactViews`
+
+| Column | Type | Notes |
+|---|---|---|
+| ViewedOn | date, PK | The day in India |
+| UserId | nvarchar(450), PK, FK → AspNetUsers | Who saw the contact details |
+| EnquiryId | int, PK, FK → ContactEnquiries | Whose contact details |
+
+One row for each contact a user has seen on a day: in a list, the details, the dashboard or an export. The
+**Users** page shows the numbers, so copying the whole list does not go unnoticed. Rows older than 90 days
+are deleted by `/api/jobs`.
+
 ### `RateLimits`
 
-How often something happened lately: inquiries and sign-in attempts of an address, attempts for an account,
-and emails ([rateLimit.js](../frontend/server/rateLimit.js) lists the limits). Also remembers for 90 days from
-which addresses an account signed in. Holds only a hash, never an address or email itself. Expired rows
-are deleted by `/api/jobs`.
+How often something happened lately: inquiries and sign-in attempts of an address, attempts for an
+account, and emails ([rateLimit.js](../frontend/server/rateLimit.js) lists the limits). Also remembers for
+90 days from which addresses an account signed in, and which sessions were ended with Log Out. Holds only
+a hash, never an address or email itself. Expired rows are deleted by `/api/jobs`.
 
 ## Enum Reference
 
@@ -91,7 +103,7 @@ See [docs/API.md](API.md) for the integer values of `ProductInterestedIn`,
 
 ## Changing the structure
 
-1. Add a new file with the next number, for example `004-lead-owner.sql`. Never edit an earlier file.
+1. Add a new file with the next number, for example `005-lead-owner.sql`. Never edit an earlier file.
 2. Every script runs each time, so write it to be harmless when repeated, for example
    `IF COL_LENGTH('ContactEnquiries', 'Owner') IS NULL ALTER TABLE ...`. Put `GO` on a line of its own
    before a statement that uses a column added just above it.

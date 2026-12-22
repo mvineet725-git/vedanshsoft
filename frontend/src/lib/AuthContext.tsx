@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, authStorage, ApiError, setSessionEndedHandler } from "./api";
+import { api, authStorage, ApiError, endSession, setSessionEndedHandler } from "./api";
 
 interface AuthUser {
   email: string;
@@ -62,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
-    authStorage.clearToken();
+    endSession();
     setUser(null);
   }, []);
 

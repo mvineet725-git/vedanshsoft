@@ -88,6 +88,42 @@ test('an ended session returns to sign-in, but a network problem does not sign o
   expect(await savedToken(page)).toBeNull()
 })
 
+test('logging out ends the session on the server too, without waiting for it', async ({ page }) => {
+  await signIn(page, 'Admin')
+  await mockApi(page, '/api/enquiries', 200, { items: [LEAD], totalCount: 1, page: 1, pageSize: 20, totalPages: 1 })
+  const ended: string[] = []
+  await page.route('**/api/auth/logout', (route) => {
+    ended.push(`${route.request().method()} ${route.request().headers().authorization}`)
+    return route.abort()
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/admin/enquiries')
+  const logOut = page.getByRole('button', { name: 'Log Out' })
+  await expect(logOut).toBeInViewport({ ratio: 1 }) // also on a phone
+  await logOut.click()
+
+  await expect(page).toHaveURL(/\/admin\/login$/)
+  expect(await savedToken(page)).toBeNull()
+  await expect.poll(() => ended).toEqual(['POST Bearer test-token'])
+})
+
+test('an administrator sees how many contacts each person has seen', async ({ page }) => {
+  await signIn(page, 'Admin')
+  const person = (email: string, seen: object) => ({ id: email, email, displayName: 'Person', roles: ['Staff'], disabledAt: null, ...seen })
+  await mockApi(page, '/api/admin/users', 200, [
+    person('busy@test.local', { contactsToday: 12, contactsBusiestDay: 1234, busiestDay: '2026-12-21T00:00:00.000Z' }),
+    person('new@test.local', { contactsToday: 0, contactsBusiestDay: null, busiestDay: null }),
+  ])
+  await page.goto('/admin/users')
+
+  const busy = page.getByRole('row', { name: /busy@test\.local/ })
+  await expect(busy).toContainText('12 today')
+  await expect(busy).toContainText('most: 1,234 on 21 Dec')
+  const fresh = page.getByRole('row', { name: /new@test\.local/ })
+  await expect(fresh).toContainText('0 today')
+  await expect(fresh).not.toContainText('most')
+})
+
 test('staff see neither the export nor user management', async ({ page }) => {
   await signIn(page, 'Staff')
   await mockApi(page, '/api/enquiries', 200, { items: [LEAD], totalCount: 1, page: 1, pageSize: 20, totalPages: 1 })

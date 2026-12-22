@@ -20,11 +20,13 @@ export const LIMITS = {
   // mean two emails, and Gmail blocks the mailbox at about 500 a day.
   confirmationEmail: { max: 1, minutes: DAY },
   notifiedEnquiries: { max: 150, minutes: DAY },
-  // Not a limit: remembers from which addresses an account signed in
+  // Not limits, but remembered in the same way: from which addresses an account signed in, and which
+  // sessions were ended with Log Out (for longer than a session lasts)
   knownAddress: { max: Infinity, minutes: 90 * DAY },
+  endedSession: { max: Infinity, minutes: DAY },
 };
 
-const keyOf = (/** @type {string} */ name, /** @type {string} */ who) =>
+export const keyOf = (/** @type {string} */ name, /** @type {string} */ who) =>
   createHash("sha256").update(`${name}|${process.env.JWT_SECRET ?? ""}|${who}`).digest("hex");
 
 /**

@@ -302,6 +302,52 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     expect((await call("POST", "/api/admin/users", { email: ADMIN.email.toUpperCase(), displayName: "x", role: "Staff", password: "Some-Password-1" }, { token: admin })).status).toBe(400);
   });
 
+  it("ends only this session when someone logs out, also for a copy of its token", async () => {
+    const user = await newUser("Staff", admin);
+    const other = await signIn(user);
+    const me = async (token: string) => (await call("GET", "/api/auth/me", undefined, { token })).status;
+    const logOut = async () => (await call("POST", "/api/auth/logout", undefined, { token: user.token })).status;
+    expect([await me(user.token), await me(other)]).toEqual([200, 200]);
+    expect(await logOut()).toBe(204);
+    expect([await me(user.token), await me(other), await logOut()]).toEqual([401, 200, 401]);
+  });
+
+  it("counts the different contacts each user has seen, for 90 days", async () => {
+    const user = await newUser("Staff", admin);
+    for (const mobileNumber of ["9000000001", "9000000002", "9000000003"]) await submit({ mobileNumber });
+    const view = async (path: string) => {
+      const { status, data } = await call("GET", path, undefined, { token: user.token });
+      expect(status).toBe(200);
+      return data;
+    };
+    const seen = async () => {
+      const { data } = await call("GET", "/api/admin/users", undefined, { token: admin });
+      const { contactsToday, contactsBusiestDay, busiestDay } = data.find((u: { id: string }) => u.id === user.id);
+      return [contactsToday, contactsBusiestDay, busiestDay];
+    };
+    const today = `${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date())}T00:00:00.000Z`;
+    expect(await seen()).toEqual([0, null, null]);
+    const page = "/api/enquiries?pageSize=2";
+    const [first] = await Promise.all(Array.from({ length: 4 }, () => view(page))); // in several windows at once
+    expect(await seen()).toEqual([2, 2, today]);
+    const details = `/api/enquiries/${first.items[0].enquiryId}`;
+    await view(details); // the same contact again
+    expect(await seen()).toEqual([2, 2, today]);
+    await view("/api/admin/dashboard-summary"); // shows the newest ten
+    expect(await seen()).toEqual([3, 3, today]);
+
+    await query("UPDATE ContactViews SET ViewedOn = DATEADD(day, -90, ViewedOn);");
+    await view(details);
+    await call("GET", "/api/jobs");
+    expect((await seen()).slice(0, 2)).toEqual([1, 3]);
+    await query("UPDATE ContactViews SET ViewedOn = DATEADD(day, -1, ViewedOn);");
+    await call("GET", "/api/jobs");
+    expect((await seen()).slice(0, 2)).toEqual([0, 1]);
+
+    await call("GET", "/api/admin/enquiries/export", undefined, { token: admin });
+    expect((await query("SELECT COUNT(*) AS total FROM ContactViews v JOIN AspNetUsers u ON u.Id = v.UserId WHERE u.Email = @email;", { email: ADMIN.email }))[0].total).toBe(3);
+  });
+
   it("keeps staff out of administrator functions", async () => {
     const { token } = await newUser("Staff", admin);
     const { data } = await submit();
@@ -421,7 +467,7 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
 
   // Keep this one last: it makes all tables again.
   it("brings a database of the first .NET version up to date and keeps what is in it", async () => {
-    await query(`DROP TABLE IF EXISTS EnquiryStatusHistory, EnquiryNotes, ContactEnquiries, AspNetRoleClaims, AspNetUserClaims, AspNetUserLogins,
+    await query(`DROP TABLE IF EXISTS ContactViews, EnquiryStatusHistory, EnquiryNotes, ContactEnquiries, AspNetRoleClaims, AspNetUserClaims, AspNetUserLogins,
                    AspNetUserRoles, AspNetUserTokens, AspNetUsers, AspNetRoles, RateLimits, __EFMigrationsHistory;`);
     const base = await readFile(new URL("../server/database/001-base.sql", import.meta.url), "utf8");
     await runScript(base.split(/^GO\s*$/m).slice(0, 3)); // the tables as they were in October 2026

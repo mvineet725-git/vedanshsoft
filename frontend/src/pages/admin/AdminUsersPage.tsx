@@ -9,9 +9,13 @@ interface AdminUser {
   displayName?: string;
   roles: string[];
   disabledAt?: string | null;
+  contactsToday: number;
+  contactsBusiestDay: number | null;
+  busiestDay: string | null;
 }
 
 const EMPTY_USER = { email: "", displayName: "", role: "Staff", password: "" };
+const dayText = (day: string) => new Date(day).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const PASSWORD_HINT = "At least 10 characters, with an upper-case letter, a digit and a symbol.";
 
 export default function AdminUsersPage() {
@@ -84,11 +88,11 @@ export default function AdminUsersPage() {
         <div className="data-table-wrap" style={{ border: "none" }}>
           <table className="data-table">
             <thead>
-              <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+              <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Contacts seen</th><th>Actions</th></tr>
             </thead>
             <tbody>
               {!users && !error && (
-                <tr><td colSpan={5} className="empty-state"><span className="spinner spinner-dark" /></td></tr>
+                <tr><td colSpan={6} className="empty-state"><span className="spinner spinner-dark" /></td></tr>
               )}
               {users?.map((user) => (
                 <tr key={user.id}>
@@ -96,6 +100,12 @@ export default function AdminUsersPage() {
                   <td>{user.email}</td>
                   <td>{user.roles.join(", ")}</td>
                   <td>{user.disabledAt ? "Disabled" : "Active"}</td>
+                  <td>
+                    {user.contactsToday.toLocaleString("en-IN")} today
+                    {user.busiestDay && (
+                      <div className="text-muted">most: {user.contactsBusiestDay?.toLocaleString("en-IN")} on {dayText(user.busiestDay)}</div>
+                    )}
+                  </td>
                   <td>
                     {user.email === me?.email ? (
                       <span className="text-muted">You</span>
@@ -116,6 +126,10 @@ export default function AdminUsersPage() {
           </table>
         </div>
       </div>
+      <p className="form-hint" style={{ marginBottom: "var(--space-6)" }}>
+        Contacts seen: how many different contacts someone has opened, in lists, details or an export. A number far
+        above their normal work can mean that the list is being copied. Kept for 90 days.
+      </p>
 
       {resetFor && (
         <form className="card" onSubmit={onReset} style={{ maxWidth: "480px", marginBottom: "var(--space-6)" }}>

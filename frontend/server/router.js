@@ -1,6 +1,7 @@
 // @ts-check
 /** The API: every address, who may use it, and what it does. See docs/API.md. */
-import { changePassword, isSignInConfigured, publicUser, requireUser, signIn } from "./auth.js";
+import { changePassword, isSignInConfigured, publicUser, requireUser, signIn, signOut } from "./auth.js";
+import { recordContactViews } from "./contactViews.js";
 import { isDatabaseConfigured, query } from "./db.js";
 import {
   addNote,
@@ -55,21 +56,22 @@ const ROUTES = [
 
   // For signed-in users
   ["GET", "/api/auth/me", async ({ request }) => json(publicUser(await requireUser(request)))],
+  ["POST", "/api/auth/logout", async ({ request }) => (await signOut(await requireUser(request)), noContent())],
   ["POST", "/api/auth/change-password", async ({ request }) => {
     const user = await requireUser(request);
     await limit(request, "signIn");
     return json(await changePassword(user, await readBody(request, changePasswordSchema)));
   }],
-  ["GET", "/api/admin/dashboard-summary", async ({ request }) => (await requireUser(request), json(await dashboardSummary()))],
-  ["GET", "/api/enquiries", async ({ request, url }) => (await requireUser(request), json(await searchEnquiries(check(searchSchema, filled(url)))))],
-  ["GET", `/api/enquiries/${ID}`, async ({ request, id }) => (await requireUser(request), json(await getEnquiry(Number(id))))],
+  ["GET", "/api/admin/dashboard-summary", async ({ request }) => showContacts(await requireUser(request), await dashboardSummary())],
+  ["GET", "/api/enquiries", async ({ request, url }) => showContacts(await requireUser(request), await searchEnquiries(check(searchSchema, filled(url))))],
+  ["GET", `/api/enquiries/${ID}`, async ({ request, id }) => showContacts(await requireUser(request), await getEnquiry(Number(id)))],
   ["PATCH", `/api/enquiries/${ID}/status`, async ({ request, id }) => {
     const user = await requireUser(request);
-    return json(await updateStatus(Number(id), await readBody(request, statusSchema), user));
+    return showContacts(user, await updateStatus(Number(id), await readBody(request, statusSchema), user));
   }],
   ["PUT", `/api/enquiries/${ID}/follow-up`, async ({ request, id }) => {
-    await requireUser(request);
-    return json(await updateFollowUp(Number(id), await readBody(request, followUpSchema)));
+    const user = await requireUser(request);
+    return showContacts(user, await updateFollowUp(Number(id), await readBody(request, followUpSchema)));
   }],
   ["POST", `/api/enquiries/${ID}/notes`, async ({ request, id }) => {
     const user = await requireUser(request);
@@ -81,12 +83,12 @@ const ROUTES = [
     const admin = await requireUser(request, "Admin");
     const enquiry = await anonymise(Number(id));
     console.info(`The personal details of inquiry ${id} were removed by ${admin.id}.`);
-    return json(enquiry);
+    return showContacts(admin, enquiry);
   }],
   ["GET", "/api/admin/enquiries/export", async ({ request }) => {
     const admin = await requireUser(request, "Admin");
     console.info(`All inquiries were exported by ${admin.id}.`);
-    return exportCsv();
+    return exportCsv(admin);
   }],
   ["GET", "/api/admin/users", async ({ request }) => (await requireUser(request, "Admin"), json(await listUsers()))],
   ["POST", "/api/admin/users", async ({ request }) => {
@@ -104,6 +106,13 @@ const ROUTES = [
   }],
 ];
 const COMPILED = ROUTES.map(([method, address, handler]) => ({ method, pattern: new RegExp(`^${address}/?$`), handler }));
+
+/** Answers with one or more inquiries, and records that this user has seen their contact details. */
+async function showContacts(/** @type {import("./auth.js").User} */ user, /** @type {any} */ result) {
+  const shown = result.items ?? result.recentEnquiries ?? [result];
+  await recordContactViews(user, shown.map((/** @type {{ enquiryId: number }} */ enquiry) => enquiry.enquiryId));
+  return json(result);
+}
 
 /** @type {Handler} */
 async function createEnquiry({ request, later }) {

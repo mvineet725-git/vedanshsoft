@@ -4,13 +4,13 @@ import { SignJWT, jwtVerify } from "jose";
 import { query } from "./db.js";
 import { HttpError, invalid } from "./http.js";
 import { hashPassword, passwordProblems, verifyPassword } from "./passwords.js";
-import { countUse, forgetUses, isCounted, limitFor } from "./rateLimit.js";
+import { countUse, forgetUses, isCounted, keyOf, limitFor } from "./rateLimit.js";
 
 const ISSUER = "VedanshSoftwareServices";
 const AUDIENCE = "VedanshSoftwareServicesAdmin";
 const SESSION_MINUTES = 60;
 
-/** @typedef {{ id: string, email: string, displayName: string | null, roles: string[], securityStamp: string | null, disabledAt: Date | null }} User */
+/** @typedef {{ id: string, email: string, displayName: string | null, roles: string[], securityStamp: string | null, disabledAt: Date | null, sessionId?: string }} User */
 
 const USER_COLUMNS = `u.Id AS id, u.Email AS email, u.DisplayName AS displayName, u.SecurityStamp AS securityStamp, u.DisabledAt AS disabledAt,
   (SELECT STRING_AGG(r.Name, ',') FROM AspNetUserRoles ur JOIN AspNetRoles r ON r.Id = ur.RoleId WHERE ur.UserId = u.Id) AS roles`;
@@ -38,6 +38,7 @@ async function session(/** @type {User} */ user) {
   const expiresAt = new Date(Date.now() + SESSION_MINUTES * 60_000);
   const token = await new SignJWT({ stamp: stampHash(user) })
     .setProtectedHeader({ alg: "HS256" })
+    .setJti(randomUUID())
     .setSubject(user.id)
     .setIssuer(ISSUER)
     .setAudience(AUDIENCE)
@@ -61,15 +62,25 @@ export async function requireUser(request, role) {
   const key = secret();
   let claims;
   try {
-    claims = (await jwtVerify(token, key, { issuer: ISSUER, audience: AUDIENCE, algorithms: ["HS256"] })).payload;
+    claims = (await jwtVerify(token, key, { issuer: ISSUER, audience: AUDIENCE, algorithms: ["HS256"], requiredClaims: ["jti"] })).payload;
   } catch {
     throw signInAgain;
   }
-  const [row] = await query(`SELECT ${USER_COLUMNS} FROM AspNetUsers u WHERE u.Id = @id;`, { id: claims.sub ?? "" });
+  // A session that was ended with Log Out stays ended, also for a copy of its token.
+  const [row] = await query(
+    `SELECT ${USER_COLUMNS} FROM AspNetUsers u
+     WHERE u.Id = @id AND NOT EXISTS (SELECT 1 FROM RateLimits WHERE LimitKey = CAST(@session AS char(64)) AND ExpiresAt > @now);`,
+    { id: claims.sub ?? "", session: keyOf("endedSession", String(claims.jti)), now: new Date() }
+  );
   const user = row && toUser(row);
   if (!user || user.disabledAt || claims.stamp !== stampHash(user)) throw signInAgain;
   if (role && !user.roles.includes(role)) throw new HttpError(403, { message: "Your account may not do this." });
-  return user;
+  return { ...user, sessionId: claims.jti };
+}
+
+/** Ends the session of this request. The user stays signed in on other devices. */
+export async function signOut(/** @type {User} */ user) {
+  await countUse("endedSession", String(user.sessionId));
 }
 
 /**

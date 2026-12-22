@@ -1,4 +1,5 @@
 // @ts-check
+import { recordContactViews } from "./contactViews.js";
 import { query } from "./db.js";
 import { CLOSED_REASONS, PRODUCTS, STATUSES } from "./enums.js";
 
@@ -16,12 +17,13 @@ export function csvValue(/** @type {unknown} */ value) {
 }
 
 /** Every inquiry as a CSV file. */
-export async function exportCsv() {
+export async function exportCsv(/** @type {import("./auth.js").User} */ admin) {
   const rows = await query(
-    `SELECT EnquiryReferenceNumber, FullName, MobileNumber, Email, OrganizationName, City, ProductInterestedIn, Status, CreatedAt,
+    `SELECT EnquiryId, EnquiryReferenceNumber, FullName, MobileNumber, Email, OrganizationName, City, ProductInterestedIn, Status, CreatedAt,
        ClosedReason, UtmSource, UtmMedium, UtmCampaign
      FROM ContactEnquiries ORDER BY CreatedAt DESC, EnquiryId DESC;`
   );
+  await recordContactViews(admin, rows.map((r) => r.EnquiryId));
   const lines = rows.map((r) =>
     [
       r.EnquiryReferenceNumber,

@@ -1,4 +1,5 @@
 // @ts-check
+import { removeOldContactViews } from "./contactViews.js";
 import { anonymiseClosedBefore } from "./enquiries.js";
 import { sendDueEmails } from "./outbox.js";
 import { removeExpiredLimits } from "./rateLimit.js";
@@ -11,6 +12,7 @@ import { removeExpiredLimits } from "./rateLimit.js";
 export async function runJobs() {
   await sendDueEmails();
   await removeExpiredLimits();
+  await removeOldContactViews();
   // Off until the owner has chosen how long to keep the details of closed inquiries.
   const months = Number(process.env.RETENTION_MONTHS || 0);
   if (Number.isInteger(months) && months > 0) {

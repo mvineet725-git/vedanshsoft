@@ -95,6 +95,15 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
   return (isJson ? await response.json() : undefined) as T;
 }
 
+/** Signs out here and ends the session on the server. Nobody has to wait for that, or for a server that does not answer. */
+export function endSession() {
+  const token = authStorage.getToken();
+  authStorage.clearToken();
+  if (!token) return;
+  const headers = { Authorization: `Bearer ${token}` };
+  void fetch("/api/auth/logout", { method: "POST", headers, keepalive: true }).catch(() => undefined);
+}
+
 export const api = {
   get: <T>(path: string, auth = false, options: RequestInit = {}) => request<T>(path, { ...options, method: "GET", auth }),
   post: <T>(path: string, body?: unknown, auth = false, options: RequestInit = {}) =>

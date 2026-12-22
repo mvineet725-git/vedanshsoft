@@ -2,14 +2,24 @@
 import { randomUUID } from "node:crypto";
 import { newStamp, normalized, setPassword } from "./auth.js";
 import { isDuplicate, query, time } from "./db.js";
+import { todayInIndia } from "./enquiries.js";
 import { badRequest, invalid, notFound } from "./http.js";
 import { hashPassword, passwordProblems } from "./passwords.js";
 
 export async function listUsers() {
   const rows = await query(
-    `SELECT TOP (200) u.Id AS id, u.Email AS email, u.DisplayName AS displayName, u.CreatedAt AS createdAt, u.DisabledAt AS disabledAt,
-       (SELECT STRING_AGG(r.Name, ',') FROM AspNetUserRoles ur JOIN AspNetRoles r ON r.Id = ur.RoleId WHERE ur.UserId = u.Id) AS roles
-     FROM AspNetUsers u ORDER BY u.Email;`
+    `WITH seen AS (
+       SELECT UserId, ViewedOn, COUNT(*) AS Contacts,
+         ROW_NUMBER() OVER (PARTITION BY UserId ORDER BY COUNT(*) DESC, ViewedOn DESC) AS Place
+       FROM ContactViews GROUP BY UserId, ViewedOn)
+     SELECT TOP (200) u.Id AS id, u.Email AS email, u.DisplayName AS displayName, u.CreatedAt AS createdAt, u.DisabledAt AS disabledAt,
+       (SELECT STRING_AGG(r.Name, ',') FROM AspNetUserRoles ur JOIN AspNetRoles r ON r.Id = ur.RoleId WHERE ur.UserId = u.Id) AS roles,
+       ISNULL(today.Contacts, 0) AS contactsToday, busiest.Contacts AS contactsBusiestDay, busiest.ViewedOn AS busiestDay
+     FROM AspNetUsers u
+     LEFT JOIN seen today ON today.UserId = u.Id AND today.ViewedOn = CAST(@today AS date)
+     LEFT JOIN seen busiest ON busiest.UserId = u.Id AND busiest.Place = 1
+     ORDER BY u.Email;`,
+    { today: todayInIndia() }
   );
   return rows.map((row) => ({ ...row, roles: row.roles ? row.roles.split(",") : [] }));
 }

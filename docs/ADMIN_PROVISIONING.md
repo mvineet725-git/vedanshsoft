@@ -34,5 +34,9 @@ An Admin does this under **Users** in the dashboard:
 - **Reset password** for someone who forgot it.
 - **Disable** someone who leaves. They are signed out at once.
 
+**Contacts seen** shows how many different contacts each person has opened today, and on their busiest day of
+the last 90 days. A number far above their normal work can mean that someone is copying the list. Tell your
+staff that this is recorded.
+
 If the only Admin cannot sign in any more, run `npm run db:migrate` with a **new** `ADMIN_SEED_EMAIL` and an
 `ADMIN_SEED_PASSWORD`, sign in, reset the old account, then remove both lines.
