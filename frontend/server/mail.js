@@ -6,10 +6,13 @@ import { createTransport } from "nodemailer";
 
 const RETRY_DELAY_MS = 1_000;
 
-/** The mail settings, or null while GMAIL_APP_PASSWORD is not set. */
+/**
+ * The mail settings, or null while GMAIL_APP_PASSWORD holds no app password: 16 letters that Google
+ * makes. Gmail refuses the password of the account itself, so a sign-in with that is not even tried.
+ */
 export function mailSettings() {
   const password = (process.env.GMAIL_APP_PASSWORD ?? "").replace(/\s+/g, "");
-  if (!password) return null;
+  if (process.env.SMTP_HOST ? !password : !/^[a-z0-9]{16}$/i.test(password)) return null;
   const user = process.env.GMAIL_USER || "vedanshsoft@gmail.com";
   return { user, password, notifyTo: process.env.INQUIRY_NOTIFY_TO || user };
 }

@@ -1,9 +1,10 @@
 name: Email check
 
 # Can the site send inquiry emails? This is separate from Uptime, so that a red Uptime always means
-# that the site itself has a problem. Until GMAIL_APP_PASSWORD is set in Vercel, a run stays green
-# and shows a warning. After that it fails when the mail server refuses the sign-in, for example
-# because the app password was revoked, and GitHub emails the account that owns this workflow.
+# that the site itself has a problem. Until GMAIL_APP_PASSWORD in Vercel holds an app password from
+# Google, a run stays green and shows a warning. After that it fails when the mail server refuses the
+# sign-in, for example because the app password was revoked, and GitHub emails the account that owns
+# this workflow.
 on:
   schedule:
     - cron: "20 */3 * * *"
@@ -31,7 +32,7 @@ jobs:
               echo "OK    the mail server accepts the sign-in"
               exit 0
             elif grep -qF 'not set up' <<<"$answer"; then
-              echo "::warning title=Email is not set up yet::The contact form still opens WhatsApp. To get an email copy too, set GMAIL_APP_PASSWORD in Vercel."
+              echo "::warning title=Email is not set up yet::The contact form still opens WhatsApp. To get an email copy too, save an app password from Google (16 letters) as GMAIL_APP_PASSWORD in Vercel."
               exit 0
             fi
             echo "Try $attempt: $answer"

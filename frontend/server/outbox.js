@@ -76,7 +76,7 @@ async function confirmToVisitor(/** @type {any} */ enquiry, /** @type {(email: o
 export async function sendDueEmails() {
   const settings = mailSettings();
   if (!settings) {
-    console.error("GMAIL_APP_PASSWORD is not set, so nobody is told about new inquiries. They are saved and wait for up to 48 hours.");
+    console.error("GMAIL_APP_PASSWORD holds no app password, so nobody is told about new inquiries. They are saved and wait for up to 48 hours.");
     return;
   }
   const mailer = createMailer(settings);

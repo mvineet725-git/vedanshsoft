@@ -7,11 +7,11 @@
  * still opens WhatsApp exactly as before; this runs alongside it and never blocks it.
  *
  * Settings (Vercel > Project > Settings > Environment Variables, then redeploy):
- *   GMAIL_APP_PASSWORD  Required. A Google "App password" for GMAIL_USER, never the account password.
+ *   GMAIL_APP_PASSWORD  Required. A Google "App password" (16 letters) for GMAIL_USER, never the account password.
  *   GMAIL_USER          Optional. The Gmail account that sends the copy. Default: vedanshsoft@gmail.com
  *   INQUIRY_NOTIFY_TO   Optional. Where the copies go. Default: GMAIL_USER
  *   SMTP_HOST/SMTP_PORT Optional. Default smtp.gmail.com:465. Only for testing against another server.
- * Without GMAIL_APP_PASSWORD the function answers 503 and sends nothing.
+ * Without an app password the function answers 503 and sends nothing.
  *
  * A temporary mail failure is tried once more. inquiry-health.js reports when email is broken.
  *

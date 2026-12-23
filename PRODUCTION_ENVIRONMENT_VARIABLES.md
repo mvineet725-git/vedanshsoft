@@ -29,7 +29,7 @@ Server-side only: these are read by the functions at request time and never reac
 
 | Variable | Purpose | Mandatory? | Where to configure |
 |---|---|---|---|
-| `GMAIL_APP_PASSWORD` | A Google **App Password** for the sending Gmail account (needs 2-Step Verification on that account; never the account's login password). Without it the function answers `503 not_configured` and sends nothing, and the inquiry form still opens WhatsApp as before. | Yes, to receive emailed inquiry copies | Vercel project environment variables (Production), marked **Sensitive**. Never commit it, paste it in chat, or share it |
+| `GMAIL_APP_PASSWORD` | A Google **App Password** (16 letters) for the sending Gmail account (needs 2-Step Verification on that account; never the account's login password). Without it the function answers `503 not_configured` and sends nothing, and the inquiry form still opens WhatsApp as before. | Yes, to receive emailed inquiry copies | Vercel project environment variables (Production), marked **Sensitive**. Never commit it, paste it in chat, or share it |
 | `GMAIL_USER` | The Gmail account that sends the copies. | No (defaults to `vedanshsoft@gmail.com`) | Vercel project environment variables, if overriding |
 | `INQUIRY_NOTIFY_TO` | The inbox that receives the copies. | No (defaults to `GMAIL_USER`) | Vercel project environment variables, if overriding |
 | `SMTP_HOST` / `SMTP_PORT` | Mail server override, for testing against another server only. | No (defaults to `smtp.gmail.com` / `465`) | Leave unset in production |

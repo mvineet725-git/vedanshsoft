@@ -55,7 +55,11 @@ beforeEach(() => {
 });
 afterEach(() => {
   delete process.env.GMAIL_APP_PASSWORD;
+  vi.unstubAllEnvs();
 });
+
+/** GMAIL_APP_PASSWORD before the email is set up: empty, or the password of the account, which Gmail refuses here. */
+const NO_APP_PASSWORD = ["", "My-Own-Gmail-Password"];
 
 describe("POST /api/inquiry", () => {
   it("emails a valid inquiry to the business inbox only", async () => {
@@ -117,11 +121,11 @@ describe("POST /api/inquiry", () => {
     expect(mail.replyTo).toBeUndefined();
   });
 
-  it("answers 503 and sends nothing until the app password is set", async () => {
-    delete process.env.GMAIL_APP_PASSWORD;
+  it.each(NO_APP_PASSWORD)("answers 503 and sends nothing until there is an app password (%j)", async (password) => {
+    process.env.GMAIL_APP_PASSWORD = password;
     const response = await post(valid);
     expect(response.status).toBe(503);
-    expect(sendMail).not.toHaveBeenCalled();
+    expect(createTransport).not.toHaveBeenCalled();
   });
 
   it("quietly accepts bot submissions with the honeypot filled, without sending", async () => {
@@ -242,11 +246,17 @@ describe("GET /api/inquiry-health", () => {
     expect(await failed.json()).toEqual({ ok: false });
   });
 
-  it("says when the email is not set up yet, without contacting a mail server", async () => {
-    delete process.env.GMAIL_APP_PASSWORD;
+  it.each(NO_APP_PASSWORD)("says that the email is not set up yet, without contacting a mail server (%j)", async (password) => {
+    process.env.GMAIL_APP_PASSWORD = password;
     const response = await (await freshHealthCheck())();
     expect(response.status).toBe(503);
-    expect(await response.json()).toEqual({ ok: false, message: "The email copy is not set up yet." });
-    expect(verify).not.toHaveBeenCalled();
+    expect(await response.json()).toEqual({ ok: false, message: expect.stringContaining("not set up yet") });
+    expect(createTransport).not.toHaveBeenCalled();
+  });
+
+  it("accepts any password for another mail server", async () => {
+    vi.stubEnv("SMTP_HOST", "mail.example.com");
+    process.env.GMAIL_APP_PASSWORD = "any-other";
+    expect((await (await freshHealthCheck())()).status).toBe(200);
   });
 });

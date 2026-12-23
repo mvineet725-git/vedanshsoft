@@ -42,7 +42,7 @@ async function check(/** @type {{ user: string, password: string }} */ settings)
 export async function GET() {
   const settings = mailSettings();
   // The Email check workflow looks for "not set up": that is a note there, not an alarm.
-  if (!settings) return answer(false, "The email copy is not set up yet.");
+  if (!settings) return answer(false, "The email copy is not set up yet. It needs an app password from Google (16 letters) as GMAIL_APP_PASSWORD.");
   if (last && Date.now() < last.until) return answer(last.ok);
   running ??= check(settings).finally(() => {
     running = null;

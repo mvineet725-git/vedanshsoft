@@ -85,7 +85,8 @@ only does what is already due.
   something fails. Red means that the site itself has a problem. Add
   `expect "/api/health" 200 "healthy"` there once the database is connected.
 - `.github/workflows/email-check.yml` checks every 3 hours that inquiry emails can be sent. It stays green
-  with a warning until `GMAIL_APP_PASSWORD` is set. After that it fails when the sign-in stops working.
+  with a warning until `GMAIL_APP_PASSWORD` holds an app password from Google (16 letters, not the
+  password of the account). After that it fails when the sign-in stops working.
 - Errors are in Vercel > Project > Logs. Logs hold reference numbers and user ids, never names or numbers.
   `CRITICAL: gave up on the emails` means that you must contact that visitor yourself.
 

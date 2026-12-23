@@ -93,7 +93,7 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
   beforeEach(async () => {
     await settle();
     sendMail.mockReset().mockResolvedValue({});
-    process.env.GMAIL_APP_PASSWORD = "for tests";
+    process.env.GMAIL_APP_PASSWORD = "abcdefghijklmnop";
     delete process.env.RETENTION_MONTHS;
     await query("DELETE FROM ContactEnquiries; DELETE FROM RateLimits;");
   });
@@ -509,7 +509,7 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     expect((await submit()).status).toBe(200);
     await settle();
     await query("UPDATE ContactEnquiries SET CreatedAt = DATEADD(hour, -49, SYSUTCDATETIME());");
-    process.env.GMAIL_APP_PASSWORD = "for tests";
+    process.env.GMAIL_APP_PASSWORD = "abcdefghijklmnop";
     await sendDueEmails();
     expect(sendMail).not.toHaveBeenCalled();
   });
