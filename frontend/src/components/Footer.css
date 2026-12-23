@@ -54,10 +54,13 @@ main:has(> .final-cta-section:last-child, > .about-approach-section:last-child) 
 
 .footer-bottom {
   margin-top: var(--space-8);
-  padding-top: var(--space-5);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: var(--fs-xs);
   color: #8ea0bd;
+}
+
+.footer-bottom p {
+  padding-top: var(--space-5);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 @media (max-width: 900px) {

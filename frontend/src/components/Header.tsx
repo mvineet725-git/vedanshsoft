@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import Logo from "./Logo";
 import { track } from "../lib/analytics";
@@ -19,13 +19,6 @@ const NAV_LINKS = [
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
 
   return (
     <header className="site-header">
@@ -60,6 +53,15 @@ export default function Header() {
             Request a Demo
           </Link>
         </nav>
+
+        {/* Phones and tablets: keeps the demo request one tap away while the menu is closed. */}
+        <Link
+          to="/contact?demo=true"
+          className="btn btn-primary site-header-demo"
+          onClick={() => track("demo_cta_click", { page: "header_mobile" })}
+        >
+          Free Demo
+        </Link>
 
         <button
           className="menu-toggle"

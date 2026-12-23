@@ -43,7 +43,7 @@
 
 .product-card-preview {
   position: relative;
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-3);
@@ -160,5 +160,12 @@
 
   .product-card-metric:nth-child(3) {
     display: none;
+  }
+}
+
+/* The narrowest phones: room for the whole product name. */
+@media (max-width: 359px) {
+  .product-card-band {
+    padding-inline: var(--space-5);
   }
 }

@@ -64,6 +64,10 @@
   flex-shrink: 0;
 }
 
+.site-header .site-header-demo {
+  display: none;
+}
+
 .menu-toggle {
   display: none;
   flex-direction: column;
@@ -86,9 +90,43 @@
   transition: transform var(--transition-base), opacity var(--transition-base);
 }
 
+/* The three lines become an X while the menu is open. */
+.menu-toggle[aria-expanded="true"] span:first-child {
+  transform: translateY(7.5px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] span:last-child {
+  transform: translateY(-7.5px) rotate(-45deg);
+}
+
 @media (max-width: 1080px) {
+  .site-header-inner {
+    gap: var(--space-2);
+  }
+
+  .site-header .site-header-demo {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-left: auto;
+    min-height: 40px;
+    padding: 0.4rem 0.85rem;
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+  }
+
+  /* The open menu has its own, larger demo button. */
+  .site-nav.is-open + .site-header-demo {
+    visibility: hidden;
+  }
+
   .menu-toggle {
     display: flex;
+    /* Lines the icon up with the content below; the 44px touch area stays. */
+    margin-right: -10px;
   }
 
   .site-nav {
@@ -97,17 +135,26 @@
     left: 100%;
     width: 100%;
     height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
     background: #fff;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
     padding: var(--space-6) var(--space-5);
-    transition: left var(--transition-base);
+    /* Hidden as well as off the screen, so the keyboard and screen readers skip the closed menu. */
+    visibility: hidden;
+    transition: left var(--transition-base), visibility var(--transition-base);
     overflow-y: auto;
   }
 
   .site-nav.is-open {
     left: 0;
+    visibility: visible;
+  }
+
+  /* The page behind the open menu does not scroll. */
+  html:has(.site-nav.is-open) {
+    overflow: hidden;
   }
 
   .site-nav ul {
@@ -133,5 +180,12 @@
   .site-header-cta {
     margin-top: var(--space-5);
     text-align: center;
+  }
+}
+
+/* No room beside the logo on the very narrowest phones; the menu still has the button. */
+@media (max-width: 359px) {
+  .site-header .site-header-demo {
+    display: none;
   }
 }

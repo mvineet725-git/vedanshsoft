@@ -2,6 +2,11 @@ import { expect, test } from '@playwright/test'
 import { collectErrors } from './helpers'
 
 const CORE_PAGES = ['/', '/societysphere', '/educationsphere', '/contact', '/pricing', '/about', '/faq', '/privacy-policy']
+const OTHER_PAGES = [
+  '/solutions', '/industries', '/solutions/cooperative-housing-society-software', '/solutions/school-management-software',
+  '/solutions/coaching-institute-management-software', '/demo/society', '/demo/education', '/how-we-work', '/resources',
+  '/articles', '/articles/digitize-housing-society-management', '/terms-of-use',
+]
 
 for (const path of CORE_PAGES) {
   test(`${path} renders with one H1 and one canonical, without errors`, async ({ page }) => {
@@ -68,6 +73,92 @@ test('mobile menu opens and navigates', async ({ page, isMobile }) => {
   await expect(page).toHaveURL(/\/educationsphere$/)
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
 })
+
+test('the header stays on the screen, and its demo button leads to the form', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await page.locator('footer').scrollIntoViewIfNeeded()
+  const demo = page.locator('header').getByRole('link', { name: isMobile ? 'Free Demo' : 'Request a Demo' })
+  await expect(demo).toBeInViewport({ ratio: 1 })
+  await demo.click()
+  await expect(page).toHaveURL(/\/contact\?demo=true$/)
+  await expect(page.getByRole('heading', { name: 'Request a Free Demo' })).toBeInViewport({ ratio: 1 })
+})
+
+test('a page opened from the footer starts at its top', async ({ page }) => {
+  await page.goto('/')
+  for (const [name, path] of [['Pricing', '/pricing'], ['About Us', '/about'], ['Pricing', '/pricing']]) {
+    const link = page.locator('footer').getByRole('link', { name, exact: true })
+    await link.scrollIntoViewIfNeeded()
+    await link.click()
+    await expect(page).toHaveURL(path)
+    await expect(page.locator('h1')).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  }
+})
+
+test('the mobile menu works in the middle of a page', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile layout only')
+  await page.goto('/')
+  await page.locator('.process-steps').scrollIntoViewIfNeeded()
+  const position = await page.evaluate(() => window.scrollY)
+  expect(position).toBeGreaterThan(2000)
+
+  const menu = page.locator('.site-nav')
+  await expect(menu).toBeHidden() // also for the keyboard and screen readers
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(menu.getByRole('link', { name: 'Home' })).toBeInViewport({ ratio: 1 })
+  await expect(menu.getByRole('link', { name: 'Request a Demo' })).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe('hidden') // the page behind stands still
+
+  await page.getByRole('button', { name: 'Close menu' }).click()
+  await expect(menu).toBeHidden()
+  expect(await page.evaluate(() => window.scrollY)).toBe(position)
+})
+
+test('tapping a city on a phone shows its answer on the screen', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile layout only')
+  await page.goto('/')
+  for (const city of ['Mumbai', 'Kochi']) { // the first one and the last one, which has to be swiped to
+    await page.locator('.city-chip', { hasText: city }).click()
+    await expect(page.locator('.city-detail h3')).toContainText(city)
+    await expect(page.locator('.city-detail h3')).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('the home page shows real screens, labelled as demo data', async ({ page }) => {
+  await page.goto('/')
+  const images = page.locator('.explore-scenario-card img')
+  await expect(images).toHaveCount(4)
+  for (const img of await images.all()) {
+    await expect(img).toHaveAttribute('loading', 'lazy')
+    await expect(img).toHaveAttribute('alt', /with demo data$/)
+    await img.scrollIntoViewIfNeeded()
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBe(720)
+  }
+  await expect(page.locator('.explore-scenario-note')).toContainText('No customer data is shown')
+})
+
+for (const path of [...CORE_PAGES, ...OTHER_PAGES]) {
+  test(`${path} fits on phones, tablets and laptops`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sets its own widths')
+    await page.goto(path)
+    await expect(page.locator('h1')).toBeVisible() // most pages load their content after the start
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [320, 360, 390, 768, 1100]) {
+      await page.setViewportSize({ width, height: 900 })
+      // The page does not scroll sideways, so whatever is past the right edge cannot be reached.
+      const cutOff = () => page.locator('main *').evaluateAll((elements) => elements.filter((element) => {
+        const box = element.getBoundingClientRect()
+        if (box.width < 2 || box.right <= document.documentElement.clientWidth + 1 || element.closest('svg')) return false
+        for (let parent = element.parentElement; parent && parent.tagName !== 'MAIN'; parent = parent.parentElement) {
+          if (/auto|scroll/.test(getComputedStyle(parent).overflowX)) return false // meant to be swiped, like a table
+        }
+        return true
+      }).map((element) => `${element.tagName.toLowerCase()}.${element.className}`))
+      await expect.poll(cutOff, `cut off at ${width}px`).toEqual([])
+    }
+  })
+}
 
 test('demo booking links open the Google Calendar booking page', async ({ page }) => {
   const booking = 'https://calendar.app.google/4kXPcC5JfvinYgqFA'

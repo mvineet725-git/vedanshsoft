@@ -66,6 +66,26 @@
   transform: none;
 }
 
+/* Phones: the main buttons of a section fill the width, so they line up and are easy to tap.
+   A text that doesn't fit goes on a second line instead of sticking out of the screen. */
+@media (max-width: 480px) {
+  .btn {
+    padding-inline: 1rem;
+  }
+
+  .btn:not(.btn-sm) {
+    white-space: normal;
+    text-align: center;
+  }
+
+  .hero-ctas .btn,
+  .solution-hero-ctas .btn,
+  .industry-landing-ctas .btn,
+  .product-card-ctas .btn {
+    flex: 1 1 100%;
+  }
+}
+
 /* ---------- Cards ---------- */
 .card {
   background: var(--color-white);

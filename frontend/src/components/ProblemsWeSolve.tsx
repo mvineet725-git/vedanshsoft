@@ -32,7 +32,7 @@ export default function ProblemsWeSolve() {
         {problems.map((p) => (
           <div className="problem-card" key={p.problem}>
             <div className="problem-card-issue">
-              <Icon name="clock" size={18} />
+              <Icon name={p.icon} size={18} />
               <span>{p.problem}</span>
             </div>
             <div className="problem-card-solution">

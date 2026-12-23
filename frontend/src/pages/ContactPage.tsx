@@ -1,4 +1,5 @@
-import { useSearchParams } from "react-router-dom";
+import { useEffect } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import Seo from "../components/Seo";
 import { staticPageSeo } from "../lib/pageMeta";
@@ -24,6 +25,13 @@ export default function ContactPage() {
   const [searchParams] = useSearchParams();
   const productParam = searchParams.get("product");
   const cityParam = searchParams.get("city");
+  const wantsDemo = searchParams.get("demo") === "true";
+  const { key } = useLocation();
+
+  // On phones and small tablets the form sits below the contact details, so demo links go straight to it.
+  useEffect(() => {
+    if (wantsDemo && window.matchMedia("(max-width: 900px)").matches) document.getElementById("inquiry-form")?.scrollIntoView();
+  }, [wantsDemo, key]);
 
   const product = productFromParam(productParam);
   const defaultProduct: ProductInterest | undefined = product?.productInterest;
@@ -120,11 +128,13 @@ export default function ContactPage() {
             <SocialLinks variant="contact" page="contact" />
           </div>
 
-          <MultiStepEnquiryForm
-            source={EnquirySource.ContactPage}
-            defaultProduct={defaultProduct}
-            defaultCity={cityParam ?? undefined}
-          />
+          <div id="inquiry-form">
+            <MultiStepEnquiryForm
+              source={EnquirySource.ContactPage}
+              defaultProduct={defaultProduct}
+              defaultCity={cityParam ?? undefined}
+            />
+          </div>
         </div>
       </section>
     </Layout>

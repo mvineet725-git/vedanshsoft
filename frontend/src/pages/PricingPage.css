@@ -112,6 +112,17 @@
 
 @media (max-width: 760px) {
   .pricing-plans-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Small phones: room for the long button texts on one line. */
+@media (max-width: 480px) {
+  .pricing-plan {
+    padding: var(--space-5);
+  }
+
+  .pricing-plan .btn {
+    padding-inline: var(--space-3);
   }
 }

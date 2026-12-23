@@ -17,12 +17,65 @@
 }
 
 .explore-scenario-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* The two products' screens differ slightly in height; showing the top part makes all cards equal. */
+.explore-scenario-screen {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.explore-scenario-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-grow: 1;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+.explore-scenario-product {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}
+
+.explore-scenario-product.tone-society {
+  color: var(--ss-700);
+}
+
+.explore-scenario-product.tone-education {
+  color: var(--es-700);
+}
+
+.explore-scenario-body h4 {
+  margin-bottom: var(--space-2);
+}
+
+.explore-scenario-note {
+  margin-top: var(--space-5);
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 640px) {
+  .explore-scenario-body {
+    padding: var(--space-5);
+  }
 }
 
 .explore-scenario-link {
   display: inline-block;
-  margin-top: var(--space-3);
+  /* At the bottom of the card, so the links of two cards in a row line up. */
+  margin-top: auto;
+  padding-top: var(--space-3);
   font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--color-royal-600);

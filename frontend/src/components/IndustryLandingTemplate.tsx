@@ -39,7 +39,7 @@ export default function IndustryLandingTemplate({ content }: { content: Industry
           <span className="eyebrow">{content.eyebrow}</span>
           <h1>{content.headline}</h1>
           <p>{content.intro}</p>
-          <div style={{ display: "flex", gap: "var(--space-4)", marginTop: "var(--space-6)", flexWrap: "wrap" }}>
+          <div className="industry-landing-ctas">
             <Link to={product.path} className="btn btn-secondary" style={{ borderColor: "#fff", color: "#fff" }}>
               Explore {product.name}
             </Link>

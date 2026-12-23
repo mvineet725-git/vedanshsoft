@@ -1,5 +1,5 @@
-import { lazy, Suspense, type ReactNode } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { lazy, Suspense, useLayoutEffect, useRef, type ReactNode } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
 import { AuthProvider } from "./lib/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoadErrorBoundary from "./components/LoadErrorBoundary";
@@ -52,6 +52,21 @@ function RedirectTo({ to }: { to: string }) {
   return <Navigate to={`${to}${search}${hash}`} replace />;
 }
 
+// A new page opens at its top. Without this it opens as far down as the previous page was scrolled.
+// Back and forward keep the position the browser remembers.
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  const isBackOrForward = useNavigationType() === "POP";
+  const shownPath = useRef(pathname);
+
+  useLayoutEffect(() => {
+    if (pathname !== shownPath.current && !isBackOrForward) window.scrollTo({ top: 0, behavior: "instant" });
+    shownPath.current = pathname;
+  }, [pathname, isBackOrForward]);
+
+  return null;
+}
+
 function PageFallback() {
   return (
     <div style={{ display: "flex", justifyContent: "center", padding: "4rem" }}>
@@ -91,6 +106,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <ScrollToTop />
         <PageBoundary>
           <Routes>
             <Route path="/" element={<HomePage />} />

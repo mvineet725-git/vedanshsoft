@@ -41,7 +41,7 @@
 
 .dashboard-mockup-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, auto);
   gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
@@ -57,10 +57,8 @@
   display: block;
   font-size: 11px;
   font-weight: 600;
+  line-height: 1.35;
   color: var(--color-text-subtle);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .dashboard-mockup-stat-value {
@@ -134,7 +132,7 @@
 
 @media (max-width: 480px) {
   .dashboard-mockup-stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, auto);
   }
 
   .dashboard-mockup-stats .dashboard-mockup-stat:last-child {
@@ -143,5 +141,12 @@
 
   .dashboard-mockup-chart-row {
     grid-template-columns: 1fr;
+  }
+}
+
+/* No room beside the product name on the narrowest phones. */
+@media (max-width: 359px) {
+  .dashboard-mockup-pill {
+    display: none;
   }
 }

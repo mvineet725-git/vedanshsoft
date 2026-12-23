@@ -53,12 +53,6 @@
   gap: var(--space-6);
 }
 
-@media (max-width: 760px) {
-  .city-explorer-body {
-    grid-template-columns: 1fr;
-  }
-}
-
 .city-list {
   display: flex;
   flex-wrap: wrap;
@@ -81,6 +75,7 @@
   padding: var(--space-2) var(--space-3);
   font-weight: 600;
   font-size: var(--fs-sm);
+  text-align: left;
   color: var(--color-navy-800);
   cursor: pointer;
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
@@ -153,4 +148,46 @@
 
 .city-detail-product-card .btn {
   margin-top: var(--space-3);
+}
+
+/* Phones: three rows of cities to swipe through instead of a long list, so the answer below
+   is on the screen when a city is tapped. */
+@media (max-width: 760px) {
+  .city-explorer {
+    padding: var(--space-4);
+  }
+
+  .city-explorer-controls {
+    margin-bottom: var(--space-5);
+  }
+
+  .city-explorer-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .city-list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    grid-template-rows: repeat(3, auto);
+    justify-content: start;
+    /* Runs to the edge of the card and fades out there, which shows there is more to swipe to. */
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4) var(--space-7);
+    padding-bottom: var(--space-2);
+    scroll-padding-inline: var(--space-4) var(--space-7);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--space-7)), transparent);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .city-chip {
+    justify-content: center;
+    max-width: 150px;
+  }
+
+  .city-detail {
+    padding: var(--space-5) var(--space-4);
+  }
 }

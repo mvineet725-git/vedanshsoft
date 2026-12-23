@@ -37,7 +37,7 @@ if the provider changes.
 | Event | Fires when | Properties |
 |---|---|---|
 | `product_page_view` | A product or industry landing page mounts | `product`, `page` |
-| `demo_cta_click` | A "Request a Demo" button is clicked | `page` |
+| `demo_cta_click` | A "Request a Demo" or "Free Demo" button is clicked | `page` (`header_mobile` for the one in the phone and tablet header) |
 | `pricing_cta_click` | A "Request Pricing" link is clicked | `page` |
 | `enquiry_form_start` | A visitor advances past the first step of the inquiry form | `page` |
 | `enquiry_form_validation_error` | A step fails client-side validation | `step` |

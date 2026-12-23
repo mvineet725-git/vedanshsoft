@@ -6,7 +6,8 @@
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  /* The preview needs about 510px to show its labels on one line. */
+  grid-template-columns: 1.05fr minmax(min(510px, 52%), 0.95fr);
   gap: var(--space-8);
   align-items: center;
 }
@@ -34,10 +35,10 @@
 
 @media (max-width: 900px) {
   .hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .hero-visual-wrap {
-    max-width: 480px;
+    max-width: 510px;
     margin-inline: auto;
   }
 }
@@ -176,9 +177,48 @@
   }
 }
 
+/* Phones: a compact timeline instead of five tall cards. */
 @media (max-width: 640px) {
   .process-steps {
     grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .process-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    column-gap: var(--space-4);
+    border: none;
+    border-radius: 0;
+    padding: 0 0 var(--space-5);
+    text-align: left;
+  }
+
+  .process-step:last-child {
+    padding-bottom: 0;
+  }
+
+  .process-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 40px;
+    bottom: 0;
+    left: 19px;
+    width: 2px;
+    background: var(--color-border);
+  }
+
+  .process-step-number {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  .process-step h4 {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin-bottom: 0;
   }
 }
 

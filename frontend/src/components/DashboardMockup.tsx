@@ -69,6 +69,7 @@ export default function DashboardMockup({ tab, metrics, title }: DashboardMockup
             width="100%"
             height={80}
             preserveAspectRatio="none"
+            overflow="visible"
             aria-hidden="true"
           >
             <polyline points={points} fill="none" stroke="#12a58d" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />

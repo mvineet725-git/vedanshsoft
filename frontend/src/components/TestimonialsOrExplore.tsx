@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import Icon from "./Icon";
 import { APPROVED_TESTIMONIALS, EXPLORE_SCENARIOS } from "../data/testimonials";
+import { PRODUCTS } from "../lib/products";
 import "./TestimonialsOrExplore.css";
 
 export default function TestimonialsOrExplore() {
@@ -21,17 +21,31 @@ export default function TestimonialsOrExplore() {
   }
 
   return (
-    <div className="grid grid-2">
-      {EXPLORE_SCENARIOS.map((scenario) => (
-        <Link to={scenario.demoLink} className="card card-hover explore-scenario-card" key={scenario.title}>
-          <div className="card-icon teal">
-            <Icon name={scenario.icon} />
-          </div>
-          <h4 style={{ marginBottom: "0.6rem" }}>{scenario.title}</h4>
-          <p className="text-muted">{scenario.description}</p>
-          <span className="explore-scenario-link">Explore this walkthrough &rarr;</span>
-        </Link>
-      ))}
-    </div>
+    <>
+      <div className="grid grid-2">
+        {EXPLORE_SCENARIOS.map((scenario) => (
+          <Link to={scenario.demoLink} className="card card-hover explore-scenario-card" key={scenario.title}>
+            <img
+              src={scenario.screen.src}
+              width={scenario.screen.width}
+              height={scenario.screen.height}
+              alt={scenario.screen.alt}
+              className="explore-scenario-screen"
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="explore-scenario-body">
+              <span className={`explore-scenario-product tone-${scenario.product}`}>{PRODUCTS[scenario.product].name}</span>
+              <h4>{scenario.title}</h4>
+              <p className="text-muted">{scenario.description}</p>
+              <span className="explore-scenario-link">Explore this walkthrough &rarr;</span>
+            </div>
+          </Link>
+        ))}
+      </div>
+      <p className="text-muted explore-scenario-note">
+        The pictures are real product screens, shown with demo data. No customer data is shown.
+      </p>
+    </>
   );
 }

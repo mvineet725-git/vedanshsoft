@@ -116,6 +116,13 @@
   --transition-base: 220ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* The header stays on the screen, so it takes less height on phones. */
+@media (max-width: 640px) {
+  :root {
+    --header-height: 64px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;

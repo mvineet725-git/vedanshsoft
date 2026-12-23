@@ -20,6 +20,13 @@
   max-width: 640px;
 }
 
+.industry-landing-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
 .industry-landing-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
