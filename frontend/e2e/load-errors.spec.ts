@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './helpers'
 
 /**
  * Makes a built file fail, as after a deployment that replaced it: on the first page load only, or

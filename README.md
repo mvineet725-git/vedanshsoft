@@ -63,8 +63,8 @@ npm run dev:api                # API: http://localhost:5280, used by the website
 ### Running Tests / Checks
 
 ```bash
-# Lint + type-check + production build
-cd frontend && npm run lint && npm run build
+# Everything Vercel checks before it publishes: lint, unit and API tests, type check, build, size limit
+cd frontend && npm run check
 
 # Unit and API tests. The database tests run only with TEST_SQLSERVER set to the connection string of
 # a database whose name ends in _test: they delete everything in it.
@@ -81,7 +81,8 @@ covered and the critical customer journeys.
 
 ## Deployment
 
-A push to `main` deploys the website and the API to Vercel. How to connect the database and what to set
+A push to `main` deploys the website and the API to Vercel. Vercel first runs `npm run check`; when a
+part of it fails, nothing is published and the live site keeps its current version. How to connect the database and what to set
 is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md); where things stand is in
 [PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md) and
 [PRODUCTION_LAUNCH_CHECKLIST.md](PRODUCTION_LAUNCH_CHECKLIST.md).

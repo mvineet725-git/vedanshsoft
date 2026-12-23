@@ -1,32 +1,14 @@
-# React + TypeScript + Vite
+# Website, admin area and API
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+This folder is the Vercel project. How to start it and run the tests is in the [main README](../README.md).
 
-Currently, two official plugins are available:
+| Folder | Content |
+|---|---|
+| `src/` | The React website and admin area |
+| `api/` | Vercel Functions: each file is one function |
+| `server/` | The API behind `api/backend.js`; its SQL scripts are in `server/database/` |
+| `api-tests/`, `e2e/` | API tests (Vitest) and browser tests (Playwright) |
+| `scripts/` | Size limit of the build, and the daily check of the live site |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`npm run check` runs what Vercel checks before it publishes: lint, unit and API tests, type check, build
+and size limit. When a part fails, the live site keeps its current version.

@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// The site's security policy forbids turning text into code. Zod would try it once, and the browser would report that.
+z.config({ jitless: true });
+
 const indianMobileRegex = /^(\+?91)?[6-9]\d{9}$/;
 const internationalRegex = /^\+[1-9]\d{7,14}$/;
 

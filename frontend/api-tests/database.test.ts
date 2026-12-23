@@ -5,11 +5,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 /**
  * The API on a real SQL Server, from the form to the removal of someone's details. Skipped unless
- * TEST_SQLSERVER holds a connection string (CI sets it). The tests DELETE everything in that
+ * TEST_SQLSERVER holds a connection string (GitHub sets it). The tests DELETE everything in that
  * database, so its name must end in _test; it is made when it does not exist.
  */
 const CONNECTION = process.env.TEST_SQLSERVER;
-if (process.env.CI && !CONNECTION) throw new Error("CI must run these tests: TEST_SQLSERVER is not set.");
+if (process.env.GITHUB_ACTIONS && !CONNECTION) throw new Error("GitHub must run these tests: TEST_SQLSERVER is not set.");
 
 const sendMail = vi.fn();
 vi.mock("nodemailer", () => ({ createTransport: () => ({ sendMail }) }));

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { collectErrors } from './helpers'
+import { expect } from '@playwright/test'
+import { collectErrors, test } from './helpers'
 
 const CORE_PAGES = ['/', '/societysphere', '/educationsphere', '/contact', '/pricing', '/about', '/faq', '/privacy-policy']
 const OTHER_PAGES = [

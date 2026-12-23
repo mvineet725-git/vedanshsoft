@@ -29,7 +29,7 @@
 | Accessibility | `@axe-core/playwright` on the 6 core pages inside the E2E suite | P2 |
 | Responsive and browser | E2E smoke at 390 px and 1366 px in Chromium; a manual pass in Safari (iPhone) and Firefox before major releases | P2 |
 | Performance | PageSpeed Insights check on Home and both product pages after any layout or asset change; keep the budget at JS ≤ 150 KB compressed for the first load | P3 |
-| Deployment gate | Make Vercel production deploys wait for CI (e.g. a branch-protection-based deploy check, or deploy only from CI) | P2 |
+| Deployment gate | **Done 23 Dec 2026 (R-13):** Vercel runs `npm run check` (lint, unit and API tests, type check, build, size limit) and publishes nothing when a part fails | P2 |
 
 ## 3. Critical customer journeys (test cases)
 

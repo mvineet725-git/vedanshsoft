@@ -19,7 +19,7 @@ No DNS, hosting, environment variable or production setting was changed during t
 | Error page | ✅ | Branded 404 with `noindex` (HTTP status 200; see SEO §1) |
 | Redirects for renamed product pages | ✅ | 308, query string kept |
 | Caching | ✅ | HTML `max-age=0, must-revalidate` (new deploys show at once); hashed assets cached long-term by Vercel |
-| Deploy pipeline | ✅ with a caveat | Auto-deploy on push to `main`; the new build was live within about 10 s of detection. **CI does not gate the deploy** (A5) |
+| Deploy pipeline | ✅ | Auto-deploy on push to `main`, only when lint, unit and API tests, type check and build pass on Vercel (since 23 Dec 2026) |
 | Rollback | ✅ | Vercel keeps earlier deployments; promote one from the dashboard (`docs/DEPLOYMENT.md` §12) |
 | **Hosting plan suitability** | ⚠️ **Needs owner check (R-01)** | Not visible from the repository. Vercel's **Hobby (free) plan is meant for personal, non-commercial use**. A company website selling software should be on a plan that allows commercial use (e.g. Vercel Pro) to avoid the account being limited. Check under Vercel → Settings → Billing |
 | DNS records | Not assessed | No DNS changes were made or needed. Keep the records Vercel requested; do not change them without Vercel's instructions |
@@ -29,7 +29,7 @@ No DNS, hosting, environment variable or production setting was changed during t
 | Risk | Likelihood | Impact | Current mitigation | Gap / action |
 |---|---|---|---|---|
 | Vercel outage | Low | Site down | Vercel's own redundancy | Add a free uptime monitor with email/SMS alert (R-10) |
-| A bad deploy breaks the site or the form | Medium (no frontend tests; CI does not gate deploys) | **Leads lost until noticed** | Manual checks | E2E smoke test in CI (R-12); gate deploys on CI (R-13); Vercel instant rollback |
+| A bad deploy breaks the site or the form | Low | **Leads lost until noticed** | Vercel publishes only what passes the tests (R-13); browser tests on GitHub (R-12); daily check of the live site | Vercel instant rollback |
 | Visitor never presses Send in WhatsApp | **High** (structural) | Lead lost, invisible | Confirmation screen offers WhatsApp, email and phone. **Update 14 Dec 2026:** every submission is also emailed to the inbox (R-03), active once `GMAIL_APP_PASSWORD` is set | Finish the R-03 setup (§4, item 8) |
 | WhatsApp number lost, banned or changed | Low | All inquiry contact cut | Email and phone fallbacks shown | Use **WhatsApp Business** on the number; keep chat backups on; keep the number in one constant (`constants.ts`) so a change is one edit |
 | Gmail account locked | Low | Email channel down | — | 2-step verification and recovery options on `vedanshsoft@gmail.com` |

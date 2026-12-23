@@ -143,7 +143,7 @@ Development and production are separated by: `ASPNETCORE_ENVIRONMENT` (Swagger o
 1. A push to `main` on GitHub (`mvineet725-git/vedanshsoft`) triggers:
    * **Vercel:** builds `frontend/` and deploys it to production. Today's check: the new build was live within about 10 seconds of being detected.
    * **GitHub Actions CI** (`.github/workflows/ci.yml`): backend restore, build and 28 tests; frontend `npm ci`, lint and build.
-2. **The two run independently.** Nothing in the repository makes Vercel wait for CI to pass, so a commit that fails CI can still go live.
+2. **Vercel publishes only what passes `npm run check`** (since 23 Dec 2026): lint, unit and API tests, type check, build and size limit. The browser tests and the tests on SQL Server run on GitHub at the same time and do not hold the release back.
 3. **Rollback:** Vercel keeps earlier deployments, and any earlier one can be promoted from the Vercel dashboard. `docs/DEPLOYMENT.md` §12 covers this.
 4. **The backend has no deployment pipeline**, by design, until hosting is chosen.
 
@@ -163,7 +163,7 @@ Development and production are separated by: `ASPNETCORE_ENVIRONMENT` (Swagger o
 | A2 | **Inquiries are not recorded** by any system we control in live mode | `MultiStepEnquiryForm.tsx:170-179` | The business cannot see visitors who filled the form but never pressed Send, and has no lead history apart from WhatsApp chats. |
 | A3 | **No analytics provider connected**: `track()` does nothing in production | `lib/analytics.ts` (no-op sink) | Traffic, conversion and campaign results cannot be measured. |
 | A4 | SPA serves an **empty `<div id="root">`**; only `/`, `/societysphere` and `/educationsphere` have page-specific static `<head>` tags | Live HTML; `vite.config.ts` plugin | Search engines and link-preview bots that do not run JavaScript see generic metadata for the other 24 sitemap URLs. |
-| A5 | Vercel deploys **without waiting for CI** | No deployment protection configured in the repo | A broken commit can reach production. |
+| A5 | Vercel deploys **without waiting for CI** (**fixed 23 Dec 2026: Vercel runs the lint, tests and build itself first**) | No deployment protection configured in the repo | A broken commit can reach production. |
 | A6 | Two EF migration sets (SQLite and SQL Server) must be kept in step by hand | `Migrations/Sqlite`, `Migrations/SqlServer` | Schema drift risk on every model change. |
 | A7 | **No frontend automated tests** | 0 test files under `frontend/` | Regressions in the inquiry form, the only conversion path, are only caught manually. |
 | A8 | Emails are sent **inside the request**, with no retry | `EnquiryService.CreateAsync` | A slow SMTP server slows the visitor's submission, and a failed email is only logged. |

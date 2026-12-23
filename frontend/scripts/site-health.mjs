@@ -8,7 +8,8 @@
  *   2. Redirects: http and the bare domain end on the https www address.
  *   3. Security headers on the home page.
  *   4. The TLS certificate: fails under 14 days left, warns under 30.
- *   5. robots.txt names the sitemap; the inquiry function answers GET with 405.
+ *   5. robots.txt names the sitemap; the inquiry function answers GET with 405; a missing file or
+ *      API address gives 404.
  *   6. Lighthouse (mobile) on the key pages against the score and Core Web Vitals budgets
  *      below. Skip with --skip-lighthouse.
  *
@@ -159,6 +160,11 @@ async function checkMisc() {
   const inquiry = await get(`${SITE}/api/inquiry`);
   const ok = inquiry.response.status === 405 && inquiry.body.includes("method_not_allowed");
   record("functions", "inquiry function answers", ok ? "pass" : "fail", `HTTP ${inquiry.response.status}`);
+
+  for (const path of ["/assets/no-such-file.js", "/api/no-such-address"]) {
+    const { response } = await get(`${SITE}${path}`);
+    record("pages", `${path} is not found`, response.status === 404 ? "pass" : "fail", `HTTP ${response.status}`);
+  }
 }
 
 // ---- 6. Lighthouse -------------------------------------------------------------------

@@ -77,6 +77,9 @@ function pageHtml(): Plugin {
   }
 }
 
+/** The preview sends the same security headers as the live site, so the browser tests notice what those would block. */
+const { headers: [liveSite] } = JSON.parse(readFileSync('vercel.json', 'utf8')) as { headers: { headers: { key: string; value: string }[] }[] }
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), pageHtml()],
@@ -87,5 +90,6 @@ export default defineConfig({
   },
   preview: {
     port: 5275,
+    headers: Object.fromEntries(liveSite.headers.map(({ key, value }) => [key, value])),
   },
 })

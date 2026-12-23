@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { VISITOR, captureWindowOpen, mockInquiryApi, openedUrls } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { VISITOR, captureWindowOpen, mockInquiryApi, openedUrls, test } from './helpers'
 
 async function fillToReview(page: Page, { consent = true, mobile = VISITOR.mobile } = {}) {
   const form = page.locator('form.ms-form').first()

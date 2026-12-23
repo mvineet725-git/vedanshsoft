@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { VISITOR, captureWindowOpen, mockInquiryApi, openedUrls } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { VISITOR, captureWindowOpen, mockInquiryApi, openedUrls, test } from './helpers'
 
 // Runs against a second build with the form's API and the admin area switched on
 // (see playwright.config.ts). The API itself is mocked here; api-tests/ has its own tests.

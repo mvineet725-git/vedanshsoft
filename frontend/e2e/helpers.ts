@@ -1,4 +1,18 @@
-import type { Page } from '@playwright/test'
+import { expect, test as base, type Page } from '@playwright/test'
+
+/** Every test also fails when the security policy in vercel.json, which the preview sends too, blocks something on the page. */
+export const test = base.extend<{ securityPolicy: void }>({
+  securityPolicy: [async ({ page }, runTest) => {
+    const blocked: string[] = []
+    await page.exposeFunction('reportBlocked', (what: string) => blocked.push(what))
+    await page.addInitScript(() => {
+      const { reportBlocked } = window as unknown as { reportBlocked: (what: string) => void }
+      document.addEventListener('securitypolicyviolation', (event) => reportBlocked(`${event.effectiveDirective}: ${event.blockedURI}`))
+    })
+    await runTest()
+    expect(blocked).toEqual([])
+  }, { auto: true }],
+})
 
 /** Test data only: never real people or company addresses. */
 export const VISITOR = {

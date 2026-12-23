@@ -8,6 +8,8 @@
 
 > **Correction (14 Dec 2026):** the Security Gap Analysis first said the Privacy Policy did not mention Google Fonts, retention or deletion rights. It does; see the correction note in that document.
 
+> **Update (23 Dec 2026):** this is the state of 14 December. Since then the technical items were done: the tests run before every release, the backend became an API on Vercel, the site is watched, and all security findings are fixed or settled. What is left are the owner's steps in [Production Readiness §4](VEDANSH_PRODUCTION_READINESS_REPORT.md#4-manual-actions-required-from-the-owner) and the hosted database.
+
 ## Documents
 
 | # | Document | Covers |

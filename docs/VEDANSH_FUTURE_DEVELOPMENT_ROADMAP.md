@@ -31,7 +31,7 @@
 | R-10 | P1 | Reliability | Free uptime monitoring with alerts (**done**) | S | Low | — |
 | R-11 | P1* | Security/Technical | Backend: upgrade to .NET 10 LTS and patch vulnerable packages (**done**) | M | Medium | Backend hosting decision |
 | R-12 | P2 | Technical | Committed end-to-end smoke tests in CI (**done**) | M | Low | — |
-| R-13 | P2 | Technical | Make production deploys wait for CI (**owner setting pending**) | S | Low | R-12 |
+| R-13 | P2 | Technical | Publish only what passes the tests (**done**) | S | Low | R-12 |
 | R-14 | P2 | SEO | Shorten titles and descriptions (**done**) | S | Low | R-06 (same files) |
 | R-15 | P2 | Performance/Privacy | Self-host the Inter font (**done**) | S | Low | — |
 | R-16 | P2 | UI/Branding | Product pages: "A Product of Vedansh Software Services" endorsement line (**closed: owner keeps "by Vedansh Software Services"**) | S | Low | Owner confirms wording |
@@ -163,7 +163,7 @@
 * **Gap:** Vercel deploys on push regardless of CI.
 * **Recommendation:** use Vercel's deployment checks tied to the GitHub CI status, or deploy from CI. **Effort:** S. **Dependencies:** R-12.
 * **Testing:** a failing CI run does not reach production.
-* **Status (15 Dec 2026):** the CI side is ready (R-12 runs the smoke tests on every push). The remaining step is a Vercel project setting that only the owner can change: in Vercel → Project → Settings, find the deployment checks option and require the GitHub **CI** workflow to pass before a deployment is promoted to production. If the plan does not offer it, the alternative is to deploy from CI with a Vercel token.
+* **Status (23 Dec 2026): done.** Vercel runs `npm run check` before it publishes (`buildCommand` in `frontend/vercel.json`): lint, unit and API tests, type check, build and size limit. When a part fails, the live site keeps its current version. No setting in Vercel is needed. The browser tests and the tests on SQL Server still run on GitHub at the same time; to make a release wait for those too, require the GitHub **CI** workflow under Vercel → Project → Settings → Deployment Checks, if the plan offers it.
 
 ### R-14: Titles and descriptions (P2, SEO)
 * **Gap:** 18 titles over about 60 characters and 17 descriptions over about 160 characters ([SEO-02](VEDANSH_SEO_AND_MARKETING_AUDIT.md)).

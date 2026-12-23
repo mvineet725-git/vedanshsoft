@@ -157,12 +157,21 @@ describe("without a database", () => {
   });
 });
 
-it("Vercel sends every address of the API to the function, and nothing else", () => {
+/** What Vercel answers an address with when no file or function has that name. */
+function target(path: string) {
   const { rewrites } = JSON.parse(readFileSync("vercel.json", "utf8")) as { rewrites: { source: string; destination: string }[] };
-  const target = (path: string) => rewrites.find(({ source }) => new RegExp(`^${source}$`).test(path))?.destination;
+  return rewrites.find(({ source }) => new RegExp(`^${source}$`).test(path))?.destination;
+}
+
+it("Vercel sends every address of the API to the function, and nothing else", () => {
   const router = readFileSync("server/router.js", "utf8");
   const addresses = [...router.matchAll(/^ {2}\["[A-Z]+", ["`](\/api\/[^"`]+)["`]/gm)].map(([, address]) => address.replace(/\$\{.*?\}|\(.*?\)/g, "1"));
   expect(addresses.length).toBeGreaterThan(15);
   for (const address of addresses) expect([address, target(address)]).toEqual([address, "/api/backend"]);
   for (const other of ["/api/inquiry", "/api/inquiry-health", "/admin/enquiries"]) expect(target(other)).not.toBe("/api/backend");
+});
+
+it("Vercel answers a page address with the website, but not a missing file or API address", () => {
+  for (const page of ["/", "/pricing", "/admin/enquiries/5", "/no-such-page"]) expect([page, target(page)]).toEqual([page, "/index.html"]);
+  for (const missing of ["/assets/index-old.js", "/api/no-such-address"]) expect([missing, target(missing)]).toEqual([missing, undefined]);
 });

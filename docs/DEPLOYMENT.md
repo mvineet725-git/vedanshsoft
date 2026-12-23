@@ -8,7 +8,11 @@ Everything except the database runs in one Vercel project: the website, the admi
                                         +--> [ Gmail ] (inquiry emails)
 ```
 
-A push to `main` puts the website and the API live together. The root folder of the Vercel project is
+A push to `main` puts the website and the API live together, but only when `npm run check` passes on
+Vercel (`buildCommand` in `frontend/vercel.json`): lint, unit and API tests, type check, build and size
+limit. When a part fails, nothing is published, the live site keeps its current version, and the commit
+gets a red mark on GitHub. The browser tests and the tests on SQL Server run on GitHub at the same time;
+when one of those fails, go back as described in section 7. The root folder of the Vercel project is
 `frontend/`. The API is one function, `frontend/api/backend.js`; its code is in `frontend/server/`.
 
 ## 1. Prepare the database

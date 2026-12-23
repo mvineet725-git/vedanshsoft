@@ -5,6 +5,8 @@
 
 > **Correction (14 Dec 2026):** the first version of this document said the Privacy Policy did not mention Google Fonts, a retention rule or deletion rights. That was wrong. The policy already names Google Fonts (section 4), keeps inquiry data only as long as needed (section 5), lists the rights to correction and erasure (section 7), names a Grievance Officer (section 9) and cites the DPDP Act, 2023. The original text search was line-based and missed sentences that wrap across lines. S-06 and the privacy table below are corrected.
 
+> **Update (23 Dec 2026):** all ten findings are fixed or settled; each one says how. The API was rebuilt in Node.js on 22 Dec 2026 and runs in the same Vercel project as the website. "Backend" below means the earlier .NET version, which is not hosted.
+
 ## Scope and method
 
 * **Live site:** reviewed HTTP response headers, redirects and third-party requests. **No penetration testing or attack traffic** was sent to production.
@@ -30,7 +32,7 @@
 | Area | Control | Evidence |
 |---|---|---|
 | Transport | HTTPS only; HSTS `max-age=63072000` (2 years); HTTP and the bare domain redirect with 308 to `https://www` | Live headers |
-| Browser hardening | CSP `default-src 'self'; script-src 'self'` (no inline scripts allowed), `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` | Live headers, `vercel.json` |
+| Browser hardening | CSP `default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'` (no inline scripts, inline styles or plug-ins allowed; the browser tests run with it), `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` | Live headers, `vercel.json` |
 | XSS | No `dangerouslySetInnerHTML` anywhere; React escapes output; structured data serialized with `JSON.stringify` | Code search: 0 hits |
 | SQL injection | EF Core LINQ only, **no raw SQL** (`FromSqlRaw`, `ExecuteSqlRaw`, `SqlCommand`: 0 hits outside migrations) | Code search |
 | Passwords | ASP.NET Identity hashing; minimum 10 characters with upper case, digit and symbol; lockout after 5 failures for 15 minutes | `Program.cs` |
@@ -70,7 +72,7 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-03: Medium (go-live): no monitoring, alerting or audit trail
 
-> **Partly fixed 18 Dec 2026 (R-18, R-19, R-30):** status changes are recorded in `EnquiryStatusHistory`; `/api/health` checks the database; failed emails are retried and a final failure is logged as Critical. Uptime monitoring of `/api/health` and log alerts still depend on the host.
+> **Fixed 22 Dec 2026:** status changes, notes, exports, user changes and every look at contact details are recorded with the user who did it. Failed emails are tried again for up to 48 hours, and a final failure is logged as Critical. The Uptime workflow emails the owner when something fails; `/api/health` is added to it once the database is connected.
 
 * **Evidence:** logging is ASP.NET's default console logger only. There is no error monitoring, no uptime check, and no record of who changed an inquiry's status (`UpdateStatusAsync` overwrites the status; only notes record the author).
 * **Business impact:** failures (database down, email failures) go unnoticed, and changes to leads cannot be traced.
@@ -78,6 +80,8 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 * **Regression tests:** a status update writes a history row; the health check is monitored.
 
 ### S-04: Medium (go-live): CSP and CORS must be updated together with hosting
+
+> **Settled 22 Dec 2026:** the API has the same address as the website, so `connect-src 'self'` is right and no other website gets access.
 
 * **Evidence:** the live CSP has `connect-src 'self'`, so browser calls to `https://api.<domain>` would be blocked. CORS in `appsettings.json` only allows `http://localhost:5275`.
 * **Impact:** the admin area and API submissions fail on day one if this is forgotten. A "quick fix" of loosening the CSP to `*` would weaken protection.
@@ -102,7 +106,7 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-07: Low (go-live): admin token stored in `localStorage`, with no revocation
 
-> **Reduced 18 Dec 2026 (R-29):** tokens now last 60 minutes by default (was 120).
+> **Settled 22 Dec 2026:** a session lasts 60 minutes. It ends at once with Log Out, a changed or reset password, or when an administrator disables the user, also for a copy of its token. An HttpOnly cookie would hide the token from scripts, but it would need its own protection against requests from other websites, and Log Out could not remove it without a connection.
 
 * **Evidence:** `frontend/src/lib/api.ts:14-33`; 120-minute JWT; no refresh or logout-everywhere.
 * **Impact:** if an XSS flaw were ever introduced, the token could be stolen. Today this is mitigated by the strict `script-src 'self'` CSP and the absence of HTML injection points.
@@ -110,7 +114,7 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-08: Low (go-live): duplicate-submission path returns the earlier submitter's name
 
-> **Fixed 18 Dec 2026 (R-19):** the response now carries the submitter's own name.
+> **Fixed 22 Dec 2026:** the public confirmation holds the reference, date and product, and no name. A repeated submission is recognized by a random key from the form instead of the phone number.
 
 * **Evidence:** `EnquiriesController.Create` returns the existing record's confirmation (including `FullName`) when the same mobile number and product were submitted in the last 2 minutes.
 * **Impact:** someone who knows a person's mobile number and submits within that 2-minute window sees that person's name. The practical risk is very small.
@@ -126,7 +130,7 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-10: Low (go-live): no password reset or password change
 
-> **Partly fixed 18 Dec 2026 (R-29):** signed-in admins can change their password (`POST /api/auth/change-password` and an admin page). An email-based reset for a forgotten password is still not built.
+> **Fixed 22 Dec 2026:** users change their own password, and an administrator resets one that was forgotten. `docs/ADMIN_PROVISIONING.md` says what to do when the only administrator forgets theirs.
 
 * **Evidence:** no such endpoints; admins are created by environment variables or a script (`docs/ADMIN_PROVISIONING.md`).
 * **Impact:** a forgotten password needs developer access to the database or the host.
@@ -135,10 +139,10 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 ### Informational
 
 * **I-01:** Vercel adds `Access-Control-Allow-Origin: *` to static files. This is harmless for public static content.
-* **I-02:** `/api/*` on the website domain returns the single-page app's HTML with status 200 (catch-all rewrite). If the API is ever placed on the same domain, rewrite rules will need an exclusion.
+* **I-02:** `/api/*` on the website domain returned the single-page app's HTML with status 200 (catch-all rewrite). **Fixed 23 Dec 2026:** an address below `/api/` or `/assets/` that does not exist gives 404.
 * **I-03:** the admin seed password exists only as an environment variable, and the docs say to remove it after first start. Follow this at go-live.
-* **I-04:** the backend logs failed login emails and honeypot IPs. This is fine for security, but cover log retention in the privacy notice.
-* **I-05:** `docs/ADMIN_PROVISIONING.md` contains an example password (`A-Strong-Temp-Password1!`). It is a documentation placeholder, not a real credential, but it must never be used as-is.
+* **I-04:** the .NET backend logged failed login emails and honeypot IPs. **Fixed 22 Dec 2026:** the logs of the API hold reference numbers and user ids, never names, emails or numbers.
+* **I-05:** `docs/ADMIN_PROVISIONING.md` contained an example password. **Fixed 22 Dec 2026:** it is gone.
 
 ## Privacy and data protection
 
