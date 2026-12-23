@@ -1,4 +1,5 @@
 .donut-breakdown-card {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
 }
@@ -79,9 +80,6 @@
 .donut-breakdown-legend-name {
   flex: 1;
   color: var(--color-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .donut-breakdown-legend-value {
@@ -89,7 +87,9 @@
   color: var(--color-navy-900);
 }
 
-@media (max-width: 480px) {
+/* The card also sits in narrow columns, so its inner width decides, not the screen's.
+   382px is its width on a 480px phone, where the demo pages switch. */
+@container (max-width: 382px) {
   .donut-breakdown-body {
     flex-direction: column;
     align-items: stretch;

@@ -56,6 +56,13 @@
   flex-grow: 1;
 }
 
+/* The menu takes 240px here, so four cards in a row need a wider screen than on the public pages. */
+@media (min-width: 901px) and (max-width: 1200px) {
+  .admin-content .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 900px) {
   .admin-shell {
     grid-template-columns: minmax(0, 1fr);

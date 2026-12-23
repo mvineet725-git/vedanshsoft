@@ -93,7 +93,15 @@ export default function AdminDashboardPage() {
             />
           </div>
 
-          <div className="grid grid-3" style={{ marginBottom: "var(--space-7)", alignItems: "start" }}>
+          {/* As many columns as fit, so a long product name cannot push a chart off the screen. */}
+          <div
+            className="grid"
+            style={{
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+              marginBottom: "var(--space-7)",
+              alignItems: "start",
+            }}
+          >
             <DonutBreakdownChart title="Inquiries by Product" data={productChartData} />
             <DonutBreakdownChart title="Inquiries by Status" data={statusChartData} />
             <BarBreakdownChart title="Inquiries by Source" data={sourceChartData} />

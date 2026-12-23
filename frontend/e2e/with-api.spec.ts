@@ -124,6 +124,32 @@ test('an administrator sees how many contacts each person has seen', async ({ pa
   await expect(fresh).not.toContainText('most')
 })
 
+test('the admin pages fit on a phone, a tablet and a laptop', async ({ page }) => {
+  const email = 'a.very.long.address.of.a.housing.society@example.com'
+  await signIn(page, 'Admin')
+  await mockApi(page, '/api/enquiries/7', 200, { ...LEAD, email })
+  await mockApi(page, '/api/admin/dashboard-summary', 200, {
+    totalEnquiries: 3, newEnquiries: 1, followUpsDueToday: 0, overdueFollowUps: 0, recentEnquiries: [LEAD],
+    enquiriesByProduct: { SocietyManagementSoftware: 1, EducationManagementSoftware: 2 },
+    enquiriesByStatus: { New: 1, FollowUpRequired: 2 },
+    enquiriesBySource: { ContactPage: 1, SocietyPage: 2 },
+  })
+  // The page does not scroll sideways, so a card past the right edge cannot be reached.
+  const rightEdge = () => page.locator('.card, .stat-card-v2')
+    .evaluateAll((cards) => Math.max(...cards.map((card) => card.getBoundingClientRect().right)))
+
+  for (const width of [390, 1024, 1366]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/admin')
+    await expect(page.locator('.recharts-bar-rectangle path')).toHaveCount(2)
+    expect(await rightEdge(), `dashboard at ${width}px`).toBeLessThanOrEqual(width)
+
+    await page.goto('/admin/enquiries/7')
+    await expect(page.getByText(email)).toBeVisible()
+    expect(await rightEdge(), `inquiry at ${width}px`).toBeLessThanOrEqual(width)
+  }
+})
+
 test('staff see neither the export nor user management', async ({ page }) => {
   await signIn(page, 'Staff')
   await mockApi(page, '/api/enquiries', 200, { items: [LEAD], totalCount: 1, page: 1, pageSize: 20, totalPages: 1 })

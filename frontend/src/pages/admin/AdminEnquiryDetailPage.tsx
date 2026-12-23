@@ -160,7 +160,15 @@ export default function AdminEnquiryDetailPage() {
 
       {error && <div className="alert alert-error" role="alert" style={{ marginBottom: "var(--space-5)" }}>{error}</div>}
 
-      <div className="grid grid-2" style={{ alignItems: "start" }}>
+      {/* Two columns only where both fit; "anywhere" lets a long email address or link wrap. */}
+      <div
+        className="grid"
+        style={{
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 460px), 1fr))",
+          alignItems: "start",
+          overflowWrap: "anywhere",
+        }}
+      >
         <div className="card">
           <h3 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Inquiry Details</h3>
           <dl className="detail-list">
@@ -261,11 +269,12 @@ export default function AdminEnquiryDetailPage() {
 
           <div className="card">
             <h3 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Next Follow-up Date</h3>
-            <div style={{ display: "flex", gap: "var(--space-3)" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
               <input
                 type="date"
                 aria-label="Next follow-up date"
                 className="form-input"
+                style={{ flex: "1 1 200px" }}
                 value={followUpDraft}
                 onChange={(e) => setFollowUpDraft(e.target.value)}
               />
