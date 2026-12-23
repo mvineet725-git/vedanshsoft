@@ -1,7 +1,5 @@
 import { lazy, Suspense, useLayoutEffect, useRef, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
-import { AuthProvider } from "./lib/AuthContext";
-import ProtectedRoute from "./components/ProtectedRoute";
 import LoadErrorBoundary from "./components/LoadErrorBoundary";
 
 import HomePage from "./pages/HomePage";
@@ -30,19 +28,10 @@ const SchoolManagementPage = lazy(() => import("./pages/SchoolManagementPage"));
 const CoachingInstitutePage = lazy(() => import("./pages/CoachingInstitutePage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
-// Admin pages are split into their own chunk: public visitors (the vast
-// majority of traffic on a lead-gen site) never download this code.
-const AdminLoginPage = lazy(() => import("./pages/admin/AdminLoginPage"));
-const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
-const AdminEnquiriesPage = lazy(() => import("./pages/admin/AdminEnquiriesPage"));
-const AdminEnquiryDetailPage = lazy(() => import("./pages/admin/AdminEnquiryDetailPage"));
-const AdminUsersPage = lazy(() => import("./pages/admin/AdminUsersPage"));
-const AdminChangePasswordPage = lazy(() => import("./pages/admin/AdminChangePasswordPage"));
-
-// The admin area needs the database, which is not connected yet. Its routes are
-// only registered when VITE_ENABLE_ADMIN=true (set it in .env.local for local
-// work, and in Vercel once the API is live); otherwise /admin/* shows the 404 page.
-const ADMIN_ENABLED = import.meta.env.VITE_ENABLE_ADMIN === "true";
+// The admin area needs the database, which is not connected yet. It is only part of the
+// website when it is built with VITE_ENABLE_ADMIN=true (set it in .env.local for local work,
+// and in Vercel once the API is live); otherwise /admin/* shows the 404 page.
+const AdminRoutes = import.meta.env.VITE_ENABLE_ADMIN === "true" ? lazy(() => import("./pages/admin/AdminRoutes")) : null;
 
 // Old product URLs, kept working after the move to /societysphere and
 // /educationsphere. Vercel answers these with a permanent (308) redirect first
@@ -105,83 +94,35 @@ function PageBoundary({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <ScrollToTop />
-        <PageBoundary>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/solutions" element={<SolutionsOverviewPage />} />
-            <Route path="/societysphere" element={<SocietyManagementPage />} />
-            <Route path="/educationsphere" element={<EducationManagementPage />} />
-            <Route path="/solutions/society-management" element={<RedirectTo to="/societysphere" />} />
-            <Route path="/solutions/education-management" element={<RedirectTo to="/educationsphere" />} />
-            <Route path="/industries" element={<IndustriesPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/faq" element={<FaqPage />} />
-            <Route path="/pricing" element={<PricingPage />} />
-            <Route path="/demo/society" element={<SocietyDemoPage />} />
-            <Route path="/demo/education" element={<EducationDemoPage />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-            <Route path="/terms-of-use" element={<TermsOfUsePage />} />
-            <Route path="/how-we-work" element={<TrustPage />} />
-            <Route path="/resources" element={<ResourcesPage />} />
-            <Route path="/articles" element={<BlogPage />} />
-            <Route path="/articles/:slug" element={<ArticlePage />} />
-            <Route path="/solutions/cooperative-housing-society-software" element={<CooperativeSocietyPage />} />
-            <Route path="/solutions/school-management-software" element={<SchoolManagementPage />} />
-            <Route path="/solutions/coaching-institute-management-software" element={<CoachingInstitutePage />} />
-
-            {ADMIN_ENABLED && (
-              <>
-                <Route path="/admin/login" element={<AdminLoginPage />} />
-                <Route
-                  path="/admin"
-                  element={
-                    <ProtectedRoute>
-                      <AdminDashboardPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/enquiries"
-                  element={
-                    <ProtectedRoute>
-                      <AdminEnquiriesPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/enquiries/:id"
-                  element={
-                    <ProtectedRoute>
-                      <AdminEnquiryDetailPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/users"
-                  element={
-                    <ProtectedRoute>
-                      <AdminUsersPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/change-password"
-                  element={
-                    <ProtectedRoute>
-                      <AdminChangePasswordPage />
-                    </ProtectedRoute>
-                  }
-                />
-              </>
-            )}
-
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </PageBoundary>
-      </AuthProvider>
+      <ScrollToTop />
+      <PageBoundary>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/solutions" element={<SolutionsOverviewPage />} />
+          <Route path="/societysphere" element={<SocietyManagementPage />} />
+          <Route path="/educationsphere" element={<EducationManagementPage />} />
+          <Route path="/solutions/society-management" element={<RedirectTo to="/societysphere" />} />
+          <Route path="/solutions/education-management" element={<RedirectTo to="/educationsphere" />} />
+          <Route path="/industries" element={<IndustriesPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/demo/society" element={<SocietyDemoPage />} />
+          <Route path="/demo/education" element={<EducationDemoPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms-of-use" element={<TermsOfUsePage />} />
+          <Route path="/how-we-work" element={<TrustPage />} />
+          <Route path="/resources" element={<ResourcesPage />} />
+          <Route path="/articles" element={<BlogPage />} />
+          <Route path="/articles/:slug" element={<ArticlePage />} />
+          <Route path="/solutions/cooperative-housing-society-software" element={<CooperativeSocietyPage />} />
+          <Route path="/solutions/school-management-software" element={<SchoolManagementPage />} />
+          <Route path="/solutions/coaching-institute-management-software" element={<CoachingInstitutePage />} />
+          {AdminRoutes && <Route path="/admin/*" element={<AdminRoutes />} />}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </PageBoundary>
     </BrowserRouter>
   );
 }

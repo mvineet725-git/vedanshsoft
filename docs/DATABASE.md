@@ -74,7 +74,8 @@ returns them with a `Z` suffix.
 
 Standard ASP.NET Core Identity tables (`AspNetUsers`, `AspNetRoles`,
 `AspNetUserRoles`, etc.) store admin/staff accounts. `AspNetUsers` is extended
-with `DisplayName`, `CreatedAt` and `DisabledAt`. Passwords are stored only as PBKDF2 hashes, in the
+with `DisplayName`, `CreatedAt`, `DisabledAt` and `TemporaryPasswordUntil` (until when a password from an
+administrator works; empty once the user has chosen their own). Passwords are stored only as PBKDF2 hashes, in the
 format of ASP.NET Core Identity ([passwords.js](../frontend/server/passwords.js)).
 
 ### `ContactViews`
@@ -103,7 +104,7 @@ See [docs/API.md](API.md) for the integer values of `ProductInterestedIn`,
 
 ## Changing the structure
 
-1. Add a new file with the next number, for example `005-lead-owner.sql`. Never edit an earlier file.
+1. Add a new file with the next number, for example `006-lead-owner.sql`. Never edit an earlier file.
 2. Every script runs each time, so write it to be harmless when repeated, for example
    `IF COL_LENGTH('ContactEnquiries', 'Owner') IS NULL ALTER TABLE ...`. Put `GO` on a line of its own
    before a statement that uses a column added just above it.

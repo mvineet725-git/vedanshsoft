@@ -144,6 +144,23 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 * **I-04:** the .NET backend logged failed login emails and honeypot IPs. **Fixed 22 Dec 2026:** the logs of the API hold reference numbers and user ids, never names, emails or numbers.
 * **I-05:** `docs/ADMIN_PROVISIONING.md` contained an example password. **Fixed 22 Dec 2026:** it is gone.
 
+## Independent review of 23 Dec 2026
+
+A reviewer who had not written the code tried to get in, to read data and to disturb the service: the roles on all 21 API routes, sessions, SQL, HTML and links, email headers, client addresses, requests from other websites, personal data in answers and logs, the build and its workflows, the packages and the Git history. Nothing let an outsider in. These points were fixed before the API goes live:
+
+| Point | Now |
+|---|---|
+| Inquiries with refused email addresses could hold back the emails to the owner | Each inquiry counts once, a refused address is not tried again, and one email tells the owner when too many inquiries come in |
+| Guessing from many places could keep an account out of new places for a day | A sign-in from a known place or a password reset lifts that |
+| An administrator knew the first password of everyone they added | It works for 7 days and only to choose another one, and it stops when an administrator is disabled |
+| With some import settings, a spreadsheet could still run a visitor's text in the export as a formula | Every value is in quotes, and such a text starts with an apostrophe |
+| A search far after the last page gave a number of matches that was not counted as seen | It gives the last page, which is counted |
+| Administrators could reset their own account by its id in capital letters | An id only works exactly as it is stored |
+| One mailbox could get several confirmations a day through other spellings of its address | All spellings count as one |
+| The published website contained the code of the admin pages | It is only there when the admin area is switched on |
+| Easy passwords, such as the company name with a digit, were accepted | They are refused |
+| The time of an answer could show that an account from the .NET backend exists | Every sign-in takes the same work |
+
 ## Privacy and data protection
 
 | Topic | Current state | Gap |

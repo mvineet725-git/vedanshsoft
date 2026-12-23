@@ -1,6 +1,6 @@
 // @ts-check
 /** The API: every address, who may use it, and what it does. See docs/API.md. */
-import { changePassword, isSignInConfigured, publicUser, requireUser, signIn, signOut } from "./auth.js";
+import { changePassword, isSignInConfigured, publicUser, requireSession, requireUser, signIn, signOut } from "./auth.js";
 import { recordContactViews } from "./contactViews.js";
 import { isDatabaseConfigured, query } from "./db.js";
 import {
@@ -43,7 +43,7 @@ import { createUser, listUsers, resetPassword, setDisabled } from "./users.js";
 /** @typedef {(context: Context) => Promise<Response>} Handler */
 
 const ID = "([0-9]{1,9})";
-const USER_ID = "([A-Za-z0-9-]{1,64})";
+const USER_ID = "([0-9a-f-]{36})"; // as stored: SQL Server also finds a user by the same id in capitals
 
 /** @type {[method: string, address: string, handler: Handler][]} */
 const ROUTES = [
@@ -55,10 +55,10 @@ const ROUTES = [
   ["POST", "/api/auth/login", async ({ request }) => (await limit(request, "signIn"), json(await signIn(await readBody(request, loginSchema), clientIp(request))))],
 
   // For signed-in users
-  ["GET", "/api/auth/me", async ({ request }) => json(publicUser(await requireUser(request)))],
-  ["POST", "/api/auth/logout", async ({ request }) => (await signOut(await requireUser(request)), noContent())],
+  ["GET", "/api/auth/me", async ({ request }) => json(publicUser(await requireSession(request)))],
+  ["POST", "/api/auth/logout", async ({ request }) => (await signOut(await requireSession(request)), noContent())],
   ["POST", "/api/auth/change-password", async ({ request }) => {
-    const user = await requireUser(request);
+    const user = await requireSession(request);
     await limit(request, "signIn");
     return json(await changePassword(user, await readBody(request, changePasswordSchema)));
   }],

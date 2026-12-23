@@ -34,6 +34,12 @@ function isPermanent(/** @type {unknown} */ error) {
   return code === "EAUTH" || (responseCode !== undefined && responseCode >= 500);
 }
 
+/** This recipient was refused for good. After an answer below 500 a later try may work. */
+export function isRefusedAddress(/** @type {unknown} */ error) {
+  const { code, command = "", responseCode = 500 } = /** @type {{ code?: string, command?: string, responseCode?: number }} */ (error ?? {});
+  return code === "EENVELOPE" && ["RCPT TO", "API"].includes(command) && responseCode >= 500; // API: nodemailer itself refused it
+}
+
 /**
  * Sends the message, trying once more after a short wait when the failure may be temporary
  * (a dropped connection, a timeout, a busy server). Throws when it could not be sent.

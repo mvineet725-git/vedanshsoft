@@ -49,8 +49,11 @@ Submit a new inquiry. Rate limited to 5 requests per 10 minutes and 20 per day p
   number with the name from the new request (never the stored name).
 - The owner notification and visitor confirmation emails are sent in the background with retries,
   so the response never waits for the mail server.
-- The confirmation repeats nothing from the form, and one email address gets at most one a day.
-- After 150 inquiries in a day, emails about new ones wait until the next day. The inquiries are saved.
+- The confirmation repeats nothing from the form, and one mailbox gets at most one a day, also when the
+  address is written differently (`name+shop@`, or dots in a Gmail address). An address that the mail
+  server refuses for good is not tried again.
+- After 150 inquiries in a day, emails about new ones wait until the next day, and one email tells the
+  owner. The inquiries are saved.
 
 - `productInterestedIn`: 0 = Society Management, 1 = Education Management, 2 = Custom Development, 3 = Other
 - `preferredContactMethod`: 0 = Phone, 1 = Email, 2 = WhatsApp (optional)
@@ -90,17 +93,23 @@ submission date, never the name, mobile, email or message.
 { "email": "admin@example.com", "password": "..." }
 ```
 
-Returns `{ token, expiresAt, email, displayName, roles }`. Tokens last 60 minutes. Rate limited to
-10 attempts per 15 minutes per IP. Two more limits protect each account, and both answer `429`:
+Returns `{ token, expiresAt, email, displayName, roles, mustChangePassword }`. Tokens last 60 minutes.
+Rate limited to 10 attempts per 15 minutes per IP. Two more limits protect each account, and both answer
+`429`:
 
 - After 5 wrong passwords, that IP address waits 15 minutes for this account. Other addresses are not
-  affected, so nobody can lock the owner out.
+  affected.
 - After 100 attempts in a day from addresses where the account has not signed in during the last 90 days,
-  only the addresses where it has can still sign in.
+  only the addresses where it has can still sign in. A sign-in from one of them, or a password reset by
+  another administrator, lifts this for all addresses.
+
+`mustChangePassword` is `true` while the user still has the password that an administrator chose. Until
+they replace it, only `me`, `logout` and `change-password` work; every other address answers 403. Such a
+password expires after 7 days (401 with a `message`).
 
 ### `GET /api/auth/me`
 
-Returns the current authenticated user's email and roles.
+Returns `{ email, displayName, roles, mustChangePassword }` of the signed-in user.
 
 ### `POST /api/auth/logout`
 
@@ -115,12 +124,14 @@ other devices. Returns 204. Without a logout a session ends after 60 minutes.
 
 Changes the signed-in user's password. Returns 200 with a new token in the same shape as login;
 every older session of this user ends at once. Returns 400 with field errors
-(`currentPassword: ["Incorrect password."]`, or the password rules). Shares the login rate limit.
+(`currentPassword: ["Incorrect password."]`, or under `newPassword` the password rules or that it is the
+same password again). Shares the login rate limit.
 
 ### `GET /api/enquiries`
 
 Search/paginate inquiries. Query params: `search`, `product`, `status`,
 `source`, `city`, `fromDate`, `toDate`, `page` (default 1), `pageSize` (default 20, max 100).
+A `page` after the last one gives the last one.
 
 - `status`: 0 = New, 1 = Contacted, 2 = DemoScheduled, 3 = FollowUpRequired,
   4 = Converted, 5 = Closed, 6 = Qualified, 7 = Proposal, 8 = DemoCompleted
@@ -172,7 +183,8 @@ recent inquiries.
 
 CSV export of all inquiries. Requires the `Admin` role specifically (not `Staff`). Columns:
 `Reference, FullName, Mobile, Email, Organization, City, Product, Status, CreatedAt, ClosedReason,
-UtmSource, UtmMedium, UtmCampaign`.
+UtmSource, UtmMedium, UtmCampaign`. A text that a spreadsheet could run as a formula gets an apostrophe in
+front; mobile numbers start with a tab, which nobody sees, so the `+` stays.
 
 ### `/api/admin/users`
 
@@ -180,11 +192,11 @@ Requires the `Admin` role. Admins cannot disable or reset their own account here
 
 | Request | Body | Effect |
 |---|---|---|
-| `GET /api/admin/users` | | `id`, `email`, `displayName`, `roles`, `createdAt`, `disabledAt` of every user, and how many different contacts they have seen: `contactsToday`, `contactsBusiestDay` and `busiestDay` (last 90 days) |
-| `POST /api/admin/users` | `email`, `displayName`, `role` (`Admin` or `Staff`), `password` | Adds a user |
-| `POST /api/admin/users/{id}/disable` | | The user is signed out at once and cannot sign in |
+| `GET /api/admin/users` | | `id`, `email`, `displayName`, `roles`, `createdAt`, `disabledAt` and `temporaryPasswordUntil` (while they have not replaced a password from an administrator) of every user, and how many different contacts they have seen: `contactsToday`, `contactsBusiestDay` and `busiestDay` (last 90 days) |
+| `POST /api/admin/users` | `email`, `displayName`, `role` (`Admin` or `Staff`), `password` | Adds a user, who must choose their own password at the first sign-in |
+| `POST /api/admin/users/{id}/disable` | | The user is signed out at once and cannot sign in. After an `Admin`, first passwords that nobody has replaced yet stop working too |
 | `POST /api/admin/users/{id}/enable` | | The user can sign in again |
-| `POST /api/admin/users/{id}/reset-password` | `newPassword` | Sets a new password and ends the user's sessions |
+| `POST /api/admin/users/{id}/reset-password` | `newPassword` | Sets a password that the user must replace at the next sign-in, and ends their sessions |
 
 ## Work that is due
 

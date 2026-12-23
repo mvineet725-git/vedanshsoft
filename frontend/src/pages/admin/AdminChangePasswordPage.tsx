@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import AdminLayout from "./AdminLayout";
-import { api, authStorage, errorText } from "../../lib/api";
+import { api, errorText } from "../../lib/api";
+import { useAuth, type Session } from "../../lib/AuthContext";
 
 export default function AdminChangePasswordPage() {
+  const { user, startSession } = useAuth();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -25,8 +27,7 @@ export default function AdminChangePasswordPage() {
     setIsSaving(true);
     try {
       // Every session ends with the old password; this one continues with the new token.
-      const { token } = await api.post<{ token: string }>("/api/auth/change-password", { currentPassword, newPassword }, true);
-      authStorage.setToken(token);
+      startSession(await api.post<Session>("/api/auth/change-password", { currentPassword, newPassword }, true));
       setDone(true);
       setCurrentPassword("");
       setNewPassword("");
@@ -41,6 +42,9 @@ export default function AdminChangePasswordPage() {
   return (
     <AdminLayout>
       <h1 style={{ fontSize: "var(--fs-2xl)", marginBottom: "var(--space-5)" }}>Change Password</h1>
+      {user?.mustChangePassword && (
+        <p style={{ marginBottom: "var(--space-5)" }}>An administrator chose your password. Choose your own to continue.</p>
+      )}
       <form className="card" onSubmit={onSubmit} style={{ maxWidth: "480px" }} noValidate>
         <div className="form-field">
           <label className="form-label" htmlFor="currentPassword">Current password</label>

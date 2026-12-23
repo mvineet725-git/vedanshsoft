@@ -20,7 +20,7 @@ This document describes the system as it exists and runs today. Every statement 
 | Inquiry handling | **Live, no server**: inquiries go out as a pre-filled WhatsApp message (with an email fallback) | Visitor's own WhatsApp or email app |
 | Backend API (ASP.NET Core) | **Built and tested, not hosted** (hosting deferred by the owner) | Repository only |
 | Database (SQL Server in production, SQLite locally) | **Not provisioned** | — |
-| Admin inquiry dashboard (`/admin`) | **Built, hidden**: routes are only registered when `VITE_ENABLE_ADMIN=true`; `/admin/login` shows the 404 page on the live site | Repository only |
+| Admin inquiry dashboard (`/admin`) | **Built, not published**: it is only part of the website when that is built with `VITE_ENABLE_ADMIN=true`; `/admin/login` shows the 404 page on the live site | Repository only |
 | Automatic emails (owner notification and visitor confirmation) | **Built, not running**, because they live in the backend | Repository only |
 
 The live site is a **static, frontend-only deployment**. It needs no database, server or secrets to run.

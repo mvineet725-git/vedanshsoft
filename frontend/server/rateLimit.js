@@ -20,6 +20,7 @@ export const LIMITS = {
   // mean two emails, and Gmail blocks the mailbox at about 500 a day.
   confirmationEmail: { max: 1, minutes: DAY },
   notifiedEnquiries: { max: 150, minutes: DAY },
+  tooManyEmail: { max: 1, minutes: DAY },
   // Not limits, but remembered in the same way: from which addresses an account signed in, and which
   // sessions were ended with Log Out (for longer than a session lasts)
   knownAddress: { max: Infinity, minutes: 90 * DAY },

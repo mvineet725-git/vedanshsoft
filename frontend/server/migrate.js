@@ -33,7 +33,7 @@ export async function seedAdmin() {
   const [existing] = await query("SELECT Id FROM AspNetUsers WHERE NormalizedUserName = @email;", { email: normalized(email) });
   if (existing) return console.info(`${email} already has an account; nothing was changed.`);
   await createUser({ email, displayName: "Administrator", role: "Admin", password: ADMIN_SEED_PASSWORD });
-  console.info(`Administrator ${email} was created. Sign in, change the password, and remove both ADMIN_SEED_ settings.`);
+  console.info(`Administrator ${email} was created. Sign in within 7 days, choose your own password, and remove both ADMIN_SEED_ settings.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

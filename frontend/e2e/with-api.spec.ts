@@ -22,13 +22,13 @@ async function mockApi(page: Page, path: string, status: number, body: object, m
   return bodies
 }
 
-async function signIn(page: Page, role: 'Admin' | 'Staff') {
+async function signIn(page: Page, role: 'Admin' | 'Staff', mustChangePassword = false) {
   // Only on the first page load, so a test can see that the app itself removed it.
   await page.addInitScript((key) => {
     if (!sessionStorage.getItem('seeded')) localStorage.setItem(key, 'test-token')
     sessionStorage.setItem('seeded', '1')
   }, TOKEN_KEY)
-  await mockApi(page, '/api/auth/me', 200, { email: 'user@test.local', displayName: 'Test User', roles: [role] })
+  await mockApi(page, '/api/auth/me', 200, { email: 'user@test.local', displayName: 'Test User', roles: [role], mustChangePassword })
 }
 const savedToken = (page: Page) => page.evaluate((key) => localStorage.getItem(key), TOKEN_KEY)
 
@@ -107,21 +107,52 @@ test('logging out ends the session on the server too, without waiting for it', a
   await expect.poll(() => ended).toEqual(['POST Bearer test-token'])
 })
 
+test('a password from an administrator must be replaced before anything else', async ({ page }) => {
+  await signIn(page, 'Staff', true)
+  await mockApi(page, '/api/enquiries', 200, { items: [LEAD], totalCount: 1, page: 1, pageSize: 20, totalPages: 1 })
+  const session = { token: 'own-token', expiresAt: '2026-12-22T07:00:00Z', email: 'user@test.local', displayName: 'Test User', roles: ['Staff'], mustChangePassword: false }
+  const sent = await mockApi(page, '/api/auth/change-password', 200, session, 'POST')
+  await page.goto('/admin/enquiries')
+
+  await expect(page).toHaveURL(/\/admin\/change-password$/)
+  await expect(page.getByText('Choose your own to continue')).toBeVisible()
+  await page.getByRole('link', { name: 'Inquiries' }).click()
+  await expect(page).toHaveURL(/\/admin\/change-password$/) // there is no way around it
+  await page.fill('#currentPassword', 'Only-The-First-1')
+  for (const field of ['#newPassword', '#confirmPassword']) await page.fill(field, 'Green-Tea-Cup-1')
+  await page.getByRole('button', { name: 'Change Password' }).click()
+
+  await expect(page.getByRole('status')).toContainText('has been changed')
+  expect(sent).toEqual([{ currentPassword: 'Only-The-First-1', newPassword: 'Green-Tea-Cup-1' }])
+  expect(await savedToken(page)).toBe('own-token')
+  await page.getByRole('link', { name: 'Inquiries' }).click()
+  await expect(page.getByRole('link', { name: LEAD.enquiryReferenceNumber })).toBeVisible()
+})
+
+test('an unknown address below /admin shows the 404 page', async ({ page }) => {
+  await page.goto('/admin/no-such-page')
+  await expect(page.locator('h1')).toHaveText('404')
+})
+
 test('an administrator sees how many contacts each person has seen', async ({ page }) => {
   await signIn(page, 'Admin')
   const person = (email: string, seen: object) => ({ id: email, email, displayName: 'Person', roles: ['Staff'], disabledAt: null, ...seen })
   await mockApi(page, '/api/admin/users', 200, [
     person('busy@test.local', { contactsToday: 12, contactsBusiestDay: 1234, busiestDay: '2026-12-21T00:00:00.000Z' }),
-    person('new@test.local', { contactsToday: 0, contactsBusiestDay: null, busiestDay: null }),
+    person('new@test.local', { contactsToday: 0, contactsBusiestDay: null, busiestDay: null, temporaryPasswordUntil: '2099-12-29T20:00:00.000Z' }),
+    person('late@test.local', { contactsToday: 0, contactsBusiestDay: null, busiestDay: null, temporaryPasswordUntil: '2026-12-01T20:00:00.000Z' }),
   ])
   await page.goto('/admin/users')
 
   const busy = page.getByRole('row', { name: /busy@test\.local/ })
   await expect(busy).toContainText('12 today')
   await expect(busy).toContainText('most: 1,234 on 21 Dec')
+  await expect(busy).toContainText('Active')
   const fresh = page.getByRole('row', { name: /new@test\.local/ })
   await expect(fresh).toContainText('0 today')
   await expect(fresh).not.toContainText('most')
+  await expect(fresh).toContainText('First password, until 30 Dec') // the day in India
+  await expect(page.getByRole('row', { name: /late@test\.local/ })).toContainText('First password expired')
 })
 
 test('the admin pages fit on a phone, a tablet and a laptop', async ({ page }) => {

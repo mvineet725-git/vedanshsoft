@@ -1,4 +1,6 @@
+import { readdirSync } from 'node:fs'
 import { expect } from '@playwright/test'
+import { loadEnv } from 'vite'
 import { collectErrors, test } from './helpers'
 
 const CORE_PAGES = ['/', '/societysphere', '/educationsphere', '/contact', '/pricing', '/about', '/faq', '/privacy-policy']
@@ -52,6 +54,15 @@ test('unknown URL shows the 404 page, kept out of search', async ({ page }) => {
   await page.goto('/does-not-exist')
   await expect(page.locator('h1')).toHaveText('404')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+})
+
+test('the public website holds no code of the admin area while that is switched off', async ({ page }) => {
+  test.skip(loadEnv('production', '.').VITE_ENABLE_ADMIN === 'true', '.env.local switches it on')
+  await page.goto('/admin/login')
+  await expect(page.locator('h1')).toHaveText('404')
+  const files = readdirSync('dist/assets')
+  expect(files.length).toBeGreaterThan(20)
+  expect(files.filter((name) => /admin/i.test(name))).toEqual([])
 })
 
 test('the font is served from this site, not Google', async ({ page }) => {

@@ -1,9 +1,12 @@
-import type { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../lib/AuthContext";
 
-export default function ProtectedRoute({ children }: { children: ReactNode }) {
+const CHANGE_PASSWORD = "/admin/change-password";
+
+/** The admin pages inside it are only shown to someone who is signed in. */
+export default function ProtectedRoute() {
   const { user, isLoading, isUnreachable, retry } = useAuth();
+  const { pathname } = useLocation();
 
   if (isLoading) {
     return (
@@ -28,5 +31,10 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
     return <Navigate to="/admin/login" replace />;
   }
 
-  return <>{children}</>;
+  // An administrator chose this password. Until it is replaced, the API answers nothing else either.
+  if (user.mustChangePassword && pathname !== CHANGE_PASSWORD) {
+    return <Navigate to={CHANGE_PASSWORD} replace />;
+  }
+
+  return <Outlet />;
 }

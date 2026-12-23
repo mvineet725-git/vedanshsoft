@@ -31,7 +31,10 @@ export async function verifyPassword(password, stored) {
   const saltEnd = HEADER_BYTES + hash.readUInt32BE(9);
   const expected = hash.subarray(saltEnd);
   if (!digest || expected.length < 16) return false;
-  const actual = await derive(password, hash.subarray(HEADER_BYTES, saltEnd), hash.readUInt32BE(5), expected.length, digest);
+  const iterations = hash.readUInt32BE(5);
+  const actual = await derive(password, hash.subarray(HEADER_BYTES, saltEnd), iterations, expected.length, digest);
+  // A hash from the .NET backend needs less work. Do the rest too, or a quicker answer shows that the account exists.
+  if (iterations < ITERATIONS) await derive(password, hash, ITERATIONS - iterations, 32, "sha512");
   return timingSafeEqual(actual, expected) && Boolean(stored);
 }
 
@@ -39,9 +42,20 @@ export async function verifyPassword(password, stored) {
 let unusable;
 const unusableHash = () => (unusable ??= hashPassword(randomBytes(32).toString("base64")));
 
-/** What is wrong with a new password; empty when it is good enough. */
-export function passwordProblems(/** @type {string} */ password) {
+/** What someone who wants to get in tries first. */
+const EASY = ["password", "passw0rd", "p@ssw0rd", "welcome", "qwerty", "12345", "vedansh", "societysphere", "educationsphere"];
+
+/**
+ * What is wrong with a new password; empty when it is good enough.
+ * @param {string} password
+ * @param {string} email of the account
+ */
+export function passwordProblems(password, email) {
+  const [name] = email.toLowerCase().split("@");
+  const easy = name.length > 3 ? [...EASY, name] : EASY;
   return [
+    easy.some((word) => password.toLowerCase().includes(word)) &&
+      'Passwords must not contain what others try first, such as "password", "12345", our company name or the name in the email address.',
     password.length < 10 && "Passwords must be at least 10 characters.",
     !/[^a-zA-Z0-9]/.test(password) && "Passwords must have at least one symbol.",
     !/[0-9]/.test(password) && "Passwords must have at least one digit.",

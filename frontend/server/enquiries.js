@@ -109,7 +109,12 @@ export async function getConfirmation(/** @type {string} */ reference) {
   return confirmation(/** @type {any} */ (row), null);
 }
 
-/** @param {Search} search */
+/**
+ * One page of the matching inquiries. A page after the last one gives the last one: a number of
+ * matches without the inquiries themselves would not be counted as contacts seen.
+ * @param {Search} search
+ * @returns {Promise<{ items: import("./db.js").Row[], totalCount: number, page: number, pageSize: number, totalPages: number }>}
+ */
 export async function searchEnquiries(search) {
   // Only fixed pieces of SQL are joined here; everything typed by the user is a parameter.
   const where = [
@@ -141,7 +146,9 @@ export async function searchEnquiries(search) {
       take: pageSize,
     }
   );
-  return { items, totalCount, page, pageSize, totalPages: Math.ceil(totalCount / pageSize) };
+  const totalPages = Math.ceil(totalCount / pageSize);
+  if (page > Math.max(totalPages, 1)) return searchEnquiries({ ...search, page: Math.max(totalPages, 1) });
+  return { items, totalCount, page, pageSize, totalPages };
 }
 
 export async function getEnquiry(/** @type {number} */ id) {

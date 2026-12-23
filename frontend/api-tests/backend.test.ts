@@ -1,15 +1,28 @@
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ownerEmail, visitorEmail } from "../server/emails.js";
 import { newReference, todayInIndia } from "../server/enquiries.js";
 import { csvValue } from "../server/export.js";
 import { HttpError, check, readBody } from "../server/http.js";
+import { isRefusedAddress } from "../server/mail.js";
+import { mailbox } from "../server/outbox.js";
 import { hashPassword, passwordProblems, verifyPassword } from "../server/passwords.js";
 import { normalizePhone } from "../server/phone.js";
 import { handle } from "../server/router.js";
 import { enquirySchema, followUpSchema, searchSchema } from "../server/schemas.js";
 
 // The parts of the API that need no database. database.test.ts covers the rest on SQL Server.
+
+/** Counts the work of checking a password. */
+const work = vi.hoisted(() => ({ iterations: 0 }));
+vi.mock("node:crypto", async (original) => {
+  const crypto = await original<typeof import("node:crypto")>();
+  const pbkdf2: typeof crypto.pbkdf2 = (password, salt, iterations, ...rest) => {
+    work.iterations += iterations;
+    crypto.pbkdf2(password, salt, iterations, ...rest);
+  };
+  return { ...crypto, default: crypto, pbkdf2 };
+});
 
 const VALID = { fullName: "Test Visitor", mobileNumber: "98765 43210", productInterestedIn: 0, consentAccepted: true };
 
@@ -38,9 +51,23 @@ describe("passwords", () => {
     for (const stored of [null, "", "AQ==", "not a hash", hash.slice(0, 20)]) expect(await verifyPassword("Correct-Horse-1", stored)).toBe(false);
   });
 
+  it("does the same work for every account, known or not, so the time it takes shows nothing", async () => {
+    const own = await hashPassword("Correct-Horse-1");
+    await verifyPassword("x", null); // the first time also prepares the hash for unknown accounts
+    for (const stored of [own, FROM_DOTNET, null]) {
+      work.iterations = 0;
+      expect(await verifyPassword("x", stored)).toBe(false);
+      expect(work.iterations).toBe(210_000);
+    }
+  });
+
   it("explains what a weak password is missing", () => {
-    expect(passwordProblems("Long-Enough-1")).toEqual([]);
-    expect(passwordProblems("short")).toHaveLength(4);
+    expect(passwordProblems("Long-Enough-1", "asha.example@example.com")).toEqual([]);
+    expect(passwordProblems("short", "a@example.com")).toHaveLength(4);
+    for (const easy of ["Password@1", "Vedansh@123", "SocietySphere#9", "My-Qwerty-77", "Asha.Example-1"]) {
+      expect([easy, passwordProblems(easy, "asha.example@example.com")]).toEqual([easy, [expect.stringContaining("what others try first")]]);
+    }
+    expect(passwordProblems("Bananas-And-1", "ana@example.com")).toEqual([]); // a short name is part of many words
   });
 });
 
@@ -127,10 +154,27 @@ describe("texts", () => {
   });
 
   it("stops a spreadsheet from running a visitor's text as a formula", () => {
-    expect(csvValue('=HYPERLINK("http://x","y")')).toBe('"\t=HYPERLINK(""http://x"",""y"")"');
-    expect(csvValue("+919876543210")).toBe("\t+919876543210");
-    expect(csvValue("Green Park, Nagpur")).toBe('"Green Park, Nagpur"');
-    expect(csvValue(null)).toBe("");
+    expect(csvValue('=HYPERLINK("http://x","y")')).toBe(`"'=HYPERLINK(""http://x"",""y"")"`);
+    expect(csvValue("+919876543210", "\t")).toBe('"\t+919876543210"');
+    // Where a semicolon starts a new cell, the text after it must not start like a formula either.
+    expect(csvValue("x;=1+1; @SUM(1)")).toBe(`"x;'=1+1;' @SUM(1)"`);
+    for (const start of [" =1", "\t=1", "\r=1", "\uff1d1"]) expect(csvValue(start)).toBe(`"'${start}"`);
+    for (const harmless of ["Green Park, Nagpur", "A-1; B+C", "me@example.com"]) expect(csvValue(harmless)).toBe(`"${harmless}"`);
+    expect(csvValue(null)).toBe('""');
+  });
+
+  it("counts all spellings of one mailbox together", () => {
+    for (const email of ["Vis.Itor@gmail.com", "visitor+1@gmail.com", "v.i.s.i.t.o.r+x+y@googlemail.com"]) expect(mailbox(email)).toBe("visitor@gmail.com");
+    expect(mailbox("First.Last+news@Example.com")).toBe("first.last@example.com");
+  });
+
+  it("knows an address that is refused for good from a passing problem", () => {
+    const refused = (change: object) => isRefusedAddress({ code: "EENVELOPE", command: "RCPT TO", responseCode: 550, ...change });
+    expect(refused({})).toBe(true);
+    expect(refused({ command: "API", responseCode: undefined })).toBe(true);
+    // The mailbox is busy, our own account is refused, or the server is down: a later try may work.
+    for (const passing of [{ responseCode: 450 }, { command: "MAIL FROM" }, { command: "DATA" }, { code: "ECONNECTION" }]) expect([passing, refused(passing)]).toEqual([passing, false]);
+    expect(isRefusedAddress(undefined)).toBe(false);
   });
 
   it("uses India's date for follow-ups", () => {

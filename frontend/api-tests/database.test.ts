@@ -20,8 +20,11 @@ const { handle } = await import("../server/router.js");
 const { migrate, seedAdmin } = await import("../server/migrate.js");
 const { closeDatabase, query, runScript } = await import("../server/db.js");
 const { sendDueEmails } = await import("../server/outbox.js");
+const { keyOf } = await import("../server/rateLimit.js");
 
-const ADMIN = { email: "admin@example.com", password: "First-Admin-Pass-1" };
+const ADMIN = { email: "admin@example.com", password: "Green-Tea-Cup-1" };
+/** What an administrator, or ADMIN_SEED_PASSWORD, gives a new user. */
+const FIRST_PASSWORD = "Only-The-First-1";
 const VISITOR = { fullName: "Test Visitor", mobileNumber: "98765 43210", email: "visitor@example.com", productInterestedIn: 0, consentAccepted: true };
 // "Made-by-dotnet-1", hashed by ASP.NET Core Identity.
 const FROM_DOTNET = "AQAAAAIAAYagAAAAEGLL7q5zrnPeXt2kJiEZo142oSGdwXsoktKQ+HD+X3K62KjwHWg76bwX+8t114OMWA==";
@@ -38,6 +41,12 @@ async function call(method: string, path: string, body?: unknown, { token, ip }:
   return { status: response.status, headers: response.headers, data: response.headers.get("content-type")?.includes("json") ? JSON.parse(text) : text };
 }
 const signIn = async (user: { email: string; password: string }) => (await call("POST", "/api/auth/login", user)).data.token as string;
+/** Signs in with the first password and replaces it with the user's own, as every new user must. */
+async function firstSignIn({ email, password }: { email: string; password: string }) {
+  const token = await signIn({ email, password: FIRST_PASSWORD });
+  const { data } = await call("POST", "/api/auth/change-password", { currentPassword: FIRST_PASSWORD, newPassword: password }, { token });
+  return data.token as string;
+}
 const submit = (change: object = {}, options: Options = {}) => call("POST", "/api/enquiries", { ...VISITOR, ...change }, options);
 async function find(reference: string, token: string) {
   const { data } = await call("GET", `/api/enquiries?search=${reference}`, undefined, { token });
@@ -45,16 +54,19 @@ async function find(reference: string, token: string) {
   return data.items[0];
 }
 async function newUser(role: "Admin" | "Staff", token: string) {
-  const user = { email: `${randomUUID()}@example.com`, password: "Some-Password-1" };
-  const { status, data } = await call("POST", "/api/admin/users", { ...user, displayName: role, role }, { token });
+  const user = { email: `${randomUUID()}@example.com`, password: "Green-Tea-Cup-1" };
+  const { status, data } = await call("POST", "/api/admin/users", { email: user.email, password: FIRST_PASSWORD, displayName: role, role }, { token });
   expect(status).toBe(200);
-  return { ...user, id: data.id as string, token: await signIn(user) };
+  return { ...user, id: data.id as string, token: await firstSignIn(user) };
 }
 const settle = async () => {
   await Promise.all(later);
   later = [];
 };
 const recipients = () => sendMail.mock.calls.map(([message]) => message.to);
+const subjects = () => sendMail.mock.calls.map(([message]) => message.subject.replace(/ \[.*/, ""));
+/** Makes every email that waits due now. */
+const due = () => query("UPDATE ContactEnquiries SET NextNotificationAttemptAt = DATEADD(minute, -1, SYSUTCDATETIME());");
 /** Lets every limit run out, or only those that last less than an hour. */
 const timePasses = (only = "") => query(`UPDATE RateLimits SET ExpiresAt = DATEADD(minute, -1, SYSUTCDATETIME()) ${only};`);
 const ONLY_SHORT = "WHERE ExpiresAt < DATEADD(hour, 1, SYSUTCDATETIME())";
@@ -71,10 +83,10 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     await migrate();
     await migrate(); // every script can run again
     for (const table of ["ContactEnquiries", "AspNetUsers", "AspNetRoles", "RateLimits"]) await query(`DELETE FROM ${table};`);
-    Object.assign(process.env, { ADMIN_SEED_EMAIL: ADMIN.email, ADMIN_SEED_PASSWORD: ADMIN.password });
+    Object.assign(process.env, { ADMIN_SEED_EMAIL: ADMIN.email, ADMIN_SEED_PASSWORD: FIRST_PASSWORD });
     await seedAdmin();
     await seedAdmin(); // does nothing the second time
-    admin = await signIn(ADMIN);
+    admin = await firstSignIn(ADMIN);
     expect(admin).toBeTruthy();
   }, 120_000);
 
@@ -201,6 +213,9 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     const { data } = await call("GET", "/api/enquiries?page=2&pageSize=2", undefined, { token: admin });
     expect(data).toMatchObject({ totalCount: 3, page: 2, pageSize: 2, totalPages: 2 });
     expect(data.items.map((i: { fullName: string }) => i.fullName)).toEqual(["100% Ready_Homes"]);
+    // A page after the last one gives the last one, so nobody gets a number of matches without the matches.
+    expect((await call("GET", "/api/enquiries?page=1000000&pageSize=2", undefined, { token: admin })).data).toEqual(data);
+    expect((await call("GET", "/api/enquiries?page=9&search=nobody", undefined, { token: admin })).data).toMatchObject({ items: [], totalCount: 0, page: 1, totalPages: 0 });
   });
 
   it("shows the right numbers on the dashboard and exports safely", async () => {
@@ -226,12 +241,12 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     expect(csv.headers.get("content-disposition")).toMatch(/^attachment; filename="enquiries-export-\d{8}-\d{6}\.csv"$/);
     const lines = csv.data.trim().split("\r\n");
     expect(lines).toHaveLength(5);
-    expect(lines[4]).toMatch(/^VSS-[^,]+,\t=1\+1,\t\+919000000010,visitor@example\.com,,,SocietyManagementSoftware,New,\d{4}-\d\d-\d\d \d\d:\d\d:\d\dZ,,,,$/);
+    expect(lines[4]).toMatch(/^"VSS-[^"]+","'=1\+1","\t\+919000000010","visitor@example\.com","","","SocietyManagementSoftware","New","\d{4}-\d\d-\d\d \d\d:\d\d:\d\dZ","","","",""$/);
   });
 
   it("signs in only valid users and stops an address that keeps guessing, not the owner", async () => {
     const user = await newUser("Staff", admin);
-    expect((await call("GET", "/api/auth/me", undefined, { token: user.token })).data).toEqual({ email: user.email, displayName: "Staff", roles: ["Staff"] });
+    expect((await call("GET", "/api/auth/me", undefined, { token: user.token })).data).toEqual({ email: user.email, displayName: "Staff", roles: ["Staff"], mustChangePassword: false });
     for (const token of [undefined, "abc", `${user.token.slice(0, -3)}abc`]) expect((await call("GET", "/api/auth/me", undefined, { token })).status).toBe(401);
     expect((await call("GET", "/api/enquiries")).status).toBe(401);
 
@@ -263,11 +278,57 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     const [office, elsewhere] = ["203.0.113.30", "203.0.113.31"];
     expect((await login(user.email, user.password, office))[0]).toBe(200);
     for (const email of [user.email, "nobody@example.com"]) expect(await login(email, "wrong", "203.0.113.32")).toEqual([401, "Invalid email or password."]);
-    await query("UPDATE RateLimits SET Hits = 100 WHERE ExpiresAt BETWEEN DATEADD(hour, 23, SYSUTCDATETIME()) AND DATEADD(hour, 25, SYSUTCDATETIME());");
+    const guessedAllDay = () => query("UPDATE RateLimits SET Hits = 100 WHERE ExpiresAt BETWEEN DATEADD(hour, 23, SYSUTCDATETIME()) AND DATEADD(hour, 25, SYSUTCDATETIME());");
+    await guessedAllDay();
     expect((await login(user.email, user.password, elsewhere))[0]).toBe(429);
-    expect((await login(user.email, user.password, office))[0]).toBe(200);
     // An account that does not exist gives the same answer.
     expect(await login("nobody@example.com", "wrong", elsewhere)).toEqual(await login(user.email, "wrong", elsewhere));
+    // Signing in where the account is known lifts the limit for the other places too.
+    expect((await login(user.email, user.password, office))[0]).toBe(200);
+    expect((await login(user.email, user.password, elsewhere))[0]).toBe(200);
+
+    // So does a new password from an administrator.
+    await login(user.email, "wrong", "203.0.113.33");
+    await guessedAllDay();
+    expect((await login(user.email, user.password, "203.0.113.34"))[0]).toBe(429);
+    expect((await call("POST", `/api/admin/users/${user.id}/reset-password`, { newPassword: FIRST_PASSWORD }, { token: admin })).status).toBe(204);
+    expect((await login(user.email, FIRST_PASSWORD, "203.0.113.34"))[0]).toBe(200);
+  });
+
+  it("accepts a password from an administrator only to choose another one, and only for a week", async () => {
+    const user = { email: `${randomUUID()}@example.com`, password: FIRST_PASSWORD };
+    const { data: created } = await call("POST", "/api/admin/users", { ...user, displayName: "New", role: "Admin" }, { token: admin });
+    const { data: first } = await call("POST", "/api/auth/login", user);
+    expect(first).toMatchObject({ roles: ["Admin"], mustChangePassword: true });
+    const get = async (path: string, token: string) => (await call("GET", path, undefined, { token })).status;
+    expect([await get("/api/auth/me", first.token), await get("/api/enquiries", first.token), await get("/api/admin/users", first.token)]).toEqual([200, 403, 403]);
+
+    const change = (newPassword: string) => call("POST", "/api/auth/change-password", { currentPassword: FIRST_PASSWORD, newPassword }, { token: first.token });
+    for (const refused of [FIRST_PASSWORD, "Password@1"]) expect([refused, Object.keys((await change(refused)).data.errors)]).toEqual([refused, ["newPassword"]]);
+    const { data: own } = await change("Green-Tea-Cup-1");
+    expect([own.mustChangePassword, await get("/api/admin/users", own.token)]).toEqual([false, 200]);
+
+    // After a reset it is the same again.
+    const until = async () => (await call("GET", "/api/admin/users", undefined, { token: admin })).data.find((u: { id: string }) => u.id === created.id).temporaryPasswordUntil;
+    expect(await until()).toBeNull();
+    expect((await call("POST", `/api/admin/users/${created.id}/reset-password`, { newPassword: FIRST_PASSWORD }, { token: admin })).status).toBe(204);
+    expect((Date.parse(await until()) - Date.now()) / 86_400_000).toBeCloseTo(7, 1);
+    expect((await call("POST", "/api/auth/login", user)).data.mustChangePassword).toBe(true);
+    await query("UPDATE AspNetUsers SET TemporaryPasswordUntil = DATEADD(minute, -1, SYSUTCDATETIME()) WHERE Id = @id;", { id: created.id });
+    expect(await call("POST", "/api/auth/login", user)).toMatchObject({ status: 401, data: { message: expect.stringContaining("expired") } });
+  });
+
+  it("stops first passwords that nobody replaced when an administrator leaves, but not when staff leave", async () => {
+    const [boss, staff] = [await newUser("Admin", admin), await newUser("Staff", admin)];
+    const user = { email: `${randomUUID()}@example.com`, password: FIRST_PASSWORD };
+    expect((await call("POST", "/api/admin/users", { ...user, displayName: "New", role: "Admin" }, { token: boss.token })).status).toBe(200);
+    const open = await signIn(user);
+    for (const [leaver, status] of [[staff, 200], [boss, 401]] as const) {
+      expect((await call("POST", `/api/admin/users/${leaver.id}/disable`, undefined, { token: admin })).status).toBe(204);
+      const again = [await call("POST", "/api/auth/login", user), await call("GET", "/api/auth/me", undefined, { token: open })];
+      expect([leaver === boss, ...again.map((answer) => answer.status)]).toEqual([leaver === boss, status, status]);
+    }
+    expect((await call("GET", "/api/auth/me", undefined, { token: admin })).status).toBe(200); // everyone else is still signed in
   });
 
   it("accepts an account made by the .NET backend", async () => {
@@ -290,16 +351,19 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     expect(await me(data.token)).toBe(401);
     expect(await signIn({ email: user.email, password: "Another-Pass-1" })).toBeUndefined();
     expect((await act(user.id, "enable")).status).toBe(204);
-    expect((await act(user.id, "reset-password", { newPassword: "Third-Password-1" })).status).toBe(204);
-    expect(await signIn({ email: user.email, password: "Third-Password-1" })).toBeTruthy();
+    expect((await act(user.id, "reset-password", { newPassword: "Third-Pass-1" })).status).toBe(204);
+    expect(await signIn({ email: user.email, password: "Third-Pass-1" })).toBeTruthy();
 
     const { data: users } = await call("GET", "/api/admin/users", undefined, { token: admin });
     const own = users.find((u: { email: string }) => u.email === ADMIN.email);
     expect(own.roles).toEqual(["Admin"]);
     expect((await act(own.id, "disable")).status).toBe(400);
-    expect((await act(own.id, "reset-password", { newPassword: "Third-Password-1" })).status).toBe(400);
-    expect((await act(randomUUID(), "disable")).status).toBe(404);
-    expect((await call("POST", "/api/admin/users", { email: ADMIN.email.toUpperCase(), displayName: "x", role: "Staff", password: "Some-Password-1" }, { token: admin })).status).toBe(400);
+    expect((await act(own.id, "reset-password", { newPassword: "Third-Pass-1" })).status).toBe(400);
+    // SQL Server finds the own account by its id in capitals too, which would get around both checks.
+    expect(await query("SELECT Id FROM AspNetUsers WHERE Id = @id;", { id: own.id.toUpperCase() })).toHaveLength(1);
+    for (const id of [randomUUID(), own.id.toUpperCase()]) expect([id, (await act(id, "disable")).status]).toEqual([id, 404]);
+    const again = await call("POST", "/api/admin/users", { email: ADMIN.email.toUpperCase(), displayName: "x", role: "Staff", password: FIRST_PASSWORD }, { token: admin });
+    expect(Object.keys(again.data.errors)).toEqual(["email"]);
   });
 
   it("ends only this session when someone logs out, also for a copy of its token", async () => {
@@ -354,12 +418,11 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     const { enquiryId } = await find(data.enquiryReferenceNumber, token);
     for (const [method, path] of [
       ["GET", "/api/admin/enquiries/export"], ["GET", "/api/admin/users"], ["POST", "/api/admin/users"], ["POST", `/api/enquiries/${enquiryId}/anonymise`],
-      ["POST", "/api/admin/users/x/disable"], ["POST", "/api/admin/users/x/enable"], ["POST", "/api/admin/users/x/reset-password"],
+      ...["disable", "enable", "reset-password"].map((action) => ["POST", `/api/admin/users/${randomUUID()}/${action}`]),
     ]) expect([path, (await call(method, path, method === "POST" ? {} : undefined, { token })).status]).toEqual([path, 403]);
   });
 
   it("sends each email once, tries failed ones again and gives up after five attempts", async () => {
-    const due = () => query("UPDATE ContactEnquiries SET NextNotificationAttemptAt = DATEADD(minute, -1, SYSUTCDATETIME());");
     const state = async () => (await query("SELECT NotificationAttempts AS attempts, OwnerNotifiedAt AS owner, VisitorConfirmedAt AS visitor FROM ContactEnquiries;"))[0];
     sendMail.mockResolvedValueOnce({}).mockRejectedValue(new Error("mail server is down"));
     await submit();
@@ -385,12 +448,16 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     }
     expect(sendMail).toHaveBeenCalledTimes(5);
     expect(await state()).toMatchObject({ attempts: 5, owner: null });
+
+    // However often its emails fail, an inquiry takes one of the places of the day.
+    const [counted] = await query("SELECT Hits AS inquiries FROM RateLimits WHERE LimitKey = CAST(@key AS char(64));", { key: keyOf("notifiedEnquiries", "all") });
+    expect(counted.inquiries).toBe(2);
   });
 
-  it("confirms once a day for each email address and tells us about every inquiry", async () => {
+  it("confirms once a day for each mailbox and tells us about every inquiry", async () => {
     await submit();
     await settle();
-    await submit({ productInterestedIn: 1, email: VISITOR.email.toUpperCase(), fullName: "Someone else" });
+    await submit({ productInterestedIn: 1, email: VISITOR.email.toUpperCase().replace("@", "+2@"), fullName: "Someone else" });
     await settle();
     expect(recipients().sort()).toEqual(["vedanshsoft@gmail.com", "vedanshsoft@gmail.com", VISITOR.email].sort());
     await sendDueEmails(); // nothing is left to do
@@ -406,23 +473,33 @@ describe.skipIf(!CONNECTION)("the API on SQL Server", () => {
     await submit({ email: "" });
     await settle();
     await query("UPDATE RateLimits SET Hits = 150;");
-    expect((await submit({ email: "", mobileNumber: "9000000002" })).status).toBe(200); // saved all the same
-    await settle();
-    expect(sendMail).toHaveBeenCalledTimes(1);
+    for (const mobileNumber of ["9000000002", "9000000003"]) {
+      expect((await submit({ email: "", mobileNumber })).status).toBe(200); // saved all the same
+      await settle();
+    }
+    expect(subjects()).toEqual(["New Inquiry", "Many inquiries today - please look at the dashboard"]); // told once
     expect(log).toHaveBeenCalledWith(expect.stringMatching(/^CRITICAL: too many inquiries/));
     await timePasses();
-    await query("UPDATE ContactEnquiries SET NextNotificationAttemptAt = NULL;");
+    await due();
     await sendDueEmails();
-    expect(sendMail).toHaveBeenCalledTimes(2);
+    expect(subjects().slice(2)).toEqual(["New Inquiry", "New Inquiry"]);
     log.mockRestore();
   });
 
-  it("never writes a visitor's email address to the log", async () => {
+  it("tries a refused address again only when that can help, and never writes it to the log", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    sendMail.mockResolvedValueOnce({}).mockRejectedValue(Object.assign(new Error(`550 <${VISITOR.email}> is unknown`), { code: "EENVELOPE", responseCode: 550 }));
-    await submit();
-    await settle();
-    expect(log.mock.calls.flat().join()).toMatch(/failed \(attempt 1\); it will be tried again\. EENVELOPE 550$/);
+    const refuse = (responseCode: number) =>
+      sendMail.mockReset().mockResolvedValueOnce({}).mockRejectedValue(Object.assign(new Error(`${responseCode} <${VISITOR.email}> is refused`), { code: "EENVELOPE", command: "RCPT TO", responseCode }));
+    for (const [responseCode, tries, message] of [[450, 3, /failed \(attempt 2\); it will be tried again\. EENVELOPE 450$/], [550, 2, /refuses that address\. EENVELOPE 550$/]] as const) {
+      refuse(responseCode);
+      await query("DELETE FROM ContactEnquiries; DELETE FROM RateLimits;");
+      await submit();
+      await settle();
+      await due();
+      await sendDueEmails();
+      expect([responseCode, sendMail.mock.calls.length]).toEqual([responseCode, tries]); // the first one went to us
+      expect(log.mock.lastCall?.join()).toMatch(message);
+    }
     expect(log.mock.calls.flat().join()).not.toContain(VISITOR.email);
     log.mockRestore();
   });

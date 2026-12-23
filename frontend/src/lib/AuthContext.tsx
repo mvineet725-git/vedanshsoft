@@ -5,14 +5,14 @@ interface AuthUser {
   email: string;
   displayName?: string;
   roles: string[];
+  /** An administrator chose the password, so the user must choose their own first. */
+  mustChangePassword: boolean;
 }
 
-interface LoginResponse {
+/** What the API answers after a sign-in and after a change of the password. */
+export interface Session extends AuthUser {
   token: string;
   expiresAt: string;
-  email: string;
-  displayName?: string;
-  roles: string[];
 }
 
 interface AuthContextValue {
@@ -22,10 +22,13 @@ interface AuthContextValue {
   isUnreachable: boolean;
   retry: () => void;
   login: (email: string, password: string) => Promise<void>;
+  startSession: (session: Session) => void;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+const toUser = ({ email, displayName, roles, mustChangePassword }: AuthUser): AuthUser => ({ email, displayName, roles, mustChangePassword });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -43,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsUnreachable(false);
     api
       .get<AuthUser>("/api/auth/me", true)
-      .then((data) => setUser({ email: data.email, displayName: data.displayName, roles: data.roles }))
+      .then((data) => setUser(toUser(data)))
       // An ended session (401) is handled in api.ts. Anything else may pass, so keep the session.
       .catch((error) => setIsUnreachable(!(error instanceof ApiError && error.status === 401)))
       .finally(() => setIsLoading(false));
@@ -55,11 +58,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setSessionEndedHandler(null);
   }, [restoreSession]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const response = await api.post<LoginResponse>("/api/auth/login", { email, password });
-    authStorage.setToken(response.token);
-    setUser({ email: response.email, displayName: response.displayName, roles: response.roles });
+  const startSession = useCallback((session: Session) => {
+    authStorage.setToken(session.token);
+    setUser(toUser(session));
   }, []);
+
+  const login = useCallback(
+    async (email: string, password: string) => startSession(await api.post<Session>("/api/auth/login", { email, password })),
+    [startSession]
+  );
 
   const logout = useCallback(() => {
     endSession();
@@ -67,8 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, isLoading, isUnreachable, retry: restoreSession, login, logout }),
-    [user, isLoading, isUnreachable, restoreSession, login, logout]
+    () => ({ user, isLoading, isUnreachable, retry: restoreSession, login, startSession, logout }),
+    [user, isLoading, isUnreachable, restoreSession, login, startSession, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

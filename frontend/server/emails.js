@@ -44,6 +44,17 @@ Source: ${SOURCES[enquiry.source]}
   };
 }
 
+/** Sent to us once a day at most, when emails about new inquiries have to wait. */
+export const tooManyEmail = {
+  subject: "Many inquiries today - please look at the dashboard",
+  text: `Unusually many inquiries came in during the last 24 hours, so there are no emails about new ones for now.
+Every inquiry is saved. Please look at the dashboard: https://www.vedanshsoft.com/admin
+
+The emails about the waiting inquiries follow when the 24 hours are over. If most inquiries look like junk,
+someone is filling the form on purpose.
+`,
+};
+
 /** @param {EnquiryForEmail} enquiry */
 export function visitorEmail(enquiry) {
   const product = PRODUCTS[enquiry.product];

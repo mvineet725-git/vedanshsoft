@@ -20,7 +20,7 @@ The API sends its emails with the Gmail settings further down.
 | Variable | Purpose | Mandatory? | Where to configure |
 |---|---|---|---|
 | `VITE_ENQUIRY_API` | Set to `true` to save inquiries in the database and show a reference number. It also changes the privacy policy text about storage. If the API does not answer, the form uses `/api/inquiry` instead. Baked in at build time. | No — set it only once the database is connected | Vercel project environment variables (Production), or `.env.local` for local work |
-| `VITE_ENABLE_ADMIN` | Set to `true` to register the `/admin` inquiry dashboard routes. Off by default, so `/admin/*` shows the 404 page while no database is connected. Baked in at build time. | No — set it only once the database is connected | Vercel project environment variables, or `.env.local` for local work |
+| `VITE_ENABLE_ADMIN` | Set to `true` to make the `/admin` inquiry dashboard part of the website. Off by default, so its code is not published and `/admin/*` shows the 404 page while no database is connected. Baked in at build time. | No — set it only once the database is connected | Vercel project environment variables, or `.env.local` for local work |
 | `VITE_ENABLE_ANALYTICS` | Set to `true` to turn on Vercel Web Analytics (page views plus the custom events listed in `docs/ANALYTICS.md`). Enable Web Analytics for the Vercel project **first**, otherwise the script request fails. Baked in at build time, so redeploy after changing it. | No — set it once Web Analytics is enabled | Vercel project environment variables (Production) |
 
 ## Email (`frontend/api/inquiry.js` and the API)

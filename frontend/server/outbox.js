@@ -8,9 +8,9 @@
  * was stopped simply runs out.
  */
 import { query, time } from "./db.js";
-import { ownerEmail, visitorEmail } from "./emails.js";
-import { createMailer, mailSettings } from "./mail.js";
-import { countUse, forgetUses } from "./rateLimit.js";
+import { ownerEmail, tooManyEmail, visitorEmail } from "./emails.js";
+import { createMailer, isRefusedAddress, mailSettings } from "./mail.js";
+import { countUse, forgetUses, isCounted } from "./rateLimit.js";
 
 const MAX_ATTEMPTS = 5;
 const MAX_AGE_HOURS = 48; // after a long outage, an older confirmation would only confuse
@@ -40,16 +40,33 @@ async function claimNext() {
   return /** @type {any} */ (row);
 }
 
+/** The mailbox behind an address: name+anything@ arrives at name@, and Gmail ignores the dots too. */
+export function mailbox(/** @type {string} */ email) {
+  const [name, domain] = email.toLowerCase().split("@");
+  const [box] = name.split("+");
+  return /^(gmail|googlemail)\.com$/.test(domain) ? `${box.replaceAll(".", "")}@gmail.com` : `${box}@${domain}`;
+}
+
+/** The codes of a mail problem. The mail server's own words can hold the visitor's address, so they are never logged. */
+function reason(/** @type {unknown} */ error) {
+  const { code, responseCode, name } = /** @type {{ code?: string, responseCode?: number, name?: string }} */ (error ?? {});
+  return [code, responseCode].filter(Boolean).join(" ") || name || "unknown reason";
+}
+
 /**
- * Tells the visitor that the inquiry arrived, once a day for each email address: nobody can use our
- * form to fill someone else's mailbox.
+ * Tells the visitor that the inquiry arrived, once a day for each mailbox: nobody can use our form to
+ * fill someone else's.
  */
 async function confirmToVisitor(/** @type {any} */ enquiry, /** @type {(email: object) => Promise<unknown>} */ send) {
-  const address = enquiry.email.toLowerCase();
+  const address = mailbox(enquiry.email);
   if (!(await countUse("confirmationEmail", address)).allowed) return;
   try {
     await send({ to: enquiry.email, ...visitorEmail(enquiry) });
   } catch (error) {
+    if (isRefusedAddress(error)) {
+      console.error(`No confirmation for inquiry ${enquiry.reference}: the mail server refuses that address. ${reason(error)}`);
+      return;
+    }
     await forgetUses("confirmationEmail", address); // the next try may send it
     throw error;
   }
@@ -70,9 +87,14 @@ export async function sendDueEmails() {
     while (Date.now() < stopAt) {
       const enquiry = await claimNext();
       if (!enquiry) return;
-      if (!(await countUse("notifiedEnquiries", "all")).allowed) {
+      // Counted once for each inquiry: emails that fail again and again take no places from the others.
+      if (enquiry.attempts === 0 && !(await countUse("notifiedEnquiries", "all")).allowed) {
         // It is saved and still due, so it waits for its turn.
         console.error("CRITICAL: too many inquiries in 24 hours, so emails about new ones wait. Someone may be flooding the form.");
+        if (!(await isCounted("tooManyEmail", "all"))) {
+          await send({ to: settings.notifyTo, ...tooManyEmail });
+          await countUse("tooManyEmail", "all");
+        }
         return;
       }
       try {
@@ -103,13 +125,10 @@ async function recordFailure(/** @type {any} */ enquiry, /** @type {unknown} */ 
     attempts,
     next: time(minutesFrom(new Date(), attempts * attempts)),
   });
-  // The reference is enough to find the inquiry: never log who it is. The mail server's own words can
-  // hold the visitor's address, so only its codes are logged.
-  const { code, responseCode, name } = /** @type {{ code?: string, responseCode?: number, name?: string }} */ (error ?? {});
-  const reason = [code, responseCode].filter(Boolean).join(" ") || name || "unknown reason";
+  // The reference is enough to find the inquiry: never log who it is.
   console.error(
     attempts >= MAX_ATTEMPTS
-      ? `CRITICAL: gave up on the emails for inquiry ${enquiry.reference} after ${attempts} attempts. Contact the visitor yourself. ${reason}`
-      : `Email for inquiry ${enquiry.reference} failed (attempt ${attempts}); it will be tried again. ${reason}`
+      ? `CRITICAL: gave up on the emails for inquiry ${enquiry.reference} after ${attempts} attempts. Contact the visitor yourself. ${reason(error)}`
+      : `Email for inquiry ${enquiry.reference} failed (attempt ${attempts}); it will be tried again. ${reason(error)}`
   );
 }

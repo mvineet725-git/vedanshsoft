@@ -9,14 +9,22 @@ interface AdminUser {
   displayName?: string;
   roles: string[];
   disabledAt?: string | null;
+  /** Set until the user has replaced the password that an administrator chose. */
+  temporaryPasswordUntil?: string | null;
   contactsToday: number;
   contactsBusiestDay: number | null;
   busiestDay: string | null;
 }
 
 const EMPTY_USER = { email: "", displayName: "", role: "Staff", password: "" };
-const dayText = (day: string) => new Date(day).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
-const PASSWORD_HINT = "At least 10 characters, with an upper-case letter, a digit and a symbol.";
+const dayText = (day: string) => new Date(day).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+const PASSWORD_HINT = "At least 10 characters, with an upper-case letter, a digit and a symbol. It works for 7 days, and they must choose their own when they sign in.";
+
+function statusText({ disabledAt, temporaryPasswordUntil: until }: AdminUser) {
+  if (disabledAt) return "Disabled";
+  if (!until) return "Active";
+  return new Date(until) > new Date() ? `First password, until ${dayText(until)}` : "First password expired";
+}
 
 export default function AdminUsersPage() {
   const { user: me } = useAuth();
@@ -99,7 +107,7 @@ export default function AdminUsersPage() {
                   <td>{user.displayName || "-"}</td>
                   <td>{user.email}</td>
                   <td>{user.roles.join(", ")}</td>
-                  <td>{user.disabledAt ? "Disabled" : "Active"}</td>
+                  <td>{statusText(user)}</td>
                   <td>
                     {user.contactsToday.toLocaleString("en-IN")} today
                     {user.busiestDay && (
@@ -170,7 +178,7 @@ export default function AdminUsersPage() {
           <label className="form-label" htmlFor="userPassword">First password</label>
           <input id="userPassword" type="password" className="form-input" autoComplete="new-password" required
             value={draft.password} onChange={(e) => setDraft({ ...draft, password: e.target.value })} />
-          <span className="form-hint">{PASSWORD_HINT} Ask them to change it after signing in.</span>
+          <span className="form-hint">{PASSWORD_HINT}</span>
         </div>
         <button type="submit" className="btn btn-primary" disabled={isSaving}>Add user</button>
       </form>
