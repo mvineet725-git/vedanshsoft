@@ -178,7 +178,8 @@
 
 .form-input:focus,
 .form-select:focus,
-.form-textarea:focus {
+.form-textarea:focus,
+.city-search-wrap:focus-within {
   border-color: var(--color-royal-500);
   box-shadow: 0 0 0 4px rgba(37, 99, 199, 0.12);
   outline: none;
@@ -337,7 +338,7 @@
 .accordion-panel-inner {
   padding-bottom: var(--space-5);
   color: var(--color-text-muted);
-  max-width: 760px;
+  max-width: var(--measure);
 }
 
 /* ---------- Dashboard cards ---------- */

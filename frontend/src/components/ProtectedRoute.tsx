@@ -21,7 +21,7 @@ export default function ProtectedRoute() {
       <div className="empty-state" role="alert" style={{ padding: "4rem" }}>
         <p>The server did not answer. You are still signed in; please try again.</p>
         <button type="button" className="btn btn-primary btn-sm" style={{ marginTop: "var(--space-4)" }} onClick={retry}>
-          Try again
+          Try Again
         </button>
       </div>
     );

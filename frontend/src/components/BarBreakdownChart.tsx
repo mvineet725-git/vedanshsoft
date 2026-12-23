@@ -15,7 +15,7 @@ export default function BarBreakdownChart({ title, data, emptyMessage = "No data
 
   return (
     <div className="card bar-breakdown-card">
-      <h3 className="bar-breakdown-title">{title}</h3>
+      <h2 className="bar-breakdown-title">{title}</h2>
 
       {!hasData ? (
         <p className="bar-breakdown-empty">{emptyMessage}</p>
@@ -23,7 +23,7 @@ export default function BarBreakdownChart({ title, data, emptyMessage = "No data
         <ResponsiveContainer width="100%" height={chartHeight}>
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
             <CartesianGrid horizontal={false} stroke="var(--chart-grid, #e4eaf3)" />
-            <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#7a879c" }} axisLine={false} tickLine={false} />
+            <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "var(--chart-axis)" }} axisLine={false} tickLine={false} />
             <YAxis
               type="category"
               dataKey="name"

@@ -141,7 +141,7 @@ export default function EducationDemoPage() {
 
           <div className="demo-cta-banner">
             <div>
-              <h3>Like what you see?</h3>
+              <h2 className="h3">Like what you see?</h2>
               <p className="text-muted">Request a live, guided demo tailored to your institution.</p>
             </div>
             <Link to="/contact?product=education&demo=true" className="btn btn-primary">

@@ -84,7 +84,7 @@ export default function IndustriesPage() {
                   <Icon name={industry.icon} size={32} />
                 </div>
                 <div className="industry-row-body">
-                  <h3>{industry.title}</h3>
+                  <h2 className="h3">{industry.title}</h2>
                   <p className="text-muted" style={{ marginTop: "var(--space-2)" }}>
                     <strong>Challenge: </strong>{industry.challenge}
                   </p>
@@ -92,7 +92,7 @@ export default function IndustriesPage() {
                     <strong>How we help: </strong>{industry.help}
                   </p>
                   <Link to={industry.ctaTo} className="btn btn-ghost" style={{ marginTop: "var(--space-3)", paddingInline: 0 }}>
-                    Learn more &rarr;
+                    Learn More &rarr;
                   </Link>
                 </div>
               </div>

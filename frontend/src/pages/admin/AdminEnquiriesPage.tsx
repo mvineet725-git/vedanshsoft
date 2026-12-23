@@ -100,7 +100,7 @@ export default function AdminEnquiriesPage() {
             <input
               id="search"
               className="form-input"
-              placeholder="Name, mobile, reference..."
+              placeholder="Name, mobile, reference…"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             />

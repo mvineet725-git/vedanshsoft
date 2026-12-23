@@ -46,7 +46,7 @@
   padding: var(--space-5);
 }
 
-.industry-landing-point h4 {
+.industry-landing-point h3 {
   margin-bottom: var(--space-2);
   font-size: var(--fs-base);
 }

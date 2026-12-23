@@ -22,7 +22,7 @@ export default function BlogPage() {
         <div className="container">
           <span className="eyebrow">Articles & Guides</span>
           <h1>Practical Guides for Societies and Institutions</h1>
-          <p className="text-muted" style={{ marginTop: "var(--space-4)", maxWidth: "640px", marginInline: "auto" }}>
+          <p className="text-muted" style={{ marginTop: "var(--space-4)", maxWidth: "var(--measure)", marginInline: "auto" }}>
             Honest, practical write-ups on digitizing society and education administration — not
             thinly veiled sales pages.
           </p>
@@ -53,9 +53,9 @@ export default function BlogPage() {
                   <span>&middot;</span>
                   <span>{article.readingTimeMinutes} min read</span>
                 </div>
-                <h3>{article.title}</h3>
+                <h2>{article.title}</h2>
                 <p className="text-muted">{article.summary}</p>
-                <span className="blog-card-link">Read article &rarr;</span>
+                <span className="blog-card-link">Read Article &rarr;</span>
               </Link>
             ))}
           </div>

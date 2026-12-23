@@ -85,6 +85,9 @@
   --fs-2xl: 1.75rem;
   --fs-3xl: 2.25rem;
   --fs-4xl: 2.875rem;
+
+  /* The widest column for reading. It follows the size of the text: about 78 letters a line. */
+  --measure: 38.5em;
   --lh-tight: 1.2;
   --lh-normal: 1.55;
 

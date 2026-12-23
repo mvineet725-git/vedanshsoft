@@ -106,7 +106,7 @@ Each finding lists evidence, business impact, technical impact, the fix and the 
 
 ### S-07: Low (go-live): admin token stored in `localStorage`, with no revocation
 
-> **Settled 22 Dec 2026:** a session lasts 60 minutes. It ends at once with Log Out, a changed or reset password, or when an administrator disables the user, also for a copy of its token. An HttpOnly cookie would hide the token from scripts, but it would need its own protection against requests from other websites, and Log Out could not remove it without a connection.
+> **Settled 22 Dec 2026:** a session lasts 60 minutes. It ends at once with Sign Out, a changed or reset password, or when an administrator disables the user, also for a copy of its token. An HttpOnly cookie would hide the token from scripts, but it would need its own protection against requests from other websites, and Sign Out could not remove it without a connection.
 
 * **Evidence:** `frontend/src/lib/api.ts:14-33`; 120-minute JWT; no refresh or logout-everywhere.
 * **Impact:** if an XSS flaw were ever introduced, the token could be stolen. Today this is mitigated by the strict `script-src 'self'` CSP and the absence of HTML injection points.

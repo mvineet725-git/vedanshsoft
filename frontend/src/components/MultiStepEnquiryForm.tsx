@@ -26,6 +26,8 @@ interface MultiStepEnquiryFormProps {
   lockProduct?: boolean;
   title?: string;
   subtitle?: string;
+  /** 2 where the form comes right after the page title; 3 (the default) under the title of a section. */
+  titleLevel?: 2 | 3;
 }
 
 const ORGANIZATION_TYPE_OPTIONS = [
@@ -55,7 +57,10 @@ export default function MultiStepEnquiryForm({
   lockProduct = false,
   title = "Request a Free Demo",
   subtitle = "A few quick steps and our team will reach out to schedule your demo.",
+  titleLevel = 3,
 }: MultiStepEnquiryFormProps) {
+  const Title = titleLevel === 2 ? "h2" : "h3";
+  const ReviewTitle = titleLevel === 2 ? "h3" : "h4";
   const [searchParams] = useSearchParams();
   const productParam = searchParams.get("product");
   const resolvedDefaultProduct =
@@ -158,7 +163,7 @@ export default function MultiStepEnquiryForm({
     return (
       <div className="enquiry-confirmation" role="status">
         <div className="enquiry-confirmation-icon" aria-hidden="true">&#10003;</div>
-        <h3>{received ? "All done" : "Almost done"}, {sent.name}!</h3>
+        <Title className="h3">{received ? "All done" : "Almost done"}, {sent.name}!</Title>
         <p className="enquiry-confirmation-thanks">
           Thank you for your interest in {sent.productName ? `${sent.productName} by ${COMPANY_NAME}` : COMPANY_NAME}.
         </p>
@@ -232,7 +237,7 @@ export default function MultiStepEnquiryForm({
     <form className="ms-form enquiry-form" onSubmit={handleSubmit(onSubmit)} noValidate>
       {(title || subtitle) && (
         <div className="ms-form-head">
-          {title && <h3>{title}</h3>}
+          {title && <Title className="h3">{title}</Title>}
           {subtitle && <p className="text-muted">{subtitle}</p>}
         </div>
       )}
@@ -371,7 +376,7 @@ export default function MultiStepEnquiryForm({
             </div>
 
             <div className="ms-review-section">
-              <h4>Review Your Inquiry</h4>
+              <ReviewTitle className="ms-review-title">Review Your Inquiry</ReviewTitle>
               <dl>
                 <div className="ms-review-row">
                   <dt>Product</dt>

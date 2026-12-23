@@ -28,7 +28,7 @@ export default function SearchableFaq({ items }: { items: FaqEntry[] }) {
           <input
             type="text"
             className="city-search-input"
-            placeholder="Search FAQs..."
+            placeholder="Search FAQs…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search FAQs"

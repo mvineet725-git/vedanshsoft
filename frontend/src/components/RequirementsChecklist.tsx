@@ -67,7 +67,7 @@ export default function RequirementsChecklist() {
       </div>
 
       <div className="req-checklist-summary">
-        <h4>Your Selected Requirements</h4>
+        <h3>Your Selected Requirements</h3>
         {selectedLabels.length === 0 ? (
           <p className="req-checklist-empty">Select the capabilities relevant to your organization above.</p>
         ) : (

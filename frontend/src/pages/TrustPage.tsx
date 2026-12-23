@@ -24,7 +24,7 @@ export default function TrustPage() {
         <div className="container">
           <span className="eyebrow">How We Work</span>
           <h1>Straight Answers Before You Reach Out</h1>
-          <p className="text-muted" style={{ marginTop: "var(--space-4)", maxWidth: "640px", marginInline: "auto" }}>
+          <p className="text-muted" style={{ marginTop: "var(--space-4)", maxWidth: "var(--measure)", marginInline: "auto" }}>
             We know contacting a new software vendor involves some uncertainty. Here's how the
             important parts of working with us actually work — in plain language.
           </p>
@@ -40,7 +40,7 @@ export default function TrustPage() {
                   <Icon name={topic.icon} />
                 </div>
                 <div>
-                  <h3>{topic.question}</h3>
+                  <h2>{topic.question}</h2>
                   <p className="text-muted">{topic.answer}</p>
                 </div>
               </div>

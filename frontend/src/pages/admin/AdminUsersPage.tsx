@@ -18,7 +18,7 @@ interface AdminUser {
 
 const EMPTY_USER = { email: "", displayName: "", role: "Staff", password: "" };
 const dayText = (day: string) => new Date(day).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-const PASSWORD_HINT = "At least 10 characters, with an upper-case letter, a digit and a symbol. It works for 7 days, and they must choose their own when they sign in.";
+const PASSWORD_HINT = "At least 10 characters, with an upper-case letter, a digit, and a symbol. It works for 7 days, and they must choose their own when they sign in.";
 
 function statusText({ disabledAt, temporaryPasswordUntil: until }: AdminUser) {
   if (disabledAt) return "Disabled";
@@ -120,7 +120,7 @@ export default function AdminUsersPage() {
                     ) : (
                       <div style={{ display: "flex", gap: "var(--space-2)" }}>
                         <button type="button" className="btn btn-secondary btn-sm" disabled={isSaving} onClick={() => { setResetFor(user); setNewPassword(""); }}>
-                          Reset password
+                          Reset Password
                         </button>
                         <button type="button" className="btn btn-ghost btn-sm" disabled={isSaving} onClick={() => onToggle(user)}>
                           {user.disabledAt ? "Enable" : "Disable"}
@@ -135,13 +135,13 @@ export default function AdminUsersPage() {
         </div>
       </div>
       <p className="form-hint" style={{ marginBottom: "var(--space-6)" }}>
-        Contacts seen: how many different contacts someone has opened, in lists, details or an export. A number far
+        Contacts seen: how many different contacts someone has opened, in lists, details, or an export. A number far
         above their normal work can mean that the list is being copied. Kept for 90 days.
       </p>
 
       {resetFor && (
         <form className="card" onSubmit={onReset} style={{ maxWidth: "480px", marginBottom: "var(--space-6)" }}>
-          <h2 style={{ fontSize: "var(--fs-lg)", marginBottom: "var(--space-4)" }}>New password for {resetFor.email}</h2>
+          <h2 style={{ fontSize: "var(--fs-lg)", marginBottom: "var(--space-4)" }}>New Password for {resetFor.email}</h2>
           <div className="form-field">
             <label className="form-label" htmlFor="resetPassword">New password</label>
             <input id="resetPassword" type="password" className="form-input" autoComplete="new-password" required
@@ -149,14 +149,14 @@ export default function AdminUsersPage() {
             <span className="form-hint">{PASSWORD_HINT} They are signed out everywhere.</span>
           </div>
           <div style={{ display: "flex", gap: "var(--space-3)" }}>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={isSaving}>Save password</button>
+            <button type="submit" className="btn btn-primary btn-sm" disabled={isSaving}>Save Password</button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setResetFor(null)}>Cancel</button>
           </div>
         </form>
       )}
 
       <form className="card" onSubmit={onCreate} style={{ maxWidth: "480px" }}>
-        <h2 style={{ fontSize: "var(--fs-lg)", marginBottom: "var(--space-4)" }}>Add a user</h2>
+        <h2 style={{ fontSize: "var(--fs-lg)", marginBottom: "var(--space-4)" }}>Add a User</h2>
         <div className="form-field">
           <label className="form-label" htmlFor="userName">Name</label>
           <input id="userName" className="form-input" autoComplete="off" required maxLength={120}
@@ -171,7 +171,7 @@ export default function AdminUsersPage() {
           <label className="form-label" htmlFor="userRole">Role</label>
           <select id="userRole" className="form-select" value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>
             <option value="Staff">Staff: view and update inquiries</option>
-            <option value="Admin">Admin: also export, remove details and manage users</option>
+            <option value="Admin">Admin: also export, remove details, and manage users</option>
           </select>
         </div>
         <div className="form-field">
@@ -180,7 +180,7 @@ export default function AdminUsersPage() {
             value={draft.password} onChange={(e) => setDraft({ ...draft, password: e.target.value })} />
           <span className="form-hint">{PASSWORD_HINT}</span>
         </div>
-        <button type="submit" className="btn btn-primary" disabled={isSaving}>Add user</button>
+        <button type="submit" className="btn btn-primary" disabled={isSaving}>Add User</button>
       </form>
     </AdminLayout>
   );

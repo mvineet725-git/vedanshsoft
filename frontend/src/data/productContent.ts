@@ -78,7 +78,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       {
         question: "How is SocietySphere priced?",
         answer:
-          "Pricing is quoted on your requirements: the size of your society, the modules you need and any customization. Setup and training are included. Request pricing and our team will send a quote tailored to your society.",
+          "Pricing is quoted on your requirements: the size of your society, the modules you need, and any customization. Setup and training are included. Request pricing and our team will send a quote tailored to your society.",
       },
       {
         question: "Can SocietySphere be used on a mobile phone?",
@@ -101,7 +101,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       {
         icon: "wallet",
         title: "Fees and Dues Made Visible",
-        description: "Fee structures with installments, concessions and refunds, so every due is visible without manual reconciliation.",
+        description: "Fee structures with installments, concessions, and refunds, so every due is visible without manual reconciliation.",
       },
       {
         icon: "users",
@@ -143,7 +143,7 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       {
         question: "How is EducationSphere priced?",
         answer:
-          "Pricing is quoted on your requirements: the size of your institution, the modules you need and any customization. Setup and training are included. Request pricing and our team will send a quote tailored to your institution.",
+          "Pricing is quoted on your requirements: the size of your institution, the modules you need, and any customization. Setup and training are included. Request pricing and our team will send a quote tailored to your institution.",
       },
       {
         question: "Can EducationSphere be used on a mobile phone?",

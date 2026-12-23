@@ -13,7 +13,7 @@ const content: IndustryLandingContent = {
     {
       title: "Multiple Concurrent Batches by Exam or Subject",
       description:
-        "A coaching institute often runs several batches simultaneously, organized by target exam, subject, or time slot rather than by grade level. Each batch has its own dates, capacity, teachers and timetable.",
+        "A coaching institute often runs several batches simultaneously, organized by target exam, subject, or time slot rather than by grade level. Each batch has its own dates, capacity, teachers, and timetable.",
     },
     {
       title: "Rolling Enrollment, Not a Fixed Admission Cycle",
@@ -28,7 +28,7 @@ const content: IndustryLandingContent = {
     {
       title: "Fee Structures per Batch or Course",
       description:
-        "Coaching institutes commonly price by course or batch rather than a single annual fee, including installment plans. A weekend, crash-course or morning batch can carry its own price; otherwise the course price applies.",
+        "Coaching institutes commonly price by course or batch rather than a single annual fee, including installment plans. A weekend, crash-course, or morning batch can carry its own price; otherwise the course price applies.",
     },
   ],
   enquiryProduct: ProductInterest.EducationManagementSoftware,

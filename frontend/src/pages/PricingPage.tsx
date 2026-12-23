@@ -47,7 +47,7 @@ export default function PricingPage() {
           <span className="eyebrow">Pricing</span>
           <h1>Pricing Built Around Your Organization's Needs</h1>
           <p>
-            We quote every organization on its requirements: its size, the modules it needs and any
+            We quote every organization on its requirements: its size, the modules it needs, and any
             customization. Setup and training are included. Tell us about your organization and our team
             will send a quote tailored to your scope.
           </p>
@@ -80,8 +80,8 @@ export default function PricingPage() {
             ))}
           </div>
           <p className="text-muted pricing-plans-note">
-            We don&rsquo;t publish fixed price lists, because the price depends on your organization&rsquo;s size,
-            the modules you need and any customization. Share your requirements and our team will send your quote.
+            We don't publish fixed price lists, because the price depends on your organization's size,
+            the modules you need, and any customization. Share your requirements and our team will send your quote.
           </p>
         </div>
       </section>
@@ -92,7 +92,7 @@ export default function PricingPage() {
             <span className="eyebrow">How Pricing Works</span>
             <h2>What Affects Your Quote</h2>
             <p className="text-muted" style={{ marginTop: "var(--space-4)" }}>
-              Pricing depends on the agreed product scope and commercial terms. Here&rsquo;s what typically factors into a quote.
+              Pricing depends on the agreed product scope and commercial terms. Here's what typically factors into a quote.
             </p>
           </div>
           <div className="pricing-factors-grid">
@@ -101,7 +101,7 @@ export default function PricingPage() {
                 <div className="card-icon teal">
                   <Icon name={factor.icon} />
                 </div>
-                <h4 style={{ marginBottom: "0.6rem" }}>{factor.title}</h4>
+                <h3 className="h4" style={{ marginBottom: "0.6rem" }}>{factor.title}</h3>
                 <p className="text-muted">{factor.description}</p>
               </div>
             ))}

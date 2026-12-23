@@ -34,7 +34,11 @@
   justify-content: center;
 }
 
-.trust-topic-card h3 {
+.trust-topic-card p {
+  max-width: var(--measure);
+}
+
+.trust-topic-card h2 {
   margin-bottom: var(--space-3);
   font-size: var(--fs-lg);
 }

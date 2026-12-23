@@ -25,7 +25,7 @@ export default function PersonaMessaging({ personas }: { personas: PersonaEntry[
       </div>
 
       <div className="persona-panel" role="tabpanel">
-        <h3>If you're a {active.role}...</h3>
+        <h3>If you're a {active.role}…</h3>
         <p className="persona-concern">{active.concern}</p>
         <ul className="persona-what-you-get">
           {active.whatTheyGet.map((item) => (

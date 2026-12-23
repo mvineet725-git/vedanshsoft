@@ -7,7 +7,7 @@ export const EDUCATION_EXPLORER_FEATURES: ExplorerFeature[] = [
     title: "Student Management",
     problem: "Student records scattered across registers and spreadsheets make it hard to get a clear picture.",
     solution: "Maintain organized student records in place of scattered registers and spreadsheets.",
-    bullets: ["Student profiles with quick search", "Filters by state, city and school", "Complete records in one place"],
+    bullets: ["Student profiles with quick search", "Filters by state, city, and school", "Complete records in one place"],
   },
   {
     id: "admissions",
@@ -15,14 +15,14 @@ export const EDUCATION_EXPLORER_FEATURES: ExplorerFeature[] = [
     title: "Admissions",
     problem: "Tracking inquiries through to enrollment manually often leads to lost follow-ups.",
     solution: "Follow every inquiry through follow-ups to admission in one funnel.",
-    bullets: ["Inquiry, follow-up and admission funnel", "Convert an inquiry into an admission", "Fewer missed follow-ups"],
+    bullets: ["Inquiry, follow-up, and admission funnel", "Convert an inquiry into an admission", "Fewer missed follow-ups"],
   },
   {
     id: "fees",
     icon: "wallet",
     title: "Fees and Payments",
     problem: "Manual fee tracking makes it difficult to know who has paid and who hasn't.",
-    solution: "Set fee structures with installments, give concessions, process refunds and see every due at a glance.",
+    solution: "Set fee structures with installments, give concessions, process refunds, and see every due at a glance.",
     bullets: ["Fee structures and installments", "Concessions and refunds", "Collections and dues tracking"],
   },
   {
@@ -47,7 +47,7 @@ export const EDUCATION_EXPLORER_FEATURES: ExplorerFeature[] = [
     title: "Teacher and Staff Management",
     problem: "Teaching and non-teaching staff records are often kept informally.",
     solution: "Maintain records of teaching and non-teaching staff involved in institution operations.",
-    bullets: ["Staff directory", "Roles such as Teacher, Principal and Accountant", "Branch Admin for multi-branch institutes"],
+    bullets: ["Staff directory", "Roles such as Teacher, Principal, and Accountant", "Branch Admin for multi-branch institutes"],
   },
   {
     id: "timetable",
@@ -55,7 +55,7 @@ export const EDUCATION_EXPLORER_FEATURES: ExplorerFeature[] = [
     title: "Timetables",
     problem: "Manually coordinating timetables across classes and teachers is time-consuming.",
     solution: "Build timetables for every batch and let the system catch clashes before they happen.",
-    bullets: ["Timetables for every class and batch", "Clash detection for teachers, rooms and batches", "Fewer scheduling conflicts"],
+    bullets: ["Timetables for every class and batch", "Clash detection for teachers, rooms, and batches", "Fewer scheduling conflicts"],
   },
   {
     id: "exams",
@@ -77,8 +77,8 @@ export const EDUCATION_EXPLORER_FEATURES: ExplorerFeature[] = [
     id: "parent-portal",
     icon: "users",
     title: "Parent Portal",
-    problem: "Parents depend on phone calls and diaries to know about attendance, fees and announcements.",
-    solution: "Parents sign in to follow their child, read announcements and receive messages and notifications from the institute.",
+    problem: "Parents depend on phone calls and diaries to know about attendance, fees, and announcements.",
+    solution: "Parents sign in to follow their child, read announcements, and receive messages and notifications from the institute.",
     bullets: ["Parent login", "Announcements and messages", "Notifications from the institute"],
   },
 ];

@@ -243,7 +243,7 @@ export default function HomePage() {
             <h3>How Our Software Helps Your Business</h3>
             <p className="text-muted" style={{ marginTop: "var(--space-3)" }}>
               Whether you manage a housing society or an educational institution, our software reduces
-              manual effort, centralizes records, and gives you clear visibility into operations - so you can
+              manual effort, centralizes records, and gives you clear visibility into operations — so you can
               focus on your residents, students, and staff instead of paperwork.
             </p>
           </div>
@@ -272,7 +272,7 @@ export default function HomePage() {
             {PROCESS_STEPS.map((step, index) => (
               <div className="process-step" key={step.title}>
                 <div className="process-step-number">{index + 1}</div>
-                <h4>{step.title}</h4>
+                <h3>{step.title}</h3>
                 <p className="text-muted">{step.description}</p>
               </div>
             ))}

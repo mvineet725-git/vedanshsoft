@@ -41,7 +41,7 @@ export const EXPLORE_SCENARIOS: ExploreScenario[] = [
       height: 470,
       alt: "Treasurer Dashboard screen in SocietySphere, with demo data",
     },
-    title: "See how a society tracks maintenance collection",
+    title: "See How a Society Tracks Maintenance Collection",
     description:
       "Explore a fictional society's dashboard showing flats, resident records, and maintenance payment status at a glance.",
     demoLink: "/demo/society",
@@ -54,7 +54,7 @@ export const EXPLORE_SCENARIOS: ExploreScenario[] = [
       height: 470,
       alt: "Complaints screen in SocietySphere, with demo data",
     },
-    title: "See how complaints get tracked to resolution",
+    title: "See How Complaints Get Tracked to Resolution",
     description:
       "Walk through a sample complaints log showing how a committee can track status from open to resolved.",
     demoLink: "/demo/society?tab=complaints",
@@ -67,7 +67,7 @@ export const EXPLORE_SCENARIOS: ExploreScenario[] = [
       height: 450,
       alt: "Sections and Batches screen in EducationSphere, with demo data",
     },
-    title: "See how a coaching institute manages batches",
+    title: "See How a Coaching Institute Manages Batches",
     description:
       "Explore fictional batch, attendance, and fee records for a sample coaching institute.",
     demoLink: "/demo/education?tab=batches",
@@ -80,7 +80,7 @@ export const EXPLORE_SCENARIOS: ExploreScenario[] = [
       height: 450,
       alt: "Examinations screen in EducationSphere, with demo data",
     },
-    title: "See how exam results get recorded",
+    title: "See How Exam Results Get Recorded",
     description:
       "Walk through sample student exam records to see how academic tracking could work for your institution.",
     demoLink: "/demo/education?tab=results",

@@ -55,7 +55,7 @@ export const PRODUCTS: Record<ProductKey, ProductBrand> = {
     tagline: "Smarter Society Management, Simpler Community Living.",
     positioning: "SocietySphere — Smarter Society Management, Simpler Community Living.",
     summary:
-      "Society management software for housing societies, cooperative housing societies, apartment associations and residential communities.",
+      "Society management software for housing societies, cooperative housing societies, apartment associations, and residential communities.",
     path: "/societysphere",
     demoPath: "/demo/society",
     demoEnquiryPath: "/contact?product=society&demo=true",
@@ -63,7 +63,7 @@ export const PRODUCTS: Record<ProductKey, ProductBrand> = {
     ogImage: "/og-societysphere.png",
     seoTitle: "SocietySphere: Housing Society Management Software",
     seoDescription:
-      "SocietySphere is society management software for housing societies, cooperative societies and apartment associations: residents, maintenance and notices.",
+      "SocietySphere is society management software for housing societies, cooperative societies, and apartment associations: residents, maintenance, and notices.",
     productInterest: ProductInterest.SocietyManagementSoftware,
   },
   education: {
@@ -73,7 +73,7 @@ export const PRODUCTS: Record<ProductKey, ProductBrand> = {
     tagline: "Smarter Education Management, Better Learning Administration.",
     positioning: "EducationSphere — Smarter Education Management, Better Learning Administration.",
     summary:
-      "Education management software for coaching centers, tuition classes, schools, colleges and training institutes.",
+      "Education management software for coaching centers, tuition classes, schools, colleges, and training institutes.",
     path: "/educationsphere",
     demoPath: "/demo/education",
     demoEnquiryPath: "/contact?product=education&demo=true",
@@ -81,7 +81,7 @@ export const PRODUCTS: Record<ProductKey, ProductBrand> = {
     ogImage: "/og-educationsphere.png",
     seoTitle: "EducationSphere: School & Coaching Management Software",
     seoDescription:
-      "EducationSphere is education management software for coaching classes, tuition classes, schools and colleges: students, admissions, fees and attendance.",
+      "EducationSphere is education management software for coaching classes, tuition classes, schools, and colleges: students, admissions, fees, and attendance.",
     productInterest: ProductInterest.EducationManagementSoftware,
   },
 };

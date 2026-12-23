@@ -150,7 +150,7 @@ export default function SocietyDemoPage() {
 
           <div className="demo-cta-banner">
             <div>
-              <h3>Like what you see?</h3>
+              <h2 className="h3">Like what you see?</h2>
               <p className="text-muted">Request a live, guided demo tailored to your society.</p>
             </div>
             <Link to="/contact?product=society&demo=true" className="btn btn-primary">

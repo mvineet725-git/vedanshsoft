@@ -55,7 +55,7 @@ export default function AdminChangePasswordPage() {
           <label className="form-label" htmlFor="newPassword">New password</label>
           <input id="newPassword" type="password" className="form-input" autoComplete="new-password"
             value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
-          <span className="form-hint">At least 10 characters, with an upper-case letter, a digit and a symbol.</span>
+          <span className="form-hint">At least 10 characters, with an upper-case letter, a digit, and a symbol.</span>
         </div>
         <div className="form-field">
           <label className="form-label" htmlFor="confirmPassword">Repeat the new password</label>

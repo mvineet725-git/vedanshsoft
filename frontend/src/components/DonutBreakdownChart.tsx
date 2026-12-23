@@ -31,7 +31,7 @@ export default function DonutBreakdownChart({ title, data, emptyMessage = "No da
 
   return (
     <div className="card donut-breakdown-card">
-      <h3 className="donut-breakdown-title">{title}</h3>
+      <h2 className="donut-breakdown-title">{title}</h2>
 
       {total === 0 ? (
         <p className="donut-breakdown-empty">{emptyMessage}</p>

@@ -30,7 +30,7 @@
 }
 
 .admin-nav-link.is-active {
-  background: var(--color-teal-500);
+  background: var(--color-teal-700);
   color: #fff;
 }
 

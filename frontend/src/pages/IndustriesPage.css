@@ -26,6 +26,25 @@
   justify-content: center;
 }
 
+.industry-row-body p {
+  max-width: var(--measure);
+}
+
+/* Wide screens: the challenge and our answer side by side, so that the lines stay short. */
+@media (min-width: 1000px) {
+  .industry-row-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-7);
+    justify-items: start;
+  }
+
+  .industry-row-body h2,
+  .industry-row-body a {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 640px) {
   .industry-row {
     grid-template-columns: 1fr;

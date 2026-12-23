@@ -133,6 +133,7 @@ export default function ContactPage() {
               source={EnquirySource.ContactPage}
               defaultProduct={defaultProduct}
               defaultCity={cityParam ?? undefined}
+              titleLevel={2}
             />
           </div>
         </div>

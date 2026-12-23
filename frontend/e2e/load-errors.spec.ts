@@ -30,7 +30,7 @@ test('a page that keeps failing shows a message, not a blank page or a reload lo
   const loads = await failFile(page, 'AboutPage', 'always')
   await page.goto('/about')
   await expect.poll(loads).toBe(2)
-  await expect(page.getByRole('button', { name: 'Reload the page' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Reload the Page' })).toBeVisible()
   await page.waitForTimeout(1500)
   expect(loads()).toBe(2)
 
@@ -44,6 +44,6 @@ test('when only the inquiry form fails, the page stays and offers other ways to 
   await page.goto('/contact')
   const error = page.locator('.enquiry-form-error')
   await expect(error).toContainText('The inquiry form did not load')
-  await expect(error.getByRole('link', { name: 'WhatsApp us' })).toHaveAttribute('href', /^https:\/\/wa\.me\//)
+  await expect(error.getByRole('link', { name: 'WhatsApp Us' })).toHaveAttribute('href', /^https:\/\/wa\.me\//)
   await expect(page.locator('h1')).toHaveCount(1)
 })

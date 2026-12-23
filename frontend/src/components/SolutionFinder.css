@@ -93,6 +93,7 @@
 }
 
 .solution-finder-disclaimer {
+  max-width: var(--measure);
   margin-top: var(--space-5);
   font-size: var(--fs-xs);
   color: var(--color-text-subtle);

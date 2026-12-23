@@ -32,19 +32,19 @@ export const STATIC_PAGE_META = {
   },
   "/solutions": {
     title: "Our Products: SocietySphere & EducationSphere",
-    description: "Compare our two products: SocietySphere for housing societies and EducationSphere for schools, colleges and coaching institutes.",
+    description: "Compare our two products: SocietySphere for housing societies and EducationSphere for schools, colleges, and coaching institutes.",
   },
   "/industries": {
     title: `Industries We Serve | ${COMPANY_NAME}`,
-    description: "Software for housing societies, cooperative societies, schools, colleges, coaching institutes, tuition classes and training institutes.",
+    description: "Software for housing societies, cooperative societies, schools, colleges, coaching institutes, tuition classes, and training institutes.",
   },
   "/demo/society": {
     title: "SocietySphere Interactive Demo (Fictional Data)",
-    description: "A read-only demo of SocietySphere with fictional data: resident records, maintenance tracking, notices and complaints. Then request a live demo.",
+    description: "A read-only demo of SocietySphere with fictional data: resident records, maintenance tracking, notices, and complaints. Then request a live demo.",
   },
   "/demo/education": {
     title: "EducationSphere Interactive Demo (Fictional Data)",
-    description: "A read-only demo of EducationSphere with fictional data: student records, batches, fees and exam results. Then request a live demo.",
+    description: "A read-only demo of EducationSphere with fictional data: student records, batches, fees, and exam results. Then request a live demo.",
   },
   "/about": {
     title: `About Us | ${COMPANY_NAME}`,
@@ -52,19 +52,19 @@ export const STATIC_PAGE_META = {
   },
   "/contact": {
     title: `Contact Us | ${COMPANY_NAME}`,
-    description: "Contact Vedansh Software Services by phone, email or WhatsApp, or request a free demo of SocietySphere or EducationSphere.",
+    description: "Contact Vedansh Software Services by phone, email, or WhatsApp, or request a free demo of SocietySphere or EducationSphere.",
   },
   "/pricing": {
     title: "Pricing: SocietySphere & EducationSphere",
-    description: "Get a quote for SocietySphere or EducationSphere based on your size, the modules you need and your requirements. Setup and training included.",
+    description: "Get a quote for SocietySphere or EducationSphere based on your size, the modules you need, and your requirements. Setup and training included.",
   },
   "/faq": {
     title: `Frequently Asked Questions | ${COMPANY_NAME}`,
-    description: "Answers to common questions about SocietySphere and EducationSphere: demos, customization, pricing, data handling and security.",
+    description: "Answers to common questions about SocietySphere and EducationSphere: demos, customization, pricing, data handling, and security.",
   },
   "/how-we-work": {
     title: `How We Work | ${COMPANY_NAME}`,
-    description: "How demos, customization requests, pricing, data handling and support work at Vedansh Software Services, explained honestly.",
+    description: "How demos, customization requests, pricing, data handling, and support work at Vedansh Software Services, explained honestly.",
   },
   "/resources": {
     title: `Resources & Tools | ${COMPANY_NAME}`,
@@ -76,7 +76,7 @@ export const STATIC_PAGE_META = {
   },
   "/privacy-policy": {
     title: `Privacy Policy | ${COMPANY_NAME}`,
-    description: "How Vedansh Software Services collects, uses and protects inquiry information, and how you can request correction or deletion.",
+    description: "How Vedansh Software Services collects, uses, and protects inquiry information, and how you can request correction or deletion.",
   },
   "/terms-of-use": {
     title: `Terms of Use | ${COMPANY_NAME}`,
@@ -84,15 +84,15 @@ export const STATIC_PAGE_META = {
   },
   "/solutions/cooperative-housing-society-software": {
     title: "Cooperative Housing Society Software | SocietySphere",
-    description: "SocietySphere is software for cooperative housing societies, built around committee terms, AGMs, audits, resolutions and clear financial reports.", ogImage: PRODUCTS.society.ogImage,
+    description: "SocietySphere is software for cooperative housing societies, built around committee terms, AGMs, audits, resolutions, and clear financial reports.", ogImage: PRODUCTS.society.ogImage,
   },
   "/solutions/school-management-software": {
     title: "School Management Software | EducationSphere",
-    description: "EducationSphere is school management software built for multi-grade structures, parent communication and administration across classes and sections.", ogImage: PRODUCTS.education.ogImage,
+    description: "EducationSphere is school management software built for multi-grade structures, parent communication, and administration across classes and sections.", ogImage: PRODUCTS.education.ogImage,
   },
   "/solutions/coaching-institute-management-software": {
     title: "Coaching Class Management Software | EducationSphere",
-    description: "EducationSphere is coaching class management software built for concurrent batches, exam-focused tracking and fast-moving enrollment.", ogImage: PRODUCTS.education.ogImage,
+    description: "EducationSphere is coaching class management software built for concurrent batches, exam-focused tracking, and fast-moving enrollment.", ogImage: PRODUCTS.education.ogImage,
   },
 } satisfies Record<string, PageMeta>;
 

@@ -47,7 +47,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <header className="admin-topbar">
           <span className="text-muted">Signed in as {user?.displayName || user?.email}</span>
           <button className="btn btn-ghost btn-sm" onClick={onLogout}>
-            Log Out
+            Sign Out
           </button>
         </header>
         <div className="admin-content">{children}</div>

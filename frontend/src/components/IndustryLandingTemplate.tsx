@@ -57,7 +57,7 @@ export default function IndustryLandingTemplate({ content }: { content: Industry
           <div className="industry-landing-grid">
             {content.distinctPoints.map((point) => (
               <div className="industry-landing-point" key={point.title}>
-                <h4>{point.title}</h4>
+                <h3>{point.title}</h3>
                 <p className="text-muted">{point.description}</p>
               </div>
             ))}

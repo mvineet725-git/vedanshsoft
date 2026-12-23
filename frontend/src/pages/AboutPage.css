@@ -9,7 +9,7 @@
   gap: var(--space-6);
 }
 
-.about-block h3 {
+.about-block h2 {
   margin-block: var(--space-2) var(--space-3);
 }
 

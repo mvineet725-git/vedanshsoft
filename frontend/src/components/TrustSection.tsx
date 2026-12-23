@@ -38,7 +38,7 @@ export default function TrustSection() {
         ))}
       </div>
       <Link to="/demo/society" className="btn btn-ghost btn-sm">
-        Explore an interactive product demo &rarr;
+        Explore an Interactive Product Demo &rarr;
       </Link>
     </div>
   );

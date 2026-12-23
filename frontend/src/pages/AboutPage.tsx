@@ -14,7 +14,7 @@ export default function AboutPage() {
         <div className="container">
           <span className="eyebrow">About Us</span>
           <h1>Practical Software, Built Around Real Operations</h1>
-          <p className="text-muted" style={{ marginTop: "var(--space-4)", maxWidth: "720px", fontSize: "var(--fs-lg)" }}>
+          <p className="text-muted" style={{ marginTop: "var(--space-4)", maxWidth: "var(--measure)", fontSize: "var(--fs-lg)" }}>
             Vedansh Software Services is a software solutions provider focused on simplifying business
             operations for residential housing societies and educational institutions through practical,
             reliable technology.
@@ -28,7 +28,7 @@ export default function AboutPage() {
             <div className="card-icon">
               <Icon name="layers" />
             </div>
-            <h3>Our Vision</h3>
+            <h2 className="h3">Our Vision</h2>
             <p className="text-muted">
               To be a trusted software partner for communities and institutions across India, helping them
               operate with greater transparency, efficiency, and ease.
@@ -38,7 +38,7 @@ export default function AboutPage() {
             <div className="card-icon teal">
               <Icon name="check" />
             </div>
-            <h3>Our Mission</h3>
+            <h2 className="h3">Our Mission</h2>
             <p className="text-muted">
               To build focused, usable software products, starting with SocietySphere for society management and
               EducationSphere for education management, that solve real operational problems without unnecessary
@@ -49,7 +49,7 @@ export default function AboutPage() {
             <div className="card-icon">
               <Icon name="shield" />
             </div>
-            <h3>Our Approach</h3>
+            <h2 className="h3">Our Approach</h2>
             <p className="text-muted">
               We prioritize reliability, usability, and continuous improvement. We work closely with customers
               during implementation to understand their specific needs before and after go-live.

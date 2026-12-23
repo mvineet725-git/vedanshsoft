@@ -27,7 +27,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-col">
-          <h4 className="footer-heading">Products</h4>
+          <h2 className="footer-heading">Products</h2>
           <ul>
             <li><Link to={SOCIETY.path}>{SOCIETY.name} — Society Management</Link></li>
             <li><Link to={EDUCATION.path}>{EDUCATION.name} — Education Management</Link></li>
@@ -39,7 +39,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-col">
-          <h4 className="footer-heading">Company</h4>
+          <h2 className="footer-heading">Company</h2>
           <ul>
             <li><Link to="/about">About Us</Link></li>
             <li><Link to="/industries">Industries We Serve</Link></li>
@@ -53,7 +53,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-col">
-          <h4 className="footer-heading">Contact</h4>
+          <h2 className="footer-heading">Contact</h2>
           <ul>
             <li><a href={`tel:${COMPANY_PHONE_TEL}`}>{COMPANY_PHONE_DISPLAY}</a></li>
             <li><a href={`mailto:${COMPANY_EMAIL}`}>{COMPANY_EMAIL}</a></li>
@@ -70,7 +70,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-col">
-          <h4 className="footer-heading">Legal</h4>
+          <h2 className="footer-heading">Legal</h2>
           <ul>
             <li><Link to="/privacy-policy">Privacy Policy</Link></li>
             <li><Link to="/terms-of-use">Terms of Use</Link></li>

@@ -20,7 +20,7 @@ export const GENERAL_FAQS: FaqEntry[] = [
     category: "Society Management",
     question: "What is society management software?",
     answer:
-      "Society management software is a digital system that helps residential and cooperative housing societies manage day-to-day administration - resident and flat records, maintenance billing, income and expenses, complaints, notices, and committee operations - in one place instead of spreadsheets and registers. SocietySphere is our society management system.",
+      "Society management software is a digital system that helps residential and cooperative housing societies manage day-to-day administration — resident and flat records, maintenance billing, income and expenses, complaints, notices, and committee operations — in one place instead of spreadsheets and registers. SocietySphere is our society management system.",
   },
   {
     category: "Education Management",
@@ -56,7 +56,7 @@ export const GENERAL_FAQS: FaqEntry[] = [
     category: "Pricing and Customization",
     question: "How is pricing determined?",
     answer:
-      "Pricing is quoted on your requirements: the size of your society or institution, the modules you need and any customization. Setup and training are included. Contact us for a quotation tailored to your needs.",
+      "Pricing is quoted on your requirements: the size of your society or institution, the modules you need, and any customization. Setup and training are included. Contact us for a quotation tailored to your needs.",
   },
   {
     category: "Implementation",

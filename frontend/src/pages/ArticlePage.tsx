@@ -72,7 +72,7 @@ export default function ArticlePage() {
             ))}
 
             <div className="article-cta-box">
-              <h3>Have a specific question about your organization?</h3>
+              <h2 className="h4">Have a specific question about your organization?</h2>
               <p className="text-muted" style={{ marginTop: "var(--space-2)", marginBottom: "var(--space-5)" }}>
                 {product
                   ? `See how ${product.name} handles this, or reach out directly — we're happy to discuss your specific situation.`
@@ -90,7 +90,7 @@ export default function ArticlePage() {
 
             {related.length > 0 && (
               <div className="article-related">
-                <h3 style={{ fontSize: "var(--fs-lg)" }}>Related Articles</h3>
+                <h2 style={{ fontSize: "var(--fs-lg)" }}>Related Articles</h2>
                 <div className="article-related-list">
                   {related.map((r) => (
                     <Link to={`/articles/${r.slug}`} key={r.slug}>{r.title} &rarr;</Link>

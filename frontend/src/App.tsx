@@ -71,7 +71,7 @@ function PageError() {
       <p style={{ marginTop: "var(--space-3)" }}>Please check your internet connection and try again.</p>
       <div style={{ display: "flex", gap: "var(--space-3)", justifyContent: "center", marginTop: "var(--space-6)" }}>
         <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
-          Reload the page
+          Reload the Page
         </button>
         <a href="/" className="btn btn-secondary">
           Back to Home

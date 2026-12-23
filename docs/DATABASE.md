@@ -94,7 +94,7 @@ are deleted by `/api/jobs`.
 
 How often something happened lately: inquiries and sign-in attempts of an address, attempts for an
 account, and emails ([rateLimit.js](../frontend/server/rateLimit.js) lists the limits). Also remembers for
-90 days from which addresses an account signed in, and which sessions were ended with Log Out. Holds only
+90 days from which addresses an account signed in, and which sessions were ended with Sign Out. Holds only
 a hash, never an address or email itself. Expired rows are deleted by `/api/jobs`.
 
 ## Enum Reference

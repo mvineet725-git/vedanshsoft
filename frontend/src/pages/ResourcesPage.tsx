@@ -20,7 +20,7 @@ export default function ResourcesPage() {
         <div className="container">
           <span className="eyebrow">Resources</span>
           <h1>Tools to Help You Decide</h1>
-          <p className="text-muted" style={{ marginTop: "var(--space-4)", maxWidth: "640px", marginInline: "auto" }}>
+          <p className="text-muted" style={{ marginTop: "var(--space-4)", maxWidth: "var(--measure)", marginInline: "auto" }}>
             Use these interactive tools to clarify your requirements and prepare for a product
             demonstration — no account or commitment required.
           </p>

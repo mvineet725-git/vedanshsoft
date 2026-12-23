@@ -109,7 +109,7 @@ export default function AdminDashboardPage() {
 
           <div className="card">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-4)" }}>
-              <h3 style={{ fontSize: "var(--fs-lg)" }}>Recent Inquiries</h3>
+              <h2 style={{ fontSize: "var(--fs-lg)" }}>Recent Inquiries</h2>
               <Link to="/admin/enquiries" className="btn btn-ghost btn-sm">View All</Link>
             </div>
             <div className="data-table-wrap">

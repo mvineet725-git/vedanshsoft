@@ -150,7 +150,7 @@ test('the home page shows real screens, labelled as demo data', async ({ page })
 })
 
 for (const path of [...CORE_PAGES, ...OTHER_PAGES]) {
-  test(`${path} fits on phones, tablets and laptops`, async ({ page, isMobile }) => {
+  test(`${path} fits on phones, tablets and laptops, and its headings leave out no level`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sets its own widths')
     await page.goto(path)
     await expect(page.locator('h1')).toBeVisible() // most pages load their content after the start
@@ -168,8 +168,22 @@ for (const path of [...CORE_PAGES, ...OTHER_PAGES]) {
       }).map((element) => `${element.tagName.toLowerCase()}.${element.className}`))
       await expect.poll(cutOff, `cut off at ${width}px`).toEqual([])
     }
+    // Screen readers go from heading to heading, so an h4 never comes right after an h2.
+    await expect(page.locator('.enquiry-form-placeholder')).toHaveCount(0) // the form brings its own headings
+    const levels = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll((all) => all.map((heading) => Number(heading.tagName[1])))
+    expect(levels.filter((level, i) => level > (levels[i - 1] ?? 0) + 1), `heading levels ${levels.join(' ')}`).toEqual([])
   })
 }
+
+test('the search field uses the font of the site and lights up when it is selected', async ({ page }) => {
+  await page.goto('/faq')
+  const field = page.getByPlaceholder('Search FAQs…')
+  expect(await field.evaluate((element) => getComputedStyle(element).fontFamily)).toContain('Inter Variable')
+  const border = () => page.locator('.city-search-wrap').evaluate((element) => getComputedStyle(element).borderColor)
+  const before = await border()
+  await field.focus()
+  await expect.poll(border).not.toBe(before)
+})
 
 test('demo booking links open the Google Calendar booking page', async ({ page }) => {
   const booking = 'https://calendar.app.google/4kXPcC5JfvinYgqFA'

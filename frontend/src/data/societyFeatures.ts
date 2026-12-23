@@ -7,7 +7,7 @@ export const SOCIETY_EXPLORER_FEATURES: ExplorerFeature[] = [
     title: "Society & Flat Management",
     problem: "Wings, flats, and ownership details are often scattered across registers and spreadsheets.",
     solution: "Maintain a structured, searchable record of every wing, flat, and ownership detail in one organized system.",
-    bullets: ["Buildings, floors, flats and flat types", "Search and filter by building, floor or occupancy", "Ownership and occupancy records"],
+    bullets: ["Buildings, floors, flats, and flat types", "Search and filter by building, floor, or occupancy", "Ownership and occupancy records"],
   },
   {
     id: "residents-owners",
@@ -30,7 +30,7 @@ export const SOCIETY_EXPLORER_FEATURES: ExplorerFeature[] = [
     icon: "chart",
     title: "Income and Expenses",
     problem: "Societies need transparent financial records, but manual bookkeeping is error-prone and hard to audit.",
-    solution: "Record society income and expenses, approve expenses and track them against a budget.",
+    solution: "Record society income and expenses, approve expenses, and track them against a budget.",
     bullets: ["Income and expense entries", "Expense approval and budgets", "Income & Expenditure report"],
   },
   {
@@ -71,15 +71,15 @@ export const SOCIETY_EXPLORER_FEATURES: ExplorerFeature[] = [
     title: "Reports and Analytics",
     problem: "Compiling reports manually for AGMs or audits takes significant time.",
     solution: "See the society at a glance on the dashboard and export the reports the committee needs.",
-    bullets: ["Income & Expenditure, Receipts & Payments and defaulters reports", "Export reports to share with members", "Audit log, AGM minutes and attendance"],
+    bullets: ["Income & Expenditure, Receipts & Payments, and defaulters reports", "Export reports to share with members", "Audit log, AGM minutes, and attendance"],
   },
   {
     id: "resident-login",
     icon: "mobile",
     title: "Resident Login",
-    problem: "Residents call or message the committee for every question about dues, notices or complaints.",
-    solution: "Each resident signs in to see and pay their dues, read notices, raise and track complaints, pre-approve visitors and book facilities.",
-    bullets: ["Pay dues online and download receipts", "Raise and track complaints", "Visitor passes, bookings and polls"],
+    problem: "Residents call or message the committee for every question about dues, notices, or complaints.",
+    solution: "Each resident signs in to see and pay their dues, read notices, raise and track complaints, pre-approve visitors, and book facilities.",
+    bullets: ["Pay dues online and download receipts", "Raise and track complaints", "Visitor passes, bookings, and polls"],
   },
   {
     id: "polls-resolutions",

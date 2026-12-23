@@ -36,9 +36,9 @@ export default function TestimonialsOrExplore() {
             />
             <div className="explore-scenario-body">
               <span className={`explore-scenario-product tone-${scenario.product}`}>{PRODUCTS[scenario.product].name}</span>
-              <h4>{scenario.title}</h4>
+              <h3 className="h4">{scenario.title}</h3>
               <p className="text-muted">{scenario.description}</p>
-              <span className="explore-scenario-link">Explore this walkthrough &rarr;</span>
+              <span className="explore-scenario-link">Explore This Walkthrough &rarr;</span>
             </div>
           </Link>
         ))}

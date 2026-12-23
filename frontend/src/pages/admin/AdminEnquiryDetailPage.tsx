@@ -170,7 +170,7 @@ export default function AdminEnquiryDetailPage() {
         }}
       >
         <div className="card">
-          <h3 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Inquiry Details</h3>
+          <h2 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Inquiry Details</h2>
           <dl className="detail-list">
             <div><dt>Mobile</dt><dd>{enquiry.mobileNumber || "-"}</dd></div>
             <div><dt>Email</dt><dd>{enquiry.email ?? "-"}</dd></div>
@@ -201,7 +201,7 @@ export default function AdminEnquiryDetailPage() {
             user?.roles.includes("Admin") && (
               <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: "var(--space-4)", color: "var(--color-danger)" }}
                 onClick={onRemoveDetails} disabled={isRemoving}>
-                Remove personal details
+                Remove Personal Details
               </button>
             )
           )}
@@ -209,7 +209,7 @@ export default function AdminEnquiryDetailPage() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
           <div className="card">
-            <h3 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Update Status</h3>
+            <h2 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Update Status</h2>
             <select
               className="form-select"
               value={isChoosingCloseReason ? EnquiryStatus.Closed : enquiry.status}
@@ -249,7 +249,7 @@ export default function AdminEnquiryDetailPage() {
           </div>
 
           <div className="card">
-            <h3 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Status History</h3>
+            <h2 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Status History</h2>
             {enquiry.statusHistory.length === 0 ? (
               <p className="text-muted">No status changes yet.</p>
             ) : (
@@ -268,7 +268,7 @@ export default function AdminEnquiryDetailPage() {
           </div>
 
           <div className="card">
-            <h3 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Next Follow-up Date</h3>
+            <h2 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Next Follow-up Date</h2>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
               <input
                 type="date"
@@ -290,7 +290,7 @@ export default function AdminEnquiryDetailPage() {
           </div>
 
           <div className="card">
-            <h3 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Follow-up Notes</h3>
+            <h2 style={{ marginBottom: "var(--space-4)", fontSize: "var(--fs-lg)" }}>Follow-up Notes</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", marginBottom: "var(--space-4)" }}>
               {enquiry.notes.length === 0 && <p className="text-muted">No notes yet.</p>}
               {enquiry.notes.map((note) => (
@@ -305,7 +305,7 @@ export default function AdminEnquiryDetailPage() {
             {!enquiry.anonymisedAt && <>
             <textarea
               className="form-textarea"
-              placeholder="Add a follow-up note..."
+              placeholder="Add a follow-up note…"
               value={newNote}
               onChange={(e) => setNewNote(e.target.value)}
               style={{ marginBottom: "var(--space-3)" }}

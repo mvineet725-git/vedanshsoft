@@ -83,7 +83,7 @@ test('an ended session returns to sign-in, but a network problem does not sign o
   await expect(page.getByRole('alert')).toContainText('The server did not answer')
   expect(await savedToken(page)).toBe('test-token')
 
-  await page.getByRole('button', { name: 'Try again' }).click()
+  await page.getByRole('button', { name: 'Try Again' }).click()
   await expect(page).toHaveURL(/\/admin\/login$/)
   expect(await savedToken(page)).toBeNull()
 })
@@ -98,9 +98,9 @@ test('logging out ends the session on the server too, without waiting for it', a
   })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/admin/enquiries')
-  const logOut = page.getByRole('button', { name: 'Log Out' })
-  await expect(logOut).toBeInViewport({ ratio: 1 }) // also on a phone
-  await logOut.click()
+  const signOut = page.getByRole('button', { name: 'Sign Out' })
+  await expect(signOut).toBeInViewport({ ratio: 1 }) // also on a phone
+  await signOut.click()
 
   await expect(page).toHaveURL(/\/admin\/login$/)
   expect(await savedToken(page)).toBeNull()

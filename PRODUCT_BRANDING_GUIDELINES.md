@@ -63,6 +63,15 @@ cooperative, enroll, inquiry (not organisation, centre, colour, co-operative,
 enrol, enquiry). Indian legal names keep their official spelling when quoted
 exactly, such as the name of an Act.
 
+### Punctuation and capitals
+
+- A list of three or more has a comma before the last "and" or "or": "residents,
+  maintenance, and notices".
+- A break inside a sentence is a long dash with spaces ( — ), not a hyphen.
+- Page titles, section titles, card titles and buttons use Title Case ("Learn More").
+  Questions, article subheadings and form options are written like sentences.
+- Quotes and apostrophes are straight (" and '), and three dots are one character (…).
+
 Code identifiers that use "Enquiry" (`ContactEnquiry`, `/api/enquiries`,
 `MultiStepEnquiryForm`, CSS classes such as `enquiry-confirmation`) are not
 customer-facing and stay as they are, because the database and the API
@@ -102,6 +111,13 @@ The colors are defined once, as CSS variables in
 
 The company colors (navy `#0b1f3a`, teal `#2cc3a9`) stay for the company logo,
 the header, the footer and company-level pages.
+
+### Text
+
+- One font for everything: Inter, with the sizes from `tokens.css` (`--fs-xs` to `--fs-4xl`).
+- Columns for reading take their width from `--measure`, about 78 letters a line.
+- Heading levels follow the order of the page and leave none out (h1, h2, h3). For a
+  smaller look, give the heading the class `h3` or `h4` instead of another level.
 
 ### Product marks
 

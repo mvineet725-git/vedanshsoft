@@ -33,7 +33,7 @@ export default function PrivacyPolicyPage() {
 
           <div className="legal-content">
             <p>
-              This Privacy Policy explains how {COMPANY_NAME} (&ldquo;we&rdquo;, &ldquo;us&rdquo;), of{" "}
+              This Privacy Policy explains how {COMPANY_NAME} ("we", "us"), of{" "}
               {COMPANY_ADDRESS_FULL}, handles personal data that you share with us through{" "}
               <Link to="/">www.vedanshsoft.com</Link>. We handle personal data in accordance with applicable
               Indian law, including the Digital Personal Data Protection Act, 2023 and the Information
@@ -50,8 +50,8 @@ export default function PrivacyPolicyPage() {
             <p>
               When you simply browse the website, we do not ask for any personal information, and the website
               does not use cookies. To understand how the website is used, we use Vercel Web Analytics, which
-              also does not use cookies: it counts page views and clicks on buttons such as &ldquo;Request a
-              Demo&rdquo;, along with general information such as the referring website, country, device type,
+              also does not use cookies: it counts page views and clicks on buttons such as "Request a
+              Demo", along with general information such as the referring website, country, device type,
               and browser. It does not record what you type into the inquiry form. Like any website, the
               services that deliver it receive basic technical information, such as your IP address and browser
               type, in order to send you the pages (see section 4).
@@ -92,7 +92,7 @@ export default function PrivacyPolicyPage() {
               <li>WhatsApp (Meta), if you send your inquiry by WhatsApp;</li>
               <li>
                 Google Calendar (Google), if you book a demo time: the booking page is run by Google, and the name,
-                email and any other details you enter there reach us through our calendar;
+                email, and any other details you enter there reach us through our calendar;
               </li>
               <li>
                 Gmail (Google), our business email service, which receives the details you submit through the
@@ -155,7 +155,7 @@ export default function PrivacyPolicyPage() {
             <h2>10. Changes to This Policy</h2>
             <p>
               We may update this Privacy Policy from time to time. Any changes will be reflected on this page,
-              and the &ldquo;Last updated&rdquo; date above will change.
+              and the "Last updated" date above will change.
             </p>
           </div>
         </div>

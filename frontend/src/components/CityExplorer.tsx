@@ -36,7 +36,7 @@ export default function CityExplorer() {
           <input
             type="text"
             className="city-search-input"
-            placeholder="Search for a city..."
+            placeholder="Search for a city…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search cities"
