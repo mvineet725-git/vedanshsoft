@@ -1,8 +1,7 @@
-# ---- .NET ----
-backend/**/bin/
-backend/**/obj/
-backend/**/publish-stopgap/
-*.user
+# ---- Old .NET backend, removed in December 2026: its build files may still be on a computer ----
+/backend/
+
+# ---- Local databases ----
 *.db
 *.db-shm
 *.db-wal
@@ -18,7 +17,6 @@ frontend/dist-api/
 .env
 .env.*
 !.env.example
-appsettings.*.local.json
 *.pfx
 *.key
 

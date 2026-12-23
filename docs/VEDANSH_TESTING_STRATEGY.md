@@ -7,11 +7,11 @@
 
 | Layer | What exists | Runs where | Result on 14 Dec 2026 |
 |---|---|---|---|
-| Backend integration tests | 28 xUnit tests at assessment time; **48 since 18 Dec 2026** (adds lead tracking, closing reasons and history, enum checks, change password, forwarded headers behind a proxy, database health and the email outbox). Originally 28 tests with `WebApplicationFactory` and SQLite: inquiry submission (valid, invalid, honeypot, duplicates), auth and role checks, admin inquiry management, rate limiting, health, product branding | CI on every push, and locally | **28/28 passed** |
+| Backend integration tests | 28 xUnit tests at assessment time; **48 since 18 Dec 2026** (adds lead tracking, closing reasons and history, enum checks, change password, forwarded headers behind a proxy, database health and the email outbox). Originally 28 tests with `WebApplicationFactory` and SQLite: inquiry submission (valid, invalid, honeypot, duplicates), auth and role checks, admin inquiry management, rate limiting, health, product branding. **Update 23 Dec 2026:** removed together with the .NET backend; the API that replaced it is tested in `frontend/api-tests/`, in CI also on a real SQL Server | CI on every push, and locally | **28/28 passed** |
 | Frontend type-check and lint | `tsc -b`, oxlint | CI and locally | Build passes; **7 lint warnings** (known baseline: Footer, MultiStepEnquiryForm, AuthContext ×2, validation, AdminEnquiriesPage ×2) |
 | Frontend unit and component tests | **None** at assessment time. **Update 15 Dec 2026 (R-24):** 80 Vitest unit tests (validation, message builder, product helpers, inbox-copy client, page metadata, `/api/inquiry` with a mocked mail transport) | CI and locally (`npm test`) | 80 passed |
 | End-to-end browser tests | **None in the repository.** Ad-hoc Playwright scripts were used for this assessment (crawl, inquiry flow, negative cases, layout checks) but were not committed. **Update 15 Dec 2026 (R-12):** `frontend/e2e/` now holds 18 Playwright tests (inquiry journeys for both products, failed inbox copy, invalid input, missing consent, core pages, redirects, 404, self-hosted font, mobile menu), run on desktop and mobile in CI on every push. **Update 23 Dec 2026:** they also cover the admin area with a pretended API, use the security headers of the live site, and fail when the browser blocks something | Manual → CI | 35 passed, 1 skipped (mobile-only test on desktop) |
-| Security and dependency scans | Manual `npm audit` and `dotnet list package --vulnerable` | Manual | See [Security S-01, S-05](VEDANSH_SECURITY_GAP_ANALYSIS.md) |
+| Security and dependency scans | Manual `npm audit` and `dotnet list package --vulnerable`. **Update 23 Dec 2026:** `npm audit` runs on GitHub on every push and every day | Manual | See [Security S-01, S-05](VEDANSH_SECURITY_GAP_ANALYSIS.md) |
 | Performance | Manual (this assessment) | Manual | See [Performance](VEDANSH_PERFORMANCE_AND_SCALABILITY_REPORT.md) |
 
 **Biggest gap:** the inquiry form, the website's only conversion path, has no automated test. A broken form would be noticed only when inquiries stop arriving, and with no analytics even that is hard to notice.
@@ -22,10 +22,10 @@
 |---|---|---|
 | **End-to-end smoke** (most value) | A committed Playwright suite (`frontend/e2e/`) run in CI against `vite preview`, and against the Vercel preview URL if available. See §3 | **P1** |
 | Component tests | Vitest + React Testing Library for `MultiStepEnquiryForm` (validation rules, message building), `products.ts` helpers (`demoCtaLabel`, `productForInterest`), and `whatsappLink` encoding | P2 |
-| Backend | Keep the existing tests. Add: enum range validation (S-09), forwarded-IP rate limiting (S-02), status history (S-03), and email failure → inquiry still saved | With each backend change |
+| API | Keep the tests in `frontend/api-tests/` complete: allowed values (S-09), limits for each address (S-02), status history (S-03), and an inquiry that is saved although its email failed | With each backend change |
 | Database | Run migrations against a fresh SQL Server (Docker) in CI before the backend goes live; this checks both migration sets | P2 (before go-live) |
 | API contract | Swagger/OpenAPI snapshot test so frontend–backend field names cannot drift silently | P3 |
-| Security | `npm audit --omit=dev` and `dotnet list package --vulnerable` as CI steps (warn first, then fail on High) | P2 |
+| Security | **Done:** `npm audit` is a CI step that fails on High | P2 |
 | Accessibility | `@axe-core/playwright` on the 6 core pages inside the E2E suite | P2 |
 | Responsive and browser | E2E smoke at 390 px and 1366 px in Chromium; a manual pass in Safari (iPhone) and Firefox before major releases | P2 |
 | Performance | PageSpeed Insights check on Home and both product pages after any layout or asset change; keep the budget at JS ≤ 150 KB compressed for the first load | P3 |
@@ -74,7 +74,7 @@ The same structure applies to both products. Run it for **SocietySphere** (`/soc
 ## 4. Regression checklist before every release
 
 1. `npm run build` passes; `npm run lint` shows no **new** warnings.
-2. `dotnet test` passes (when backend code changed).
+2. `npm test` passes. CI also runs the API tests on a real SQL Server.
 3. E2E smoke passes (J1–J7, N1–N5), or run it manually until it is automated.
 4. After deploy:
    * live crawl or spot-check of Home, both product pages, Contact and Pricing;

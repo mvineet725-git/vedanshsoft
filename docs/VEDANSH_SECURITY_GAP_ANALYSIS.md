@@ -5,7 +5,7 @@
 
 > **Correction (14 Dec 2026):** the first version of this document said the Privacy Policy did not mention Google Fonts, a retention rule or deletion rights. That was wrong. The policy already names Google Fonts (section 4), keeps inquiry data only as long as needed (section 5), lists the rights to correction and erasure (section 7), names a Grievance Officer (section 9) and cites the DPDP Act, 2023. The original text search was line-based and missed sentences that wrap across lines. S-06 and the privacy table below are corrected.
 
-> **Update (23 Dec 2026):** all ten findings are fixed or settled; each one says how. The API was rebuilt in Node.js on 22 Dec 2026 and runs in the same Vercel project as the website. "Backend" below means the earlier .NET version, which is not hosted.
+> **Update (23 Dec 2026):** all ten findings are fixed or settled; each one says how. The API was rebuilt in Node.js on 22 Dec 2026 and runs in the same Vercel project as the website. "Backend" below means the earlier .NET version, which was never hosted and was removed on 23 Dec 2026.
 
 ## Scope and method
 
@@ -174,7 +174,7 @@ A reviewer who had not written the code tried to get in, to read data and to dis
 ## Regression testing for any security change
 
 Run each of these and confirm it passes:
-1. `dotnet test` (28 tests, including auth, roles and rate limits).
+1. `npm test`, which includes sign-in, roles and limits. CI also runs it on a real SQL Server.
 2. Frontend `npm run build` and `npm run lint` (current baseline: 7 warnings).
 3. Live header check: CSP, HSTS, X-Frame-Options and nosniff are unchanged.
 4. Live crawl of all 29 pages: 0 JavaScript errors.

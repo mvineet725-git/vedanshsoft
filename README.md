@@ -32,7 +32,6 @@ vsite/
 │   ├── server/database/        SQL scripts that create and update the database
 │   ├── api-tests/              Tests of the API
 │   └── e2e/                    Browser tests
-├── backend/                   The earlier .NET backend. Never deployed; to be removed
 ├── .github/workflows/          CI (build, test, lint)
 └── docs/                       API docs, deployment guide, admin provisioning
 ```

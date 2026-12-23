@@ -8,7 +8,6 @@ How to deploy is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). This page says whe
 | **API** | Rebuilt in Node.js on 22 Dec 2026 so that it runs on Vercel with the website, on the same address. It answers "not set up yet" until the database is connected. |
 | **Database** | Not hosted yet. SQL Server; the scripts are in `frontend/server/database/`. |
 | **CI** | `.github/workflows/ci.yml` tests everything on each push and pull request to `main`, the API on a real SQL Server. |
-| **Earlier .NET backend** | Still in `backend/`, never deployed. To be removed once the new API is live. |
 
 ## Still to decide or do (owner)
 

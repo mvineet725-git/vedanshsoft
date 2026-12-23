@@ -2,7 +2,8 @@
 
 > **Changed on 22 Dec 2026:** the API was rebuilt in Node.js and now runs on Vercel together with the
 > website, on the same address. What this page says about the ASP.NET Core backend, its hosting,
-> `VITE_API_BASE_URL` and SQLite describes the earlier version. Current documents: [API.md](API.md),
+> `VITE_API_BASE_URL` and SQLite describes the earlier version. Its folder `backend/` was removed on
+> 23 Dec 2026; the last commit that has it is `d9eacbb`. Current documents: [API.md](API.md),
 > [DATABASE.md](DATABASE.md) and [DEPLOYMENT.md](DEPLOYMENT.md).
 
 **Assessment date:** 14 December 2026 · **Code version assessed:** commit `fdb35eb` on `main`
@@ -37,15 +38,11 @@ vsite/
 │  ├─ public/                sitemap.xml, robots.txt, OG images, product marks
 │  ├─ vite.config.ts         Build, incl. a plugin that writes product-specific HTML heads
 │  └─ vercel.json            Redirects, SPA rewrite, security headers
-├─ backend/
-│  ├─ VedanshSoftware.Api/   ASP.NET Core Web API, .NET 10 since 16 Dec 2026 (≈1,650 lines of C#)
-│  └─ VedanshSoftware.Api.Tests/  28 xUnit integration tests
+├─ backend/                  ASP.NET Core Web API and its 28 tests; removed on 23 Dec 2026
 ├─ docs/                     API, database, deployment, analytics, admin provisioning, these assessment docs
 ├─ .github/workflows/ci.yml  CI: backend build+test, frontend lint+typecheck+build
 └─ *.md                      README, branding guidelines, production guides, review guide
 ```
-
-`backend/VedanshSoftware.Api/publish-stopgap/` is a local build output. It is ignored by git and is not part of the repository.
 
 ## 3. Technology stack
 

@@ -146,17 +146,17 @@ Change product names, taglines, URLs and SEO text in **one place**:
 `frontend/src/lib/products.ts` (the SEO title and description of every other page live in `frontend/src/lib/pageMeta.ts`). Pages, cards, navigation, the footer, inquiry
 messages and the build step that writes the product pages' preview tags all read
 from it. Product audiences, benefits and FAQs are in
-`frontend/src/data/productContent.ts`. In the backend, the names shown in emails
-are in `backend/VedanshSoftware.Api/Common/ProductBranding.cs`.
+`frontend/src/data/productContent.ts`. The names shown in emails are in
+`frontend/server/enums.js`.
 
 ### Internal identifiers that must not be renamed
 
 Branding is display text only. These stay as they are, because stored data,
 the API contract and existing links depend on them:
 
-- The `ProductInterest` enum (`SocietyManagementSoftware = 0`,
-  `EducationManagementSoftware = 1`, …) in the backend and frontend.
-- Database tables, columns, migrations, namespaces and class names.
+- The product keys (`SocietyManagementSoftware`, `EducationManagementSoftware`, …) and their order in
+  `frontend/server/enums.js` and `frontend/src/types/enquiry.ts`.
+- Database tables and columns.
 - The product keys `society` and `education` (analytics, `?product=` links).
 - The demo routes `/demo/society` and `/demo/education`.
 - The landing-page URLs under `/solutions/…` (cooperative, school, coaching).
