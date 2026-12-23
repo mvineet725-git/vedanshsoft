@@ -81,8 +81,11 @@ only does what is already due.
 
 ## 6. Watching it
 
-- `.github/workflows/uptime.yml` checks the site, email and the jobs every 15 minutes and emails you when
-  something fails. Add `expect "/api/health" 200 "healthy"` there once the database is connected.
+- `.github/workflows/uptime.yml` checks the site and the jobs every 15 minutes and emails you when
+  something fails. Red means that the site itself has a problem. Add
+  `expect "/api/health" 200 "healthy"` there once the database is connected.
+- `.github/workflows/email-check.yml` checks every 3 hours that inquiry emails can be sent. It stays green
+  with a warning until `GMAIL_APP_PASSWORD` is set. After that it fails when the sign-in stops working.
 - Errors are in Vercel > Project > Logs. Logs hold reference numbers and user ids, never names or numbers.
   `CRITICAL: gave up on the emails` means that you must contact that visitor yourself.
 

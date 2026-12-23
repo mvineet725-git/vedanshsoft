@@ -161,7 +161,7 @@ async function checkMisc() {
   const ok = inquiry.response.status === 405 && inquiry.body.includes("method_not_allowed");
   record("functions", "inquiry function answers", ok ? "pass" : "fail", `HTTP ${inquiry.response.status}`);
 
-  for (const path of ["/assets/no-such-file.js", "/api/no-such-address"]) {
+  for (const path of ["/assets/no-such-file.js", "/api/no-such-address", "/.env"]) {
     const { response } = await get(`${SITE}${path}`);
     record("pages", `${path} is not found`, response.status === 404 ? "pass" : "fail", `HTTP ${response.status}`);
   }

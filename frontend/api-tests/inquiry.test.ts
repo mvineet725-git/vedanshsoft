@@ -234,14 +234,19 @@ describe("GET /api/inquiry-health", () => {
     expect(verify).toHaveBeenCalledTimes(1);
   });
 
-  it("answers 503 without details when the login fails or no password is set", async () => {
+  it("answers 503 without details when the login fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     verify.mockRejectedValueOnce(new Error("535 Username and Password not accepted"));
     const failed = await (await freshHealthCheck())();
     expect(failed.status).toBe(503);
     expect(await failed.json()).toEqual({ ok: false });
+  });
 
+  it("says when the email is not set up yet, without contacting a mail server", async () => {
     delete process.env.GMAIL_APP_PASSWORD;
-    expect((await (await freshHealthCheck())()).status).toBe(503);
+    const response = await (await freshHealthCheck())();
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ ok: false, message: "The email copy is not set up yet." });
+    expect(verify).not.toHaveBeenCalled();
   });
 });

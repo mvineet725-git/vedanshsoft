@@ -378,7 +378,7 @@ viewport sizes.
 ## Real SQL Server Target — Verified (2026-10-17)
 
 Previously an open gap (see below for history). A real SQL Server database
-(`vsite` on `ACL-402\SQL2022`) was created and the app run end-to-end against
+(`vsite` on a local SQL Server 2022) was created and the app run end-to-end against
 it with `DatabaseProvider=SqlServer`:
 
 | Test | Result |

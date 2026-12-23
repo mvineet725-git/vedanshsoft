@@ -56,7 +56,7 @@ Clean production build, 0 TypeScript errors. Output: ~40 code-split chunks
 | Test | Result |
 |---|---|
 | EF Core migrations generate SQL-Server-correct schema (`nvarchar(450)` Identity keys) | PASS |
-| App starts and runs `Database.Migrate()` against a real `vsite` database on `ACL-402\SQL2022` | PASS |
+| App starts and runs `Database.Migrate()` against a real `vsite` database on a local SQL Server 2022 | PASS |
 | `/api/health` returns 200 against the SQL-Server-backed app | PASS |
 | All 10 expected tables created with correct column types, verified via `sys.tables`/`sys.columns` | PASS |
 

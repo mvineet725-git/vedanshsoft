@@ -216,6 +216,11 @@ it("Vercel sends every address of the API to the function, and nothing else", ()
 });
 
 it("Vercel answers a page address with the website, but not a missing file or API address", () => {
-  for (const page of ["/", "/pricing", "/admin/enquiries/5", "/no-such-page"]) expect([page, target(page)]).toEqual([page, "/index.html"]);
-  for (const missing of ["/assets/index-old.js", "/api/no-such-address"]) expect([missing, target(missing)]).toEqual([missing, undefined]);
+  const pages = [...readFileSync("public/sitemap.xml", "utf8").matchAll(/<loc>https:\/\/www\.vedanshsoft\.com([^<]*)/g)].map(([, page]) => page);
+  expect(pages.length).toBeGreaterThan(20);
+  // "/contact." is a link at the end of a sentence. That visitor still gets the website.
+  for (const page of [...pages, "/admin/enquiries/5", "/no-such-page", "/contact."]) expect([page, target(page)]).toEqual([page, "/index.html"]);
+  for (const missing of ["/assets/index-old.js", "/api/no-such-address", "/.env", "/.git/config", "/backup.zip", "/wp-login.php"]) {
+    expect([missing, target(missing)]).toEqual([missing, undefined]);
+  }
 });

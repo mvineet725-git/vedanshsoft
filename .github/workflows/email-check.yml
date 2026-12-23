@@ -1,0 +1,42 @@
+name: Email check
+
+# Can the site send inquiry emails? This is separate from Uptime, so that a red Uptime always means
+# that the site itself has a problem. Until GMAIL_APP_PASSWORD is set in Vercel, a run stays green
+# and shows a warning. After that it fails when the mail server refuses the sign-in, for example
+# because the app password was revoked, and GitHub emails the account that owns this workflow.
+on:
+  schedule:
+    - cron: "20 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/email-check.yml"
+
+permissions: {}
+
+jobs:
+  check:
+    name: Sign-in to the mail server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check that inquiry emails can be sent
+        shell: bash
+        run: |
+          set -u
+          for attempt in 1 2 3; do
+            answer=$(curl -sS -m 40 "https://www.vedanshsoft.com/api/inquiry-health" 2>&1) || true
+            if grep -qF '"ok":true' <<<"$answer"; then
+              echo "OK    the mail server accepts the sign-in"
+              exit 0
+            elif grep -qF 'not set up' <<<"$answer"; then
+              echo "::warning title=Email is not set up yet::The contact form still opens WhatsApp. To get an email copy too, set GMAIL_APP_PASSWORD in Vercel."
+              exit 0
+            fi
+            echo "Try $attempt: $answer"
+            # The site reuses a failed result for a minute.
+            [ "$attempt" = 3 ] || sleep 70
+          done
+          echo "::error title=Inquiry emails cannot be sent::The reason is in Vercel > Project > Logs (Inquiry email check failed)."
+          exit 1

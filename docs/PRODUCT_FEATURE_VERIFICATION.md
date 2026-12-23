@@ -54,9 +54,9 @@ Legend: **Yes** = available · **Partly** = available with limits (the website w
 
 ## Common claims
 
-Checked on 18 Dec 2026 against each product's own code and docs: SocietySphere from the SocietyOS
-README (`d:\Vineet Kumar\AI Project\README.md`, last full verification run 17 Sep 2026),
-EducationSphere from its code (`d:\Vineet Kumar\AI Project\DBMigration-htms`).
+Checked on 18 Dec 2026 against each product's own code and docs: SocietySphere from the README of the
+SocietyOS project (last full verification run 17 Sep 2026), EducationSphere from the code of its
+`DBMigration-htms` project.
 
 | # | Claim on the website | SocietySphere | EducationSphere |
 |---|---|---|---|

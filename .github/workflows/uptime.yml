@@ -5,10 +5,15 @@ name: Uptime
 # must allow failure emails). GitHub may start scheduled runs a few minutes late, and it
 # pauses schedules in a repository with no activity for 60 days; re-enable them from the
 # Actions tab if that happens.
+# Red means that the site itself has a problem. The email has its own workflow (email-check.yml).
 on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/uptime.yml"
 
 permissions:
   contents: read
@@ -48,8 +53,6 @@ jobs:
           expect "/contact" 200 "<div id=\"root\">"
           expect "/sitemap.xml" 200 "<urlset"
           expect "/api/inquiry" 405 "method_not_allowed"
-          # Fails when the mail login stops working, so inquiries would no longer reach the inbox.
-          expect "/api/inquiry-health" 200 '"ok":true'
           # Also does the work that is due: emails that failed earlier and old details to remove.
           expect "/api/jobs" 200 '"ok":true'
 
